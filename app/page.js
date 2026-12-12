@@ -20,6 +20,7 @@ import { PhotoCardDeskModal } from '../components/ui/PhotoCardDesk';
 import { PhoneCard, PhoneRow, ShortNote } from '../components/ui/RundownCards';
 import TodayPanel from '../components/ui/TodayPanel';
 import { fetchNotices, createNotice, deleteNotice } from '../services/noticeService';
+import { takeOverPublisher, fetchContentById } from '../services/contentService';
 
 import {
   DEFAULT_CHANNELS, CONTENT_TYPES, CONTENT_TYPE_HINT, CONTENT_TYPE_COLORS, PLATFORMS, PERMISSIONS, ACCESS_LIST, ROLE_LIST, ROLE_LABEL,
@@ -33,7 +34,9 @@ import {
   typeHasScript, typeIsCard, isUncutReporter, canManagePhotoTemplates,
   getPublishedLinks, canSeePhotoCardDesk,
   isOpenCard, cardOpenDays, cardEffectiveTime, openCardInRange,
-  rowBelongsInView, OPEN_CARD_STATUSES
+  rowBelongsInView, OPEN_CARD_STATUSES,
+  canTakeOverPublisher, needsPublishOnBehalfConfirm, getPublishOnBehalfDialog,
+  buildPublishAuditNote, appendAuditEntry
 } from '../lib/core';
 
 /* ------------------------------------------------------------------ */
@@ -1444,7 +1447,7 @@ function NewsroomApp({ authUser, onSignOut }) {
 
   /* ---------------- content writes ---------------- */
   const patchRow = useCallback(
-    async (id, patch, internal = false) => {
+    async (id, patch, internal = false, localPatch = null) => {
       const prev = rowsRef.current.find((r) => r.id === id);
       if (!prev) return false;
       if (!internal) {
@@ -1491,7 +1494,8 @@ function NewsroomApp({ authUser, onSignOut }) {
           if (entries.length) patch = { ...patch, audit_log: [...prev.audit_log, ...entries] };
         }
       }
-      setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+      const optimistic = localPatch ? { ...patch, ...localPatch } : patch;
+      setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...optimistic } : r)));
       if (!supabase) return true;
       const { data: updated, error } = await supabase
         .from('contents')
@@ -1522,9 +1526,11 @@ function NewsroomApp({ authUser, onSignOut }) {
         return false;
       }
       const now = new Date().toISOString();
+      const baseNote = extra && extra.wentLiveAt ? `Went live at ${formatStamp(extra.wentLiveAt)}` : reason;
+      const auditNote = buildPublishAuditNote(actor, fresh, current.id, baseNote);
       const patch = {
         status: current.to,
-        audit_log: [...fresh.audit_log, { kind: 'status', actor: actor.full_name, role: actor.role, from: fresh.status, to: current.to, time: now, note: extra && extra.wentLiveAt ? `Went live at ${formatStamp(extra.wentLiveAt)}` : reason }],
+        audit_log: appendAuditEntry(fresh.audit_log, { kind: 'status', actor: actor.full_name, role: actor.role, from: fresh.status, to: current.to, time: now, note: auditNote }),
       };
       if (current.id === 'correct_card') {
         patch.correction_note = reason;
@@ -1550,8 +1556,16 @@ function NewsroomApp({ authUser, onSignOut }) {
       if (current.id === 'revise') patch.revisions = [...fresh.revisions, { note: reason, actor: actor.full_name, role: actor.role, time: now }];
       if (current.to === 'Published') {
         if (!fresh.published_at) patch.published_at = now;
-        if (!fresh.published_by) patch.published_by = actor.full_name;
+        if (current.id !== 'restore') {
+          patch.published_by = actor.full_name;
+        } else if (!fresh.published_by) {
+          patch.published_by = actor.full_name;
+        }
         if (!fresh.went_live_at) patch.went_live_at = (extra && extra.wentLiveAt) || now;
+      }
+      let localPatch = null;
+      if ((current.to === 'Scheduled' || current.to === 'Published') && current.id !== 'restore' && !String(fresh.publisher || '').trim() && actor.role_publisher === true) {
+        localPatch = { publisher: actor.full_name };
       }
       if (typeIsCard(fresh.content_type) && extra && extra.publishedLinks && Object.keys(extra.publishedLinks).length > 0) {
         const existing = getPublishedLinks(fresh);
@@ -1565,19 +1579,104 @@ function NewsroomApp({ authUser, onSignOut }) {
           patch.published_links = updated;
         }
       }
-      const ok = await patchRow(fresh.id, patch, true);
+      const ok = await patchRow(fresh.id, patch, true, localPatch);
       if (ok) notify(`${fresh.slug_name || fresh.title || 'Content'} → ${current.to}`, 'success');
       return ok;
     },
     [actor, patchRow, notify, photoTemplates]
   );
 
-  const runAction = (row, action) => {
+  const executeAction = (row, action) => {
     if (action.id === 'copy_script') { navigator.clipboard.writeText(scriptToPlainText(row.script) || 'No script'); notify('Script copied', 'success'); return true; }
     if (action.id === 'publish') { setPublishFor({ rowId: row.id, action }); return true; }
     if (action.needsReason) { setReasonFor({ rowId: row.id, action }); return true; }
     return transition(row, action);
   };
+
+  const runAction = (row, action) => {
+    if (!row || !action) return false;
+    const fresh = rowsRef.current.find((r) => r.id === row.id) || row;
+    if (needsPublishOnBehalfConfirm(actor, fresh, action.id)) {
+      const current = getActions(fresh, actor, { photoTemplates }).find((a) => a.id === action.id);
+      if (!current || !current.allowed || current.blocked) {
+        notify(current && current.blocked ? current.blocked : 'You cannot perform this action', 'error');
+        return false;
+      }
+      const dlg = getPublishOnBehalfDialog(fresh.publisher, action.id);
+      setConfirmReq({
+        title: dlg.title,
+        message: dlg.message,
+        confirmLabel: dlg.confirmLabel,
+        danger: false,
+        onConfirm: () => executeAction(fresh, current),
+      });
+      return true;
+    }
+    return executeAction(fresh, action);
+  };
+
+  const handleTakeOverPublisher = useCallback(
+    (row) => {
+      const fresh = rowsRef.current.find((r) => r.id === row.id) || row;
+      if (!canTakeOverPublisher(actor, fresh)) return;
+      const expectedPublisher = String(fresh.publisher || '').trim();
+      setConfirmReq({
+        title: 'Take over as Publisher?',
+        message: `${expectedPublisher} is the assigned Publisher. You will replace them, and they will be notified.`,
+        confirmLabel: 'Take over',
+        danger: false,
+        onConfirm: async () => {
+          const latest = rowsRef.current.find((r) => r.id === fresh.id) || fresh;
+          const refreshConflictRow = async () => {
+            notify('Already changed by someone else. Reloading.', 'info');
+            const refreshed = await fetchContentById(latest.id);
+            if (refreshed.data) {
+              applyIncomingRows([refreshed.data]);
+            } else if (!refreshed.error && supabase) {
+              handleContentDelete(latest.id);
+            }
+          };
+          if (String(latest.publisher || '').trim() !== expectedPublisher || !canTakeOverPublisher(actor, latest)) {
+            await refreshConflictRow();
+            return;
+          }
+          const now = new Date().toISOString();
+          const nextAudit = appendAuditEntry(latest.audit_log, {
+            kind: 'change',
+            field: 'Publisher',
+            from: describeValue('publisher', expectedPublisher),
+            to: describeValue('publisher', actor.full_name),
+            actor: actor.full_name,
+            role: actor.role,
+            time: now,
+            note: 'Took over',
+          });
+          const res = await takeOverPublisher(latest.id, expectedPublisher, actor.full_name, nextAudit);
+          if (res.error) {
+            notify(`Could not take over: ${errText(res.error)}`, 'error');
+            return;
+          }
+          if (res.noRowChanged) {
+            await refreshConflictRow();
+            return;
+          }
+          if (res.demo) {
+            setRows((rs) =>
+              rs.map((r) => (r.id === latest.id ? { ...r, publisher: actor.full_name, audit_log: nextAudit } : r))
+            );
+            notify(`Took over as Publisher from ${expectedPublisher}`, 'success');
+            return;
+          }
+          if (res.data) {
+            const norm = normalizeRow(res.data);
+            setRows((rs) => rs.map((r) => (r.id === latest.id ? { ...r, ...norm } : r)));
+          }
+          notify(`Took over as Publisher from ${expectedPublisher}`, 'success');
+        },
+      });
+    },
+    [actor, notify, applyIncomingRows, handleContentDelete]
+  );
   /* Give a parked content (On Hold / incomplete) a new publish time. */
   const scheduleParked = async (row, iso) => {
     if (!iso) return;
@@ -3511,6 +3610,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           onUpdateAd={updateContentAd}
           onDeleteAd={deleteContentAd}
           onPublishCheck={(r) => setPublishCheckFor(r.id)}
+          onTakeOverPublisher={handleTakeOverPublisher}
           locationOptions={locationOptions}
           photoTemplates={photoTemplates}
           fetchScriptMeta={fetchScriptMeta}
@@ -3591,6 +3691,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           title={confirmReq.title}
           message={confirmReq.message}
           confirmLabel={confirmReq.confirmLabel}
+          danger={confirmReq.danger !== false}
           onCancel={() => setConfirmReq(null)}
           onConfirm={() => { const run = confirmReq.onConfirm; setConfirmReq(null); run(); }}
         />
@@ -3722,9 +3823,9 @@ function NewsroomApp({ authUser, onSignOut }) {
             const actions = getActions(publishCheckRow, actor, { photoTemplates });
             const pub = actions.find((a) => a.id === 'publish');
             if (pub && pub.allowed && !pub.blocked) {
-              setPublishFor({ rowId: publishCheckRow.id, action: pub });
+              runAction(publishCheckRow, pub);
             } else {
-              notify('You cannot publish this content', 'error');
+              notify(pub && pub.blocked ? pub.blocked : 'You cannot publish this content', 'error');
             }
           }}
           onNewTime={async (iso, reason) => {

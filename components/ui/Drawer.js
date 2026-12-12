@@ -28,6 +28,7 @@ import {
   AD_TYPES, AD_STATUSES, canEditAds, stepProgress,
   canMarkFilesReceived, canFixFilesProblem,
   canRescheduleRow, publishCheckState, canAnswerPublishCheckNow,
+  canAssignPublisher, canTakeOverPublisher,
   isExternal, canManageExternals, getPublishedLinks
 } from '../../lib/core';
 import {
@@ -84,7 +85,7 @@ const STAFF_GROUPS = [
   },
 ];
 
-function StaffTile({ field, label, skillKey, row, patch, team, actor }) {
+function StaffTile({ field, label, skillKey, row, patch, team, actor, onTakeOverPublisher }) {
   const { bookings } = useContext(BookingsContext);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -93,7 +94,7 @@ function StaffTile({ field, label, skillKey, row, patch, team, actor }) {
   const isPresenter = field === 'presenter_name';
   const isEditor = field === 'video_editor';
   const isCrew = GUARDED_ASSIGN_FIELDS.includes(field);
-  const isCrewAdmin = isCrew && canAssignProductionCrew(actor, row);
+  const isCrewAdmin = isCrew && (field === 'publisher' ? canAssignPublisher(actor) : canAssignProductionCrew(actor, row));
   const assignedName = row[field];
   const isAssigned = !!assignedName;
   const isSelf = assignedName === actor?.full_name;
@@ -133,7 +134,8 @@ function StaffTile({ field, label, skillKey, row, patch, team, actor }) {
   const isExt = isAssigned && member && isExternal(member);
   const booking = isExt ? latestBookingFor(bookings, field, member.id) : null;
 
-  const tileTitle = isLocked
+  const canTakeOver = field === 'publisher' && canTakeOverPublisher(actor, row) && typeof onTakeOverPublisher === 'function';
+  const tileTitle = (isLocked && !canTakeOver)
     ? lockTitle
     : isAssigned
     ? (member && member.designation ? `${member.full_name} (${member.designation})` : (member ? member.full_name : assignedName))
@@ -160,7 +162,7 @@ function StaffTile({ field, label, skillKey, row, patch, team, actor }) {
   return (
     <div
       className={`group relative flex flex-col items-center justify-start p-2.5 text-center rounded-xl border border-white/[0.04] bg-white/[0.015] hover:border-white/[0.1] hover:bg-white/[0.04] transition focus-within:ring-2 focus-within:ring-sky-400 select-none ${
-        isLocked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+        (isLocked && !canTakeOver) ? 'opacity-60 cursor-not-allowed' : isLocked ? 'cursor-default' : 'cursor-pointer'
       }`}
       title={tileTitle}
     >
@@ -172,7 +174,7 @@ function StaffTile({ field, label, skillKey, row, patch, team, actor }) {
             <span className="text-[18px] leading-none select-none font-light">+</span>
           </div>
         )}
-        {isLocked ? (
+        {isLocked && !canTakeOver ? (
           <span
             className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#121215] border border-white/20 text-zinc-400 shadow-sm"
             title={lockTitle}
@@ -231,6 +233,25 @@ function StaffTile({ field, label, skillKey, row, patch, team, actor }) {
             Invite
           </button>
         ) : null
+      ) : null}
+
+      {canTakeOver ? (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onTakeOverPublisher(row);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.stopPropagation();
+            }
+          }}
+          className="relative z-10 mt-1.5 inline-flex cursor-pointer items-center justify-center rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/20 active:scale-95 transition focus:outline-none focus:ring-1 focus:ring-sky-400"
+          title={`Take over as Publisher from ${nickname}`}
+        >
+          Take over
+        </button>
       ) : null}
 
       {!isLocked ? (
@@ -299,7 +320,7 @@ function visibleFieldsFor(group, row) {
   return (group.fields || []).filter((f) => showCredit(f.field));
 }
 
-function StaffGroupCard({ group, row, actor, team, patch, className = '' }) {
+function StaffGroupCard({ group, row, actor, team, patch, className = '', onTakeOverPublisher }) {
   const g = typeof group === 'string' ? STAFF_GROUPS.find((item) => item.id === group) : group;
   if (!g) return null;
   const visibleFields = visibleFieldsFor(g, row);
@@ -331,6 +352,7 @@ function StaffGroupCard({ group, row, actor, team, patch, className = '' }) {
             patch={patch}
             team={team}
             actor={actor}
+            onTakeOverPublisher={onTakeOverPublisher}
           />
         ))}
       </div>
@@ -1782,7 +1804,7 @@ function PostProductionTab({ row, actor, team, patch }) {
   );
 }
 
-function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onAddPlatform }) {
+function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onAddPlatform, onTakeOverPublisher }) {
   const active = !!actor && actor.active !== false;
   const ok = can(actor, 'can_edit_content_details');
   const msg = 'You need the "Edit Content Details" permission';
@@ -1852,7 +1874,7 @@ function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onA
     <div className="space-y-6">
       {/* a) Publisher */}
       <div className="w-full lg:w-1/2">
-        <StaffGroupCard group="publish" row={row} actor={actor} team={team} patch={patch} />
+        <StaffGroupCard group="publish" row={row} actor={actor} team={team} patch={patch} onTakeOverPublisher={onTakeOverPublisher} />
       </div>
 
       {/* File links */}
@@ -2505,7 +2527,7 @@ function PhotoCardProductionTab({ row, actor, patch }) {
   );
 }
 
-function PhotoCardPublishTab({ row, actor, team, patch, platforms = PLATFORMS }) {
+function PhotoCardPublishTab({ row, actor, team, patch, platforms = PLATFORMS, onTakeOverPublisher }) {
   const active = !!actor && actor.active !== false;
   const okCaption = canEditCardCaption(actor);
   const captionLockMsg = 'You need permission to edit content details, request photo cards, or publish';
@@ -2568,7 +2590,7 @@ function PhotoCardPublishTab({ row, actor, team, patch, platforms = PLATFORMS })
     <div className="space-y-6">
       {/* a) Publisher */}
       <div className="w-full lg:w-1/2">
-        <StaffGroupCard group="publish" row={row} actor={actor} team={team} patch={patch} />
+        <StaffGroupCard group="publish" row={row} actor={actor} team={team} patch={patch} onTakeOverPublisher={onTakeOverPublisher} />
       </div>
 
       {/* b) Target Platforms (read-only chips) */}
@@ -2894,7 +2916,7 @@ function QcTab({ row, actor, patch }) {
   );
 }
 
-function CreditsTab({ row, actor, team, patch }) {
+function CreditsTab({ row, actor, team, patch, onTakeOverPublisher }) {
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef(null);
 
@@ -2932,7 +2954,7 @@ function CreditsTab({ row, actor, team, patch }) {
         {/* Left column: idea, publish, live */}
         <div className="space-y-4">
           <StaffGroupCard group="idea" row={row} actor={actor} team={team} patch={patch} />
-          <StaffGroupCard group="publish" row={row} actor={actor} team={team} patch={patch} />
+          <StaffGroupCard group="publish" row={row} actor={actor} team={team} patch={patch} onTakeOverPublisher={onTakeOverPublisher} />
           <StaffGroupCard group="live" row={row} actor={actor} team={team} patch={patch} />
         </div>
 
@@ -3581,7 +3603,9 @@ function PublishCheckBanner({ row, actor, onAnswer }) {
         <div className="text-[13px] text-zinc-200">
           <span>The publish time passed ({row.scheduled_publish_time ? formatStamp(row.scheduled_publish_time) : ''}). Did it go out?</span>
           {!canAnswer ? (
-            <p className="mt-1 text-[12px] text-zinc-500">Only the assigned Publisher or a Manager can answer</p>
+            <p className="mt-1 text-[12px] text-zinc-500">
+              {row.publisher ? 'Only the assigned Publisher, a Publisher, or a Manager can answer' : 'Only a Manager can answer'}
+            </p>
           ) : null}
         </div>
         <button
@@ -3628,7 +3652,7 @@ function PublishCheckBanner({ row, actor, onAnswer }) {
   return null;
 }
 
-function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, onPatch, onRun, onDelete, onAddPlatform, advertisers = [], ads = [], onAddAd, onUpdateAd, onDeleteAd, onPublishCheck, locationOptions = [], photoTemplates = [], fetchScriptMeta }) {
+function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, onPatch, onRun, onDelete, onAddPlatform, advertisers = [], ads = [], onAddAd, onUpdateAd, onDeleteAd, onPublishCheck, onTakeOverPublisher, locationOptions = [], photoTemplates = [], fetchScriptMeta }) {
   const bookings = useContentBookings(row?.id);
   const savedScriptStats = scriptStats(row.script);
   const isCard = typeIsCard(row.content_type);
@@ -3898,9 +3922,9 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
               {currentTab === 'postproduction' && !isCard ? <PostProductionTab row={row} actor={actor} team={team} patch={patch} /> : null}
               {currentTab === 'packaging' ? (
                 isCard ? (
-                  <PhotoCardPublishTab row={row} actor={actor} team={team} patch={patch} platforms={platforms} />
+                  <PhotoCardPublishTab row={row} actor={actor} team={team} patch={patch} platforms={platforms} onTakeOverPublisher={onTakeOverPublisher} />
                 ) : (
-                  <PackagingTab row={row} actor={actor} team={team} patch={patch} platforms={platforms} onAddPlatform={onAddPlatform} />
+                  <PackagingTab row={row} actor={actor} team={team} patch={patch} platforms={platforms} onAddPlatform={onAddPlatform} onTakeOverPublisher={onTakeOverPublisher} />
                 )
               ) : null}
               {currentTab === 'qc' ? <QcTab row={row} actor={actor} patch={patch} /> : null}
@@ -3908,7 +3932,7 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
                 isCard ? (
                   <CardCreditsTab row={row} photoTemplates={photoTemplates} />
                 ) : (
-                  <CreditsTab row={row} actor={actor} team={team} patch={patch} />
+                  <CreditsTab row={row} actor={actor} team={team} patch={patch} onTakeOverPublisher={onTakeOverPublisher} />
                 )
               ) : null}
             </div>

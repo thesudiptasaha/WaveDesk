@@ -12,7 +12,8 @@ import {
   normalizeRow, presenterMembers, eligibleMembers, typeHasScript,
   typeIsCard, photoCardMissing, photoCardSlugFrom,
   isExternal, canManageExternals, normalizePhone,
-  canManagePhotoTemplates, PHOTO_FIELD_TYPES, getPublishedLinks
+  canManagePhotoTemplates, PHOTO_FIELD_TYPES, getPublishedLinks,
+  canRescheduleRow
 } from '../../lib/core';
 
 import { downloadUserReport } from '../../services/exportService';
@@ -1931,6 +1932,7 @@ function PublishCheckModal({ row, actor, onClose, onYes, onNewTime, onAskManager
 
   const iso = newTime ? fromLocalInput(newTime) : '';
   const isFuture = Boolean(newTime) && new Date(iso).getTime() >= Date.now() + 60000;
+  const canNewTime = canRescheduleRow(actor, row);
 
   let valid = false;
   if (choice === 'yes') {
@@ -2003,18 +2005,20 @@ function PublishCheckModal({ row, actor, onClose, onYes, onNewTime, onAskManager
             {choice === 'yes' ? <Icon name="check" className="h-4 w-4 text-sky-400" /> : null}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setChoice('new_time')}
-            className={`flex min-h-[44px] w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-[14px] font-medium transition ${
-              choice === 'new_time'
-                ? 'border-sky-400/60 bg-sky-500/10 text-white ring-1 ring-sky-500/30'
-                : 'border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.06]'
-            }`}
-          >
-            <span>No, new time</span>
-            {choice === 'new_time' ? <Icon name="check" className="h-4 w-4 text-sky-400" /> : null}
-          </button>
+          {canNewTime ? (
+            <button
+              type="button"
+              onClick={() => setChoice('new_time')}
+              className={`flex min-h-[44px] w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-[14px] font-medium transition ${
+                choice === 'new_time'
+                  ? 'border-sky-400/60 bg-sky-500/10 text-white ring-1 ring-sky-500/30'
+                  : 'border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.06]'
+              }`}
+            >
+              <span>No, new time</span>
+              {choice === 'new_time' ? <Icon name="check" className="h-4 w-4 text-sky-400" /> : null}
+            </button>
+          ) : null}
 
           {!row.publish_help_at ? (
             <button
@@ -2038,7 +2042,7 @@ function PublishCheckModal({ row, actor, onClose, onYes, onNewTime, onAskManager
           </div>
         ) : null}
 
-        {choice === 'new_time' ? (
+        {canNewTime && choice === 'new_time' ? (
           <div className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5">
             <Field label="New scheduled time" hint="Must be at least 1 minute in the future">
               <input

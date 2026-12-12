@@ -5,6 +5,17 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 12 Dec 2026 — Publisher cover (N171)
+
+- **Publisher cover**:
+  - Added pure helper `canPublish` (and `canAssignPublisher`, `canTakeOverPublisher`, `isPublishOnBehalf`, `needsPublishOnBehalfConfirm`, `getPublishOnBehalfDialog`, `buildPublishAuditNote`, `appendAuditEntry`) in `lib/core.js`: Managers/Owners, assigned Publishers, and active `role_publisher` holders can press Publish / Mark as Scheduled / Cancel Schedule on videos and Photo Cards alike (videos retain the `"Publisher must be assigned first"` block only when `role_publisher` is not ticked).
+  - Routed all publish/schedule/unschedule triggers (Rundown row & card buttons, Drawer footer, Photo Card Desk, and `"Yes, it went out"` in `PublishCheckModal`) through the shared `runAction` wrapper in `app/page.js`, showing the `"Publish on behalf"` / `"Mark as scheduled on behalf"` / `"Un-schedule on behalf"` confirmation dialog for non-manager covering Publishers, recording `"On behalf of <Publisher name>"` in the status audit entry (Managers included), and syncing local state (`published_by`, plus empty-slot `publisher` fill).
+  - Added `"Take over"` on the Publisher `StaffTile` (`components/ui/Drawer.js`) for non-admin active `role_publisher` holders on non-Published/non-Dropped content, backed by compare-and-set `takeOverPublisher` and `fetchContentById` in `services/contentService.js` with conflict reload (`"Already changed by someone else. Reloading."`) and `"Took over"` audit entry.
+  - Extended `"Did it go out?"` (`canAnswerPublishCheck`) to active covering `role_publisher` holders when a Publisher is assigned (without flashing pill) and hid `"No, new time"` in `PublishCheckModal` (`components/ui/Modals.js`) unless `canRescheduleRow` allows it.
+  - Added database migration record `sql/2026-12-12_publisher_cover.sql` (already run live on 2026-12-12; DB stamps `published_by`, fills empty `publisher` for `role_publisher`, allows take-over and cover publish-check).
+  - **Files touched**: `app/page.js`, `components/ui/Drawer.js`, `components/ui/Modals.js`, `components/ui/PhotoCardDesk.js`, `lib/core.js`, new service `services/contentService.js`, `sql/2026-12-12_publisher_cover.sql`.
+  - **No new packages** (`package.json` untouched).
+
 ## 26 Nov 2026 — Drawer layout (N170)
 
 - **Drawer layout**:

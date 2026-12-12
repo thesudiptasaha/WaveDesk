@@ -8,7 +8,8 @@ import {
   canRequestPhotoCards,
   canApprovePhotoCards,
   isRemovedPublished,
-  isCardCreatedBy
+  isCardCreatedBy,
+  canPublish as canPublishAction
 } from '../../lib/core';
 import { Icon } from './Icons';
 import { StatusBadge, IdBox } from './Badges';
@@ -131,7 +132,7 @@ export function PhotoCardDeskModal({
 
   const canRequest = isManager(actor) || canRequestPhotoCards(actor);
   const canApprove = isManager(actor) || canApprovePhotoCards(actor);
-  const canPublish = isManager(actor) || !!actor?.role_publisher;
+  const canPublish = canPublishAction(actor);
   const isDesigner = !!actor?.role_graphic_designer;
 
   const sortSectionRows = (list) => {
