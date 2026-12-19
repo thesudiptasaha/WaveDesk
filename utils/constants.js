@@ -45,3 +45,57 @@ export const APP_CREDIT = 'Programmer, Developer, Architect, Product Manager —
 export const APP_COPYRIGHT = '\u00A9 2026 Sudipta Shaha';
 export const APP_CONTACT_EMAIL = 'sudipto.pro.i@gmail.com';
 export const SCRIPT_WORDS_PER_MINUTE = 130;
+
+export const PRODUCTION_LOOKBACK_DAYS = 14;
+export const PRODUCTION_CONTENT_TYPES = ['EXPLAINER', 'RECORDED LIVE', 'SOT', 'SHOW'];
+export const PRODUCTION_EXCLUDED_STATUSES = ['Published', 'Dropped', 'On Hold'];
+export const PRODUCTION_WAITING_STATUSES = ['Ready for Shoot', 'Shooting', 'Re-Shoot'];
+export const PRODUCTION_POST_SHOOT_STATUSES = [
+  'Assign Editor',
+  'Editing',
+  'Video Review',
+  'Ready to Publish',
+  'Scheduled',
+];
+
+export const PRODUCTION_LABELS = {
+  pageTitle: 'Production',
+  pageSubtitle: 'Shoot queue, active shoots, file delivery, and editing feedback',
+  backToRundown: 'Back to Rundown',
+  allChannels: 'All Channels',
+  onlyMine: 'Only mine',
+  loading: 'Loading production work...',
+  cameraNotSet: 'Camera Operator not set',
+  filesDeliveredBtn: 'Files delivered',
+  markFixedBtn: 'Mark fixed',
+  statWaiting: 'Waiting for shoot',
+  statShotToday: 'Shot today',
+  statFilesPending: 'Files delivered pending',
+  statProblems: 'Problem marks',
+  sections: {
+    waiting: {
+      title: 'Waiting for shoot',
+      empty: 'No shoots waiting right now.',
+    },
+    shooting: {
+      title: 'Shooting now',
+      empty: 'Nothing is shooting right now.',
+    },
+    shotToday: {
+      title: 'Shot today',
+      empty: 'No shoots finished today yet.',
+    },
+    filesPending: {
+      title: 'Files delivered pending',
+      empty: 'All recent shoots have files delivered.',
+    },
+    problems: {
+      title: 'Problem marks',
+      empty: 'No open file problems from editing.',
+    },
+    reshoot: {
+      title: 'Re-shoot / corrections',
+      empty: 'No re-shoots requested.',
+    },
+  },
+};

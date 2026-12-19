@@ -27,6 +27,7 @@ Next.js 16.4.6 (App Router) + React 19 + Supabase (RLS, ট্রিগার, R
 - অ্যাপ এখনও **নাম** (full_name) দিয়ে ক্রেডিট ধরে। "সবকিছু আইডি দিয়ে" পরের প্রজেক্ট; নতুন টেবিল শুরু থেকেই আইডি দিয়ে।
 - `contents`: `published_by` = কে Publish চেপেছেন (ডেটাবেস নিজেই যিনি Publish চেপেছেন তার নাম বসায়), `publisher` = প্রকাশের কাজ যিনি করেন, `published_at` = বোতাম চাপার সময়, `went_live_at` = আসল লাইভের সময়।
 - **Publisher cover (N171):** যেকোনো সক্রিয় `role_publisher` অন্য কারও কনটেন্টে Publish/Schedule/Cancel করলে "Publish on behalf" কনফার্ম ডায়ালগ ও অডিট নোট ("On behalf of ...") পায়; Publisher টাইল থেকে "Take over" করতে পারে (`services/contentService.js`: `takeOverPublisher`, `fetchContentById`); এবং "Did it go out?" উত্তর দিতে পারে (পিল ঝলকায় না, নতুন সময় লুকানো থাকে `can_reschedule_content` না থাকলে)।
+- **Production page (N172):** হেডার মেনুর "Production" থেকে খোলে (Owner, Manager ও প্রোডাকশন ক্রু); শ্যুটের অবস্থা অনুযায়ী ছয়টা সেকশন (Waiting for shoot, Shooting now, Shot today, Files delivered pending, Problem marks, Re-shoot / corrections) ও "Only mine" ফিল্টার; পেজের নিজস্ব ডেটা-আনা (`fetchProductionRows`) ও যুক্তি `lib/production.js`। বিস্তারিত HANDOVER-এ।
 
 ## পাইপলাইন ও স্ট্যাটাস
 Draft → Script Submitted → Ready for Shoot → Shooting → Assign Editor → Editing → Video Review → Ready to Publish → Scheduled (ঐচ্ছিক) → Published; এছাড়া On Hold, Dropped, Re-Shoot। LIVE: স্ক্রিপ্ট অনুমোদন → Published। PACKAGE: স্ক্রিপ্ট + কাঁচা ফুটেজ → Assign Editor (শুট নেই)। প্রকাশিত কনটেন্ট Drop হলে "Published, later removed"।

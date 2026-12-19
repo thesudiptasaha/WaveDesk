@@ -17,10 +17,11 @@ import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamMo
 import { NoticeModal } from '../components/ui/NoticeModal';
 import { HowItWorksModal } from '../components/ui/HowItWorksModal';
 import { PhotoCardDeskModal } from '../components/ui/PhotoCardDesk';
+import { ProductionPage } from '../components/ui/ProductionPage';
 import { PhoneCard, PhoneRow, ShortNote } from '../components/ui/RundownCards';
 import TodayPanel from '../components/ui/TodayPanel';
 import { fetchNotices, createNotice, deleteNotice } from '../services/noticeService';
-import { takeOverPublisher, fetchContentById } from '../services/contentService';
+import { fetchProductionRows, takeOverPublisher, fetchContentById } from '../services/contentService';
 
 import {
   DEFAULT_CHANNELS, CONTENT_TYPES, CONTENT_TYPE_HINT, CONTENT_TYPE_COLORS, PLATFORMS, PERMISSIONS, ACCESS_LIST, ROLE_LIST, ROLE_LABEL,
@@ -32,12 +33,13 @@ import {
   canEditAds, isExternal, canManageExternals, normalizePhone, memberOptionLabel,
   canRescheduleRow, publishCheckState, canAnswerPublishCheckNow,
   typeHasScript, typeIsCard, isUncutReporter, canManagePhotoTemplates,
-  getPublishedLinks, canSeePhotoCardDesk,
+  getPublishedLinks, canSeePhotoCardDesk, canSeeProductionPage,
   isOpenCard, cardOpenDays, cardEffectiveTime, openCardInRange,
   rowBelongsInView, OPEN_CARD_STATUSES,
   canTakeOverPublisher, needsPublishOnBehalfConfirm, getPublishOnBehalfDialog,
   buildPublishAuditNote, appendAuditEntry
 } from '../lib/core';
+import { isProductionRowIncluded, upsertProductionRow } from '../lib/production';
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                           */
@@ -657,6 +659,23 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [showAdvertisers, setShowAdvertisers] = useState(false);
   const [showPhotoTemplates, setShowPhotoTemplates] = useState(false);
   const [showCardDesk, setShowCardDesk] = useState(false);
+  const [activePage, setActivePage] = useState('rundown');
+  const [productionRows, setProductionRows] = useState([]);
+  const [productionLoading, setProductionLoading] = useState(false);
+  const [drawerExtraRow, setDrawerExtraRow] = useState(null);
+  const activePageRef = useRef(activePage);
+  activePageRef.current = activePage;
+  const productionRowsRef = useRef(productionRows);
+  productionRowsRef.current = productionRows;
+  const drawerExtraRowRef = useRef(drawerExtraRow);
+  drawerExtraRowRef.current = drawerExtraRow;
+  const findRowById = useCallback((id) => {
+    if (id == null) return null;
+    const inMain = (rowsRef.current || []).find((r) => r.id === id);
+    if (inMain) return inMain;
+    if (drawerExtraRowRef.current && drawerExtraRowRef.current.id === id) return drawerExtraRowRef.current;
+    return (productionRowsRef.current || []).find((r) => r.id === id) || null;
+  }, []);
   const [newContentType, setNewContentType] = useState('');
   const [showExternals, setShowExternals] = useState(false);
   const [showTeam, setShowTeam] = useState(false);
@@ -1105,11 +1124,38 @@ function NewsroomApp({ authUser, onSignOut }) {
       rowsRef.current = next;
       return next;
     });
+
+    if (activePageRef.current === 'production' || (productionRowsRef.current && productionRowsRef.current.length > 0)) {
+      setProductionRows((prev) => {
+        let next = prev;
+        incomingRawRows.forEach((raw) => {
+          next = upsertProductionRow(next, normalizeRow(raw));
+        });
+        productionRowsRef.current = next;
+        return next;
+      });
+    }
+
+    if (drawerExtraRowRef.current) {
+      const matchRaw = incomingRawRows.find((raw) => raw.id === drawerExtraRowRef.current?.id);
+      if (matchRaw) {
+        const incoming = normalizeRow(matchRaw);
+        setDrawerExtraRow((prev) => (prev && prev.id === incoming.id ? { ...prev, ...incoming } : prev));
+      }
+    }
   }, [recordServerTime]);
 
   const handleContentDelete = useCallback((deletedId) => {
     if (!deletedId) return;
     setRows((rs) => rs.filter((r) => r.id !== deletedId));
+    setProductionRows((rs) => {
+      const next = rs.filter((r) => r.id !== deletedId);
+      productionRowsRef.current = next;
+      return next;
+    });
+    if (drawerExtraRowRef.current?.id === deletedId) {
+      setDrawerExtraRow(null);
+    }
     let closedAny = false;
     if (selectedIdRef.current === deletedId) {
       setSelectedId(null);
@@ -1445,10 +1491,63 @@ function NewsroomApp({ authUser, onSignOut }) {
     await loadWorkspace();
   };
 
+  useEffect(() => {
+    if (activePage === 'production' && actor && !canSeeProductionPage(actor)) {
+      setActivePage('rundown');
+    }
+  }, [activePage, actor]);
+
+  useEffect(() => {
+    if (boot.phase !== 'ready' || activePage !== 'production' || !org) return;
+    let cancelled = false;
+    setProductionLoading(true);
+    (async () => {
+      const res = await fetchProductionRows(org.id);
+      if (cancelled) return;
+      if (res.demo) {
+        const demoProd = (rowsRef.current || []).filter((r) => isProductionRowIncluded(r));
+        productionRowsRef.current = demoProd;
+        setProductionRows(demoProd);
+      } else if (res.error) {
+        notify(`Could not load production work: ${errText(res.error)}`, 'error');
+      } else {
+        const norm = (res.data || []).map(normalizeRow);
+        productionRowsRef.current = norm;
+        setProductionRows(norm);
+      }
+      setProductionLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [boot.phase, activePage, org, notify]);
+
+  useEffect(() => {
+    if (!selectedId) {
+      setDrawerExtraRow(null);
+      return;
+    }
+    if (rows.some((r) => r.id === selectedId)) {
+      setDrawerExtraRow(null);
+      return;
+    }
+    if (!supabase) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await fetchContentById(selectedId);
+      if (!cancelled && !error && data) {
+        setDrawerExtraRow(normalizeRow(data));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, rows]);
+
   /* ---------------- content writes ---------------- */
   const patchRow = useCallback(
     async (id, patch, internal = false, localPatch = null) => {
-      const prev = rowsRef.current.find((r) => r.id === id);
+      const prev = findRowById(id);
       if (!prev) return false;
       if (!internal) {
         if (!actor || actor.active === false) {
@@ -1495,7 +1594,18 @@ function NewsroomApp({ authUser, onSignOut }) {
         }
       }
       const optimistic = localPatch ? { ...patch, ...localPatch } : patch;
+      const mergedOptimistic = { ...prev, ...optimistic };
       setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...optimistic } : r)));
+      if (drawerExtraRowRef.current?.id === id) {
+        setDrawerExtraRow((cur) => (cur && cur.id === id ? { ...cur, ...optimistic } : cur));
+      }
+      if (activePageRef.current === 'production' || (productionRowsRef.current && productionRowsRef.current.length > 0)) {
+        setProductionRows((rs) => {
+          const next = upsertProductionRow(rs, mergedOptimistic);
+          productionRowsRef.current = next;
+          return next;
+        });
+      }
       if (!supabase) return true;
       const { data: updated, error } = await supabase
         .from('contents')
@@ -1505,21 +1615,41 @@ function NewsroomApp({ authUser, onSignOut }) {
         .single();
       if (error) {
         setRows((rs) => rs.map((r) => (r.id === id ? prev : r)));
+        if (drawerExtraRowRef.current?.id === id) {
+          setDrawerExtraRow((cur) => (cur && cur.id === id ? prev : cur));
+        }
+        if (activePageRef.current === 'production' || (productionRowsRef.current && productionRowsRef.current.length > 0)) {
+          setProductionRows((rs) => {
+            const next = upsertProductionRow(rs, prev);
+            productionRowsRef.current = next;
+            return next;
+          });
+        }
         notify(`Save failed: ${errText(error)}`, 'error');
         return false;
       }
       if (updated) {
         const norm = normalizeRow(updated);
         setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...norm } : r)));
+        if (drawerExtraRowRef.current?.id === id) {
+          setDrawerExtraRow((cur) => (cur && cur.id === id ? { ...cur, ...norm } : cur));
+        }
+        if (activePageRef.current === 'production' || (productionRowsRef.current && productionRowsRef.current.length > 0)) {
+          setProductionRows((rs) => {
+            const next = upsertProductionRow(rs, norm);
+            productionRowsRef.current = next;
+            return next;
+          });
+        }
       }
       return true;
     },
-    [actor, notify]
+    [actor, notify, findRowById]
   );
 
   const transition = useCallback(
     async (row, action, reason = '', extra = null) => {
-      const fresh = rowsRef.current.find((r) => r.id === row.id) || row;
+      const fresh = findRowById(row.id) || row;
       const current = getActions(fresh, actor, { photoTemplates }).find((a) => a.id === action.id);
       if (!current || !current.allowed || current.blocked) {
         notify(current && current.blocked ? current.blocked : 'You cannot perform this action', 'error');
@@ -1583,7 +1713,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       if (ok) notify(`${fresh.slug_name || fresh.title || 'Content'} → ${current.to}`, 'success');
       return ok;
     },
-    [actor, patchRow, notify, photoTemplates]
+    [actor, patchRow, notify, photoTemplates, findRowById]
   );
 
   const executeAction = (row, action) => {
@@ -1595,7 +1725,7 @@ function NewsroomApp({ authUser, onSignOut }) {
 
   const runAction = (row, action) => {
     if (!row || !action) return false;
-    const fresh = rowsRef.current.find((r) => r.id === row.id) || row;
+    const fresh = findRowById(row.id) || row;
     if (needsPublishOnBehalfConfirm(actor, fresh, action.id)) {
       const current = getActions(fresh, actor, { photoTemplates }).find((a) => a.id === action.id);
       if (!current || !current.allowed || current.blocked) {
@@ -1617,7 +1747,7 @@ function NewsroomApp({ authUser, onSignOut }) {
 
   const handleTakeOverPublisher = useCallback(
     (row) => {
-      const fresh = rowsRef.current.find((r) => r.id === row.id) || row;
+      const fresh = findRowById(row.id) || row;
       if (!canTakeOverPublisher(actor, fresh)) return;
       const expectedPublisher = String(fresh.publisher || '').trim();
       setConfirmReq({
@@ -1626,7 +1756,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         confirmLabel: 'Take over',
         danger: false,
         onConfirm: async () => {
-          const latest = rowsRef.current.find((r) => r.id === fresh.id) || fresh;
+          const latest = findRowById(fresh.id) || fresh;
           const refreshConflictRow = async () => {
             notify('Already changed by someone else. Reloading.', 'info');
             const refreshed = await fetchContentById(latest.id);
@@ -1661,21 +1791,42 @@ function NewsroomApp({ authUser, onSignOut }) {
             return;
           }
           if (res.demo) {
+            const demoUpdated = { ...latest, publisher: actor.full_name, audit_log: nextAudit };
             setRows((rs) =>
               rs.map((r) => (r.id === latest.id ? { ...r, publisher: actor.full_name, audit_log: nextAudit } : r))
             );
+            if (drawerExtraRowRef.current?.id === latest.id) {
+              setDrawerExtraRow((cur) => (cur && cur.id === latest.id ? { ...cur, publisher: actor.full_name, audit_log: nextAudit } : cur));
+            }
+            if (activePageRef.current === 'production' || (productionRowsRef.current && productionRowsRef.current.length > 0)) {
+              setProductionRows((rs) => {
+                const next = upsertProductionRow(rs, demoUpdated);
+                productionRowsRef.current = next;
+                return next;
+              });
+            }
             notify(`Took over as Publisher from ${expectedPublisher}`, 'success');
             return;
           }
           if (res.data) {
             const norm = normalizeRow(res.data);
             setRows((rs) => rs.map((r) => (r.id === latest.id ? { ...r, ...norm } : r)));
+            if (drawerExtraRowRef.current?.id === latest.id) {
+              setDrawerExtraRow((cur) => (cur && cur.id === latest.id ? { ...cur, ...norm } : cur));
+            }
+            if (activePageRef.current === 'production' || (productionRowsRef.current && productionRowsRef.current.length > 0)) {
+              setProductionRows((rs) => {
+                const next = upsertProductionRow(rs, norm);
+                productionRowsRef.current = next;
+                return next;
+              });
+            }
           }
           notify(`Took over as Publisher from ${expectedPublisher}`, 'success');
         },
       });
     },
-    [actor, notify, applyIncomingRows, handleContentDelete]
+    [actor, notify, applyIncomingRows, handleContentDelete, findRowById]
   );
   /* Give a parked content (On Hold / incomplete) a new publish time. */
   const scheduleParked = async (row, iso) => {
@@ -1782,6 +1933,12 @@ function NewsroomApp({ authUser, onSignOut }) {
       await supabase.from('notifications').delete().eq('content_id', String(row.id));
     }
     setRows((rs) => rs.filter((r) => r.id !== row.id));
+    setProductionRows((rs) => {
+      const next = rs.filter((r) => r.id !== row.id);
+      productionRowsRef.current = next;
+      return next;
+    });
+    if (drawerExtraRowRef.current?.id === row.id) setDrawerExtraRow(null);
     setSelectedId(null);
     notify(`${row.slug_name || row.title || 'Content'} deleted`, 'success');
     return true;
@@ -2622,10 +2779,13 @@ function NewsroomApp({ authUser, onSignOut }) {
       lastSelectedRowRef.current = null;
       return null;
     }
-    const found = rows.find((r) => r.id === selectedId);
+    const found =
+      rows.find((r) => r.id === selectedId) ||
+      (drawerExtraRow && drawerExtraRow.id === selectedId ? drawerExtraRow : null) ||
+      productionRows.find((r) => r.id === selectedId);
     if (found) lastSelectedRowRef.current = found;
     return found || (lastSelectedRowRef.current?.id === selectedId ? lastSelectedRowRef.current : null);
-  }, [selectedId, rows]);
+  }, [selectedId, rows, drawerExtraRow, productionRows]);
 
   const lastDeleteRowRef = useRef(null);
   const deleteRow = useMemo(() => {
@@ -2633,10 +2793,13 @@ function NewsroomApp({ authUser, onSignOut }) {
       lastDeleteRowRef.current = null;
       return null;
     }
-    const found = rows.find((r) => r.id === deleteFor);
+    const found =
+      rows.find((r) => r.id === deleteFor) ||
+      (drawerExtraRow && drawerExtraRow.id === deleteFor ? drawerExtraRow : null) ||
+      productionRows.find((r) => r.id === deleteFor);
     if (found) lastDeleteRowRef.current = found;
     return found || (lastDeleteRowRef.current?.id === deleteFor ? lastDeleteRowRef.current : null);
-  }, [deleteFor, rows]);
+  }, [deleteFor, rows, drawerExtraRow, productionRows]);
 
   const lastReasonRowRef = useRef(null);
   const reasonRow = useMemo(() => {
@@ -2644,10 +2807,13 @@ function NewsroomApp({ authUser, onSignOut }) {
       lastReasonRowRef.current = null;
       return null;
     }
-    const found = rows.find((r) => r.id === reasonFor.rowId);
+    const found =
+      rows.find((r) => r.id === reasonFor.rowId) ||
+      (drawerExtraRow && drawerExtraRow.id === reasonFor.rowId ? drawerExtraRow : null) ||
+      productionRows.find((r) => r.id === reasonFor.rowId);
     if (found) lastReasonRowRef.current = found;
     return found || (lastReasonRowRef.current?.id === reasonFor.rowId ? lastReasonRowRef.current : null);
-  }, [reasonFor, rows]);
+  }, [reasonFor, rows, drawerExtraRow, productionRows]);
 
   const lastPublishRowRef = useRef(null);
   const publishRow = useMemo(() => {
@@ -2655,10 +2821,13 @@ function NewsroomApp({ authUser, onSignOut }) {
       lastPublishRowRef.current = null;
       return null;
     }
-    const found = rows.find((r) => r.id === publishFor.rowId);
+    const found =
+      rows.find((r) => r.id === publishFor.rowId) ||
+      (drawerExtraRow && drawerExtraRow.id === publishFor.rowId ? drawerExtraRow : null) ||
+      productionRows.find((r) => r.id === publishFor.rowId);
     if (found) lastPublishRowRef.current = found;
     return found || (lastPublishRowRef.current?.id === publishFor.rowId ? lastPublishRowRef.current : null);
-  }, [publishFor, rows]);
+  }, [publishFor, rows, drawerExtraRow, productionRows]);
 
   const lastPublishCheckRowRef = useRef(null);
   const publishCheckRow = useMemo(() => {
@@ -2666,10 +2835,13 @@ function NewsroomApp({ authUser, onSignOut }) {
       lastPublishCheckRowRef.current = null;
       return null;
     }
-    const found = rows.find((r) => r.id === publishCheckFor);
+    const found =
+      rows.find((r) => r.id === publishCheckFor) ||
+      (drawerExtraRow && drawerExtraRow.id === publishCheckFor ? drawerExtraRow : null) ||
+      productionRows.find((r) => r.id === publishCheckFor);
     if (found) lastPublishCheckRowRef.current = found;
     return found || (lastPublishCheckRowRef.current?.id === publishCheckFor ? lastPublishCheckRowRef.current : null);
-  }, [publishCheckFor, rows]);
+  }, [publishCheckFor, rows, drawerExtraRow, productionRows]);
 
   const locationOptions = useMemo(() => {
     const map = new Map();
@@ -2833,6 +3005,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       { icon: 'megaphone', label: 'Advertisers', onClick: () => setShowAdvertisers(true) },
       { icon: 'board', label: 'Photo Card Templates', onClick: () => setShowPhotoTemplates(true) },
       { icon: 'board', label: 'Photo Card Desk', onClick: () => setShowCardDesk(true) },
+      ...(canSeeProductionPage(actor) ? [{ icon: 'board', label: 'Production', onClick: () => setActivePage('production') }] : []),
       { icon: 'calendar', label: 'Bulk schedule entry', onClick: () => setBulkOpen(true) },
     ] });
     const dataItems = [];
@@ -2852,6 +3025,9 @@ function NewsroomApp({ authUser, onSignOut }) {
     if (canSeePhotoCardDesk(actor)) {
       nonManagerManageItems.push({ icon: 'board', label: 'Photo Card Desk', onClick: () => setShowCardDesk(true) });
     }
+    if (canSeeProductionPage(actor)) {
+      nonManagerManageItems.push({ icon: 'board', label: 'Production', onClick: () => setActivePage('production') });
+    }
     if (nonManagerManageItems.length > 0) {
       menuSections.push({ title: 'Manage', items: nonManagerManageItems });
     }
@@ -2862,7 +3038,12 @@ function NewsroomApp({ authUser, onSignOut }) {
     <div className="min-h-screen bg-black text-zinc-100">
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/60 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
-          <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setActivePage('rundown')}
+            className="flex min-w-0 items-center gap-3 text-left cursor-pointer"
+            title={activePage !== 'rundown' ? 'Back to Rundown' : undefined}
+          >
             <img src="/icon.svg" alt="WaveDesk" className="h-9 w-9 shrink-0 rounded-lg" />
             <div className="min-w-0 leading-tight">
               <div className="truncate text-[15px] font-semibold tracking-tight text-white">{APP_NAME}</div>
@@ -2870,7 +3051,7 @@ function NewsroomApp({ authUser, onSignOut }) {
                 {org ? org.name : ''} {supabase ? '' : '· demo mode'}
               </div>
             </div>
-          </div>
+          </button>
 
           <div className="flex flex-1 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             <div className={`order-last basis-full sm:order-none sm:basis-auto items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] py-1 pl-3 pr-1 ${switcherOn ? 'flex' : 'hidden'}`} title="Role simulation — switch who you are acting as to test permissions">
@@ -2968,6 +3149,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           </div>
         </div>
 
+        {activePage === 'rundown' ? (
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 px-5 pb-3">
           <DatePicker range={range} onChange={setRange} />
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
@@ -3052,9 +3234,24 @@ function NewsroomApp({ authUser, onSignOut }) {
             </div>
           </div>
         </div>
+        ) : null}
       </header>
 
       <main className="mx-auto max-w-[1500px] px-5 py-6 pb-24 sm:pb-24">
+        {activePage === 'production' ? (
+          <ProductionPage
+            rows={productionRows}
+            loading={productionLoading}
+            actor={actor}
+            team={team}
+            photoTemplates={photoTemplates}
+            onBack={() => setActivePage('rundown')}
+            onOpen={setSelectedId}
+            onRun={runAction}
+            onPatchRow={patchRow}
+          />
+        ) : (
+        <>
         {/* Collapsible bar above the Rundown on screens < 1536px */}
         {canSeeTodayPanel && !isWide && (
           <div className="mb-6 2xl:hidden">
@@ -3581,6 +3778,8 @@ function NewsroomApp({ authUser, onSignOut }) {
             </aside>
           )}
         </div>
+        </>
+        )}
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.08] bg-black/70 backdrop-blur-xl">

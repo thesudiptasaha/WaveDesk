@@ -1,4 +1,125 @@
 import { supabase } from './supabase';
+import { fetchAllPages } from '../utils/fetchAll';
+import { getProductionWindowBounds } from '../lib/production';
+import {
+  PRODUCTION_CONTENT_TYPES,
+  PRODUCTION_WAITING_STATUSES,
+  PRODUCTION_POST_SHOOT_STATUSES,
+  PRODUCTION_LOOKBACK_DAYS,
+} from '../utils/constants';
+
+const PRODUCTION_ROW_COLUMNS = [
+  'id',
+  'organization_id',
+  'content_uid',
+  'content_type',
+  'status',
+  'previous_status',
+  'slug_name',
+  'title',
+  'channel',
+  'scheduled_publish_time',
+  'shoot_started_at',
+  'shoot_finished_at',
+  'shoot_location',
+  'production_notes',
+  'files_delivered_at',
+  'files_delivered_by',
+  'files_received_at',
+  'files_received_by',
+  'files_problem_at',
+  'files_problem_by',
+  'files_problem_note',
+  'reshoot_reason',
+  'published_at',
+  'went_live_at',
+  'is_script_locked',
+  'production_manager',
+  'producer',
+  'presenter_name',
+  'set_designer',
+  'camera_operator',
+  'teleprompter_operator',
+  'light_designer',
+  'sound_recordist',
+  'data_wrangler',
+  'makeup_artist',
+  'voice_over_artist',
+  'video_editor',
+  'publisher',
+  'multimedia_journalist',
+  'audit_log',
+  'revisions',
+  'created_at',
+  'updated_at',
+].join(',');
+
+/**
+ * Fetch eligible video-shoot rows for the Production page (4 video shoot types, excluding Published/Dropped/On Hold).
+ * Matches: (a) Ready for Shoot / Shooting / Re-Shoot; (b) shoot_started_at >= today start (Asia/Dhaka);
+ * (c) post-shoot statuses with empty files_delivered_at within PRODUCTION_LOOKBACK_DAYS;
+ * (d) open files_problem_at.
+ */
+export async function fetchProductionRows(orgId) {
+  if (!supabase) {
+    return { data: [], demo: true, error: null };
+  }
+  if (!orgId) {
+    return { data: [], demo: false, error: null };
+  }
+
+  const { todayStartIso, lookbackStartIso } = getProductionWindowBounds(new Date(), PRODUCTION_LOOKBACK_DAYS);
+  const baseQuery = () =>
+    supabase
+      .from('contents')
+      .select(PRODUCTION_ROW_COLUMNS)
+      .or(`organization_id.eq.${orgId},organization_id.is.null`)
+      .in('content_type', PRODUCTION_CONTENT_TYPES)
+      .not('status', 'in', '("Published","Dropped","On Hold")');
+
+  const [waitingRes, shotTodayRes, pendingRes, problemRes] = await Promise.all([
+    fetchAllPages(() =>
+      baseQuery()
+        .in('status', PRODUCTION_WAITING_STATUSES)
+        .order('id', { ascending: true })
+    ),
+    fetchAllPages(() =>
+      baseQuery()
+        .gte('shoot_started_at', todayStartIso)
+        .order('id', { ascending: true })
+    ),
+    fetchAllPages(() =>
+      baseQuery()
+        .in('status', PRODUCTION_POST_SHOOT_STATUSES)
+        .is('files_delivered_at', null)
+        .gte('shoot_started_at', lookbackStartIso)
+        .order('id', { ascending: true })
+    ),
+    fetchAllPages(() =>
+      baseQuery()
+        .not('files_problem_at', 'is', null)
+        .order('id', { ascending: true })
+    ),
+  ]);
+
+  const firstError = waitingRes.error || shotTodayRes.error || pendingRes.error || problemRes.error;
+  if (firstError) {
+    return { data: [], demo: false, error: firstError };
+  }
+
+  const seen = new Set();
+  const merged = [];
+  for (const list of [waitingRes.data || [], shotTodayRes.data || [], pendingRes.data || [], problemRes.data || []]) {
+    for (const r of list) {
+      if (!seen.has(r.id)) {
+        seen.add(r.id);
+        merged.push(r);
+      }
+    }
+  }
+
+  return { data: merged, demo: false, error: null };
+}
 
 /**
  * Compare-and-set update to take over the Publisher role on a content item.

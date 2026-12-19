@@ -5,6 +5,16 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 19 Dec 2026 — Production page (N172, N172b)
+
+- **Production page v1**: a full-screen page opened from the header menu "Production" (Owner, Manager, or any active member with a production crew role; `canSeeProductionPage` in `lib/core.js`). It lists video contents that have a shoot step (EXPLAINER, RECORDED LIVE, SOT, SHOW) grouped by status, because the app has no shoot-day column.
+  - Four number cards: Waiting for shoot, Shot today, Files delivered pending, Problem marks.
+  - Six sections: Waiting for shoot (Start Shoot), Shooting now (Finish Shoot), Shot today, Files delivered pending ("Files delivered"), Problem marks ("Mark fixed"), Re-shoot / corrections ("Back to Shoot Queue").
+  - Filters: channel chips with counts and an "Only mine" toggle (on by default for non-managers). N172b: "Only mine" also includes unassigned Ready for Shoot rows for camera operators and Files-pending rows for data wranglers.
+  - The page has its own list and fetch (`fetchProductionRows`, lookback `PRODUCTION_LOOKBACK_DAYS` = 14), kept fresh by Realtime and local writes through `upsertProductionRow`; the rundown rows and `applyIncomingRows` are unchanged. The Drawer finds a row in `rows`, then `drawerExtraRow`, then `productionRows`.
+  - **Files touched**: `app/page.js`, `lib/core.js`, `services/contentService.js`, `utils/constants.js`, new `components/ui/ProductionPage.js`, `lib/production.js`, `tests/n172-production.mjs`.
+  - **No new packages** (`package.json` untouched), no SQL.
+
 ## 12 Dec 2026 — Publisher cover (N171)
 
 - **Publisher cover**:
