@@ -98,6 +98,19 @@ export function PersonPicker({ open, onClose, title, members, value, onSelect, a
 
   const extraMatches = extraMember ? matchesQuery(extraMember, q) : false;
 
+  /* People outside this role's list: shown only when the user types something, so anyone
+     (including Owner and Managers without the role tick) can still be found by name. */
+  const otherMatches = useMemo(() => {
+    if (!q) return [];
+    const inList = new Set((members || []).map((m) => m.full_name));
+    if (extraMember) inList.add(extraMember.full_name);
+    return (team || [])
+      .filter((m) => m && m.active !== false && m.full_name && !inList.has(m.full_name) && matchesQuery(m, q))
+      .sort((a, b) =>
+        (a.nickname || a.full_name || '').toLowerCase().localeCompare((b.nickname || b.full_name || '').toLowerCase())
+      );
+  }, [q, members, team, extraMember]);
+
   const showUnassigned = allowClear && (!q || 'unassigned'.includes(q) || 'clear'.includes(q));
 
   const listItems = useMemo(() => {
@@ -111,15 +124,18 @@ export function PersonPicker({ open, onClose, title, members, value, onSelect, a
     filteredMembers.forEach((m) => {
       items.push({ kind: 'member', member: m });
     });
+    otherMatches.forEach((m) => {
+      items.push({ kind: 'other', member: m });
+    });
     return items;
-  }, [showUnassigned, extraMember, extraMatches, filteredMembers]);
+  }, [showUnassigned, extraMember, extraMatches, filteredMembers, otherMatches]);
 
   const handleSelect = (item) => {
     if (!item) return;
     if (item.kind === 'unassigned') {
       onSelect('');
       onClose();
-    } else if (item.kind === 'extra' || item.kind === 'member') {
+    } else if (item.kind === 'extra' || item.kind === 'member' || item.kind === 'other') {
       onSelect(item.member.full_name);
       onClose();
     }
@@ -146,7 +162,7 @@ export function PersonPicker({ open, onClose, title, members, value, onSelect, a
           handleSelect(listItems[highlightIndex]);
         }
       } else if (search.trim()) {
-        const firstMatch = listItems.find((it) => it.kind === 'member' || it.kind === 'extra');
+        const firstMatch = listItems.find((it) => it.kind === 'member' || it.kind === 'extra' || it.kind === 'other');
         if (firstMatch) {
           handleSelect(firstMatch);
         }
@@ -156,7 +172,7 @@ export function PersonPicker({ open, onClose, title, members, value, onSelect, a
 
   if (!mounted || !open) return null;
 
-  const hasNoEligible = (!members || members.length === 0) && !extraMember;
+  const hasNoEligible = (!members || members.length === 0) && !extraMember && !q;
 
   return ReactDOM.createPortal(
     <div
@@ -202,12 +218,13 @@ export function PersonPicker({ open, onClose, title, members, value, onSelect, a
             />
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           </div>
+          <p className="mt-2 text-[11px] text-zinc-500">Showing people with this role. Type a name to find anyone.</p>
         </div>
 
         <div ref={listRef} className="flex-1 overflow-y-auto p-2 space-y-1">
           {hasNoEligible ? (
             <div className="py-8 px-4 text-center text-[13px] text-zinc-500">
-              No one has this role yet. A Manager can tick the role for a person in Team.
+              No one has this role yet. Type a name above to find anyone, or a Manager can tick the role for a person in Team.
             </div>
           ) : listItems.length === 0 ? (
             <div className="py-8 px-4 text-center text-[13px] text-zinc-500">
@@ -247,6 +264,7 @@ export function PersonPicker({ open, onClose, title, members, value, onSelect, a
               const m = item.member;
               const isSelected = value === m.full_name;
               const isCurrentExtra = item.kind === 'extra';
+              const isOther = item.kind === 'other';
 
               return (
                 <button
@@ -271,6 +289,11 @@ export function PersonPicker({ open, onClose, title, members, value, onSelect, a
                       {isExternal(m) ? (
                         <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-inset ring-amber-400/25">
                           EXTERNAL
+                        </span>
+                      ) : null}
+                      {isOther ? (
+                        <span className="shrink-0 rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-400">
+                          Not in this role
                         </span>
                       ) : null}
                       {isCurrentExtra ? (

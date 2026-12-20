@@ -1,6 +1,6 @@
 # WaveDesk — কাজের নম্বর ট্র্যাকার (হালনাগাদ: ২২ নভেম্বর ২০২৬)
 
-**পরবর্তী ব্যবহারযোগ্য নম্বর: N173** (N172 ব্যবহৃত: Production page)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
+**পরবর্তী ব্যবহারযোগ্য নম্বর: N174** (N173 ব্যবহৃত: PersonPicker find anyone)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
 
 ## নিয়ম
 1. নতুন প্রম্পটের নম্বর = সর্বশেষ নম্বর + ১। নতুন কাজের আগে `git pull` + `git log -5 --oneline`।
@@ -81,6 +81,7 @@
 | N170 | Drawer layout: tab bar moved above the right part (Editorial, Production, Post-production, Publish on the left; QC & Audit and Credits right-aligned), folder ID chip moved to the top of the Details column, header about 40px shorter on wide screens, published links chips at the right end of the title row on wide screens; below 1024px the layout is unchanged. Layout only: no data, service or database change. | f3443a2 (pushed 26 Nov 2026; owner visual test still to be filled) |
 | N171 | Publisher cover (publish on behalf, take over, did-it-go-out for Publishers); compare-and-set via `services/contentService.js` (`takeOverPublisher`, `fetchContentById`), SQL record `sql/2026-12-12_publisher_cover.sql` | committed (this commit) |
 | N172 | Production page v1 (status-based shoot queue): header-menu page for crew, Owner and Manager; sections Waiting for shoot, Shooting now, Shot today, Files delivered pending, Problem marks, Re-shoot / corrections; own fetch `fetchProductionRows` in `services/contentService.js`, pure logic `lib/production.js`, `components/ui/ProductionPage.js`; N172b: "Only mine" also covers unassigned Ready for Shoot rows for camera operators and Files-pending rows for data wranglers; tests `tests/n172-production.mjs` | committed (this commit) |
+| N173 | PersonPicker: typing a name now also finds any active member outside the role list (Owner and Managers without the role tick, other roles), shown with a "Not in this role" tag; the role list stays the default; no database change (the DB only checks the person who assigns, not the assignee) | committed (this commit) |
 
 পরিকল্পিত ক্রম:
 - সাইডবার শেল (sidebar shell)

@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 20 Dec 2026 — Person picker finds anyone (N173)
+
+- **PersonPicker** (`components/ui/PersonPicker.js`): the list still shows only people who hold the role tick, but when the user types a name, active members outside the list (for example Owner and Managers who have no role tick) also appear, marked "Not in this role", and can be selected (Enter picks the first match). A small hint under the search box says so. No database change: the guard triggers check who assigns, not who is assigned.
+  - **Files touched**: `components/ui/PersonPicker.js`, docs.
+  - **No new packages** (`package.json` untouched).
+
 ## 19 Dec 2026 — Production page (N172, N172b)
 
 - **Production page v1**: a full-screen page opened from the header menu "Production" (Owner, Manager, or any active member with a production crew role; `canSeeProductionPage` in `lib/core.js`). It lists video contents that have a shoot step (EXPLAINER, RECORDED LIVE, SOT, SHOW) grouped by status, because the app has no shoot-day column.
