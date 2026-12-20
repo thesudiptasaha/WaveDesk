@@ -540,7 +540,7 @@ const errText = (e) => {
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 /* Header menu: theme, Directory, How it works, and (for Managers and the Owner) the Manage and Reports & data sections. */
-function HeaderMenu({ theme, onToggleTheme, onDirectory, onHelp, sections }) {
+function HeaderMenu({ theme, onToggleTheme, designStyle, onToggleStyle, onDirectory, onHelp, sections }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
 
@@ -575,6 +575,9 @@ function HeaderMenu({ theme, onToggleTheme, onDirectory, onHelp, sections }) {
         <div className="absolute right-0 top-full z-50 mt-2 max-h-[75vh] w-64 overflow-y-auto rounded-2xl border border-white/[0.1] bg-panel/95 p-1.5 shadow-2xl shadow-black/70 backdrop-blur-2xl">
           <button className={itemCls} onClick={run(onToggleTheme)}>
             <Icon name={theme === 'light' ? 'moon' : 'sun'} /> {theme === 'light' ? 'Dark theme' : 'Light theme'}
+          </button>
+          <button className={itemCls} onClick={run(onToggleStyle)}>
+            <Icon name="palette" /> {designStyle === '1' ? 'Design style 2 (new)' : 'Design style 1 (original)'}
           </button>
           <button className={itemCls} onClick={run(onDirectory)}>
             <Icon name="users" /> Directory
@@ -693,6 +696,20 @@ function NewsroomApp({ authUser, onSignOut }) {
     document.documentElement.classList.toggle('light', next === 'light');
     try {
       window.localStorage.setItem('nw-theme', next);
+    } catch (e) {}
+  };
+  const [designStyle, setDesignStyle] = useState('2');
+  useEffect(() => {
+    try {
+      setDesignStyle(window.localStorage.getItem('nw-style') === '1' ? '1' : '2');
+    } catch (e) {}
+  }, []);
+  const toggleStyle = () => {
+    const next = designStyle === '1' ? '2' : '1';
+    setDesignStyle(next);
+    document.documentElement.classList.toggle('s1', next === '1');
+    try {
+      window.localStorage.setItem('nw-style', next);
     } catch (e) {}
   };
   const [phoneView, setPhoneView] = useState('list');
@@ -3136,6 +3153,8 @@ function NewsroomApp({ authUser, onSignOut }) {
             <HeaderMenu
               theme={theme}
               onToggleTheme={toggleTheme}
+              designStyle={designStyle}
+              onToggleStyle={toggleStyle}
               onDirectory={() => setShowDirectory(true)}
               onHelp={() => setShowHelp(true)}
               sections={menuSections}

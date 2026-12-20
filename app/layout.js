@@ -1,5 +1,6 @@
 import { APP_NAME } from '../utils/constants';
 import { themeCss, tailwindThemeColors, SOLID_FILL_HUES } from '../utils/theme';
+import { STYLE_ONE_VARS, STYLE_ONE_LIGHT_CSS } from '../utils/themeStyle1';
 export const metadata = {
   title: APP_NAME,
   description:
@@ -357,8 +358,8 @@ const globalCss = `
 /* Solid colour buttons (bg-<hue>-500 or -600 with white text) use the deeper shade and keep light text in both themes. */
 const solidFillCss = SOLID_FILL_HUES.map(
   (h) =>
-    `[class~="bg-${h}-500"][class~="text-white"], [class~="bg-${h}-600"][class~="text-white"] { background-color: rgb(var(--c-${h}-600)); color: #fffdf8; }\n` +
-    `[class~="bg-${h}-500"][class~="text-white"]:hover, [class~="bg-${h}-600"][class~="text-white"]:hover { background-color: rgb(var(--c-${h}-700)); }\n`
+    `html:not(.s1) [class~="bg-${h}-500"][class~="text-white"], html:not(.s1) [class~="bg-${h}-600"][class~="text-white"] { background-color: rgb(var(--c-${h}-600)); color: #fffdf8; }\n` +
+    `html:not(.s1) [class~="bg-${h}-500"][class~="text-white"]:hover, html:not(.s1) [class~="bg-${h}-600"][class~="text-white"]:hover { background-color: rgb(var(--c-${h}-700)); }\n`
 ).join('');
 
 const lightCss = `
@@ -712,10 +713,10 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: tailwindConfig }} />
                 <script
           dangerouslySetInnerHTML={{
-            __html: "try{if(localStorage.getItem('nw-theme')==='light'){document.documentElement.classList.add('light');}}catch(e){}",
+            __html: "try{if(localStorage.getItem('nw-theme')==='light'){document.documentElement.classList.add('light');}if(localStorage.getItem('nw-style')==='1'){document.documentElement.classList.add('s1');}}catch(e){}",
           }}
         />
-        <style dangerouslySetInnerHTML={{ __html: globalCss + themeCss() + solidFillCss + lightCss }} />
+        <style dangerouslySetInnerHTML={{ __html: globalCss + themeCss() + 'html.s1 { ' + STYLE_ONE_VARS + ' }\n' + solidFillCss + lightCss + STYLE_ONE_LIGHT_CSS }} />
       </head>
       <body className="min-h-screen bg-black font-sans text-zinc-100 antialiased">
         {children}

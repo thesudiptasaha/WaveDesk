@@ -45,7 +45,7 @@ export function themeCss() {
   return (
     ':root { ' + darkVars + ' }\n' +
     'html.light { ' + varsFor('light') + ' }\n' +
-    '.teleprompter-root, html.light .teleprompter-root { ' + darkVars + ' color-scheme: dark; }\n'
+    'html:not(.s1) .teleprompter-root, html.light:not(.s1) .teleprompter-root { ' + darkVars + ' color-scheme: dark; }\n'
   );
 }
 

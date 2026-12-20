@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 20 Dec 2026 — Design style switch (N175, branch theme-tokens)
+
+- The original look is kept as **DESIGN STYLE 1** (`utils/themeStyle1.js`) and the new palette is **DESIGN STYLE 2** (default). The header menu switches between them; the choice is saved per browser (`nw-style`). Dark and light modes work in both. See `docs/notes/design-styles.md`.
+  - **Files touched**: `utils/themeStyle1.js` (new), `utils/theme.js`, `app/layout.js`, `app/page.js`, `components/ui/Icons.js`, docs.
+  - **No new packages**.
+
 ## 20 Dec 2026 — Theme colour tokens (N174, branch theme-tokens)
 
 - **Why**: the dark theme used pure black with bright white text (glare), and the light theme was about 500 lines of per-class patches, so any class not on the list stayed in dark colours.
