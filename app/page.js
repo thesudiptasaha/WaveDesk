@@ -2,6 +2,8 @@
 import { purgeOldDrafts } from '../utils/scriptDraft';
 import { scriptToPlainText } from '../utils/scriptRich';
 import { isFeatureEnabled } from '../utils/features';
+import { Sidebar } from '../components/ui/Sidebar';
+import { buildSidebarGroups, resolveSidebarMode, sidebarReservedWidth, SIDEBAR_STORAGE_KEY } from '../lib/sidebar';
 import { playChime, unlockAudio, isSoundEnabled, setSoundEnabled, testChime } from '../utils/notifySound';
 import { APP_NAME, APP_CREDIT, APP_COPYRIGHT, APP_CONTACT_EMAIL } from '../utils/constants';
 
@@ -696,6 +698,20 @@ function NewsroomApp({ authUser, onSignOut }) {
     document.documentElement.classList.toggle('light', next === 'light');
     try {
       window.localStorage.setItem('nw-theme', next);
+    } catch (e) {}
+  };
+  const [sidebarMode, setSidebarMode] = useState('rail');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  useEffect(() => {
+    try {
+      setSidebarMode(resolveSidebarMode(window.localStorage.getItem(SIDEBAR_STORAGE_KEY), window.innerWidth));
+    } catch (e) {}
+  }, []);
+  const toggleSidebarMode = () => {
+    const next = sidebarMode === 'open' ? 'rail' : 'open';
+    setSidebarMode(next);
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next);
     } catch (e) {}
   };
   const [designStyle, setDesignStyle] = useState('2');
@@ -3050,15 +3066,49 @@ function NewsroomApp({ authUser, onSignOut }) {
     }
   }
 
+  const useSidebar = isFeatureEnabled('sidebar');
+  const homeItems = [{ icon: 'home', label: 'Rundown', active: activePage === 'rundown', onClick: () => setActivePage('rundown') }];
+  if (canSeeProductionPage(actor)) {
+    homeItems.push({ icon: 'board', label: 'Production', active: activePage === 'production', onClick: () => setActivePage('production') });
+  }
+  const sidebarGroups = buildSidebarGroups({
+    homeItems,
+    menuSections,
+    peopleItems: [{ icon: 'users', label: 'Directory', onClick: () => setShowDirectory(true) }],
+  });
+  const sidebarFooterItems = [
+    { icon: theme === 'light' ? 'moon' : 'sun', label: theme === 'light' ? 'Dark theme' : 'Light theme', onClick: toggleTheme },
+    { icon: 'palette', label: designStyle === '1' ? 'Design style 2 (new)' : 'Design style 1 (original)', onClick: toggleStyle },
+    { icon: 'info', label: 'How it works', onClick: () => setShowHelp(true) },
+  ];
+
   /* ---------------- main UI ---------------- */
   return (
-    <div className="min-h-screen bg-black text-zinc-100">
+    <div
+      className={`min-h-screen bg-black text-zinc-100 ${useSidebar ? 'lg:pl-[var(--sbw)]' : ''}`}
+      style={useSidebar ? { '--sbw': `${sidebarReservedWidth(sidebarMode)}px` } : undefined}
+    >
+      {useSidebar ? (
+        <Sidebar
+          mode={sidebarMode}
+          onToggleMode={toggleSidebarMode}
+          mobileOpen={mobileNavOpen}
+          onCloseMobile={() => setMobileNavOpen(false)}
+          groups={sidebarGroups}
+          footerItems={sidebarFooterItems}
+          user={authUser && me ? me : null}
+          userSubtitle={actor ? ROLE_LABEL[actor.role] : ''}
+          onOpenProfile={() => setShowProfile(true)}
+          orgName={org ? org.name : ''}
+          onHome={() => setActivePage('rundown')}
+        />
+      ) : null}
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/60 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
           <button
             type="button"
             onClick={() => setActivePage('rundown')}
-            className="flex min-w-0 items-center gap-3 text-left cursor-pointer"
+            className={`flex min-w-0 items-center gap-3 text-left cursor-pointer ${useSidebar ? 'lg:hidden' : ''}`}
             title={activePage !== 'rundown' ? 'Back to Rundown' : undefined}
           >
             <img src="/icon.svg" alt="WaveDesk" className="h-9 w-9 shrink-0 rounded-lg" />
@@ -3150,6 +3200,11 @@ function NewsroomApp({ authUser, onSignOut }) {
                 }}
               />
             ) : null}
+            {useSidebar ? (
+              <button className={`${btnGhost} !px-2.5 lg:hidden`} onClick={() => setMobileNavOpen(true)} title="Menu" aria-label="Menu">
+                <Icon name="menu" />
+              </button>
+            ) : (
             <HeaderMenu
               theme={theme}
               onToggleTheme={toggleTheme}
@@ -3159,8 +3214,9 @@ function NewsroomApp({ authUser, onSignOut }) {
               onHelp={() => setShowHelp(true)}
               sections={menuSections}
             />
+            )}
             {authUser && me ? (
-              <button className={`${btnGhost} !py-1.5 !pl-2`} onClick={() => setShowProfile(true)} title="My profile">
+              <button className={`${btnGhost} !py-1.5 !pl-2 ${useSidebar ? 'lg:hidden' : ''}`} onClick={() => setShowProfile(true)} title="My profile">
                 <Avatar member={me} size="h-6 w-6" />
                 <span className="hidden max-w-[120px] truncate sm:inline">{me.nickname || me.full_name}</span>
               </button>
@@ -3801,7 +3857,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         )}
       </main>
 
-      <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.08] bg-black/70 backdrop-blur-xl">
+      <footer className={`fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.08] bg-black/70 backdrop-blur-xl ${useSidebar ? 'lg:pl-[var(--sbw)]' : ''}`}>
         <div className="mx-auto flex max-w-[1500px] items-center justify-center px-4 py-1.5 text-center text-[10px] leading-snug text-zinc-500 sm:text-[11px]">
           <span>
             {APP_COPYRIGHT}

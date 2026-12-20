@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 20 Dec 2026 — Left sidebar v1 (N176, branch theme-tokens)
+
+- New `components/ui/Sidebar.js` (presentation only) and `lib/sidebar.js` (pure logic: groups, open/rail choice, reserved width; tests in `tests/n176-sidebar.mjs`). `app/page.js` builds the groups from the existing menu sections, so every old menu item and its handler is unchanged; the header menu button is replaced by the sidebar on desktop and by a Menu button (slide-in drawer) on smaller screens. Switch off with `sidebar: false` in `utils/features.js`.
+- Groups: Home (Rundown, Production), Manage, Reports & data (as before, by role), People (Directory). Bottom: theme, design style, How it works, user card (opens My profile). Production no longer repeats under Manage.
+- Not in v1: the Publish page, Post-production page, breadcrumb and search pill, bell/notices stay in the header.
+  - **Files touched**: `components/ui/Sidebar.js` (new), `lib/sidebar.js` (new), `tests/n176-sidebar.mjs` (new), `app/page.js`, `components/ui/Icons.js` (home icon), `utils/features.js`, docs.
+  - **No new packages**.
+
 ## 20 Dec 2026 — Design style switch (N175, branch theme-tokens)
 
 - The original look is kept as **DESIGN STYLE 1** (`utils/themeStyle1.js`) and the new palette is **DESIGN STYLE 2** (default). The header menu switches between them; the choice is saved per browser (`nw-style`). Dark and light modes work in both. See `docs/notes/design-styles.md`.
