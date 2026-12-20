@@ -5,6 +5,15 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 20 Dec 2026 — Publish page v1 (N179, branch publish-page)
+
+- New sidebar page **Publish** (Home group, after Production) for Publishers, Managers and Owner (`canSeePublishPage` in `lib/core.js`). Everyone with access sees all work; **Only mine** (assigned to me, or unassigned and I am a Publisher) is on by default for non-Managers.
+- Sections (first match wins): Did it go out? (publish check waiting or asked a Manager), Photo Cards ready, Published today, Next 2 hours (due within 2 hours or just late), Ready to Publish not scheduled, Scheduled. Rows show publish time with "in 35 min" / "12 min late", the Publisher (red "No Publisher" when empty), platforms, and for published rows the went-live time, who pressed it and the links.
+- Buttons reuse the rundown logic: `runAction` (Mark as Scheduled, Publish, Cancel Schedule, with the on-behalf confirmation), `handleTakeOverPublisher`, and the existing Did it go out? answer dialog. No database change.
+- Data: `services/contentService.js` `fetchPublishRows` (all Ready to Publish and Scheduled rows plus rows published today, Asia/Dhaka); `lib/publish.js` (pure logic, tests in `tests/n179-publish.mjs`); the page list follows Realtime, edits and deletes like the Production page. `components/ui/ProductionPage.js` now exports its small layout pieces (PageHeader, StatCard, FilterChip, SectionHeader) for reuse.
+  - **Files touched**: `components/ui/PublishPage.js` (new), `lib/publish.js` (new), `tests/n179-publish.mjs` (new), `app/page.js`, `lib/core.js`, `utils/constants.js`, `utils/features.js`, `services/contentService.js`, `components/ui/ProductionPage.js` (exports only), `components/ui/Icons.js` (send icon), docs.
+  - **No new packages**.
+
 ## 20 Dec 2026 — Sidebar bottom fix (N178, branch theme-tokens)
 
 - The fixed footer bar (`fixed inset-x-0`) was drawn over the bottom of the sidebar, hiding the user card. The footer now uses `left-[var(--sbw)]` on desktop so it starts after the sidebar; the sidebar card clips its content and its top, footer and user-card parts do not shrink.

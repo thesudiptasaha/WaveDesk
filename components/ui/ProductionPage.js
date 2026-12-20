@@ -17,7 +17,7 @@ import { Icon } from './Icons';
 import { StatusBadge, TypeBadge, IdBox } from './Badges';
 import { btnPrimary, btnGhost, Avatar, PersonName, ActionButtons } from './Shared';
 
-function PageHeader({ title, subtitle, backLabel, onBack, right }) {
+export function PageHeader({ title, subtitle, backLabel, onBack, right }) {
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
@@ -39,7 +39,7 @@ function PageHeader({ title, subtitle, backLabel, onBack, right }) {
   );
 }
 
-function StatCard({ label, count, dotClass }) {
+export function StatCard({ label, count, dotClass }) {
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-panel/80 p-4">
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -53,7 +53,7 @@ function StatCard({ label, count, dotClass }) {
   );
 }
 
-function FilterChip({ active, label, count, onClick }) {
+export function FilterChip({ active, label, count, onClick }) {
   return (
     <button
       type="button"
@@ -79,7 +79,7 @@ function FilterChip({ active, label, count, onClick }) {
   );
 }
 
-function SectionHeader({ title, count, dotClass, badgeClass }) {
+export function SectionHeader({ title, count, dotClass, badgeClass }) {
   return (
     <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-3">
       <div className="flex items-center gap-2">

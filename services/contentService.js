@@ -6,6 +6,7 @@ import {
   PRODUCTION_WAITING_STATUSES,
   PRODUCTION_POST_SHOOT_STATUSES,
   PRODUCTION_LOOKBACK_DAYS,
+  PUBLISH_STATUSES,
 } from '../utils/constants';
 
 const PRODUCTION_ROW_COLUMNS = [
@@ -159,4 +160,39 @@ export async function fetchContentById(contentId) {
     .eq('id', contentId)
     .maybeSingle();
   return { data, error };
+}
+
+/**
+ * Fetch rows for the Publish page: every Ready to Publish and Scheduled row (any date, any type),
+ * plus rows published today (Asia/Dhaka).
+ */
+export async function fetchPublishRows(orgId) {
+  if (!supabase) {
+    return { data: [], demo: true, error: null };
+  }
+  if (!orgId) {
+    return { data: [], demo: false, error: null };
+  }
+  const { todayStartIso } = getProductionWindowBounds(new Date(), 0);
+  const baseQuery = () => supabase.from('contents').select('*').or(`organization_id.eq.${orgId},organization_id.is.null`);
+  const [openRes, doneRes] = await Promise.all([
+    fetchAllPages(() => baseQuery().in('status', PUBLISH_STATUSES).order('id', { ascending: true })),
+    fetchAllPages(() =>
+      baseQuery()
+        .eq('status', 'Published')
+        .or(`went_live_at.gte.${todayStartIso},and(went_live_at.is.null,published_at.gte.${todayStartIso})`)
+        .order('id', { ascending: true })
+    ),
+  ]);
+  const firstError = openRes.error || doneRes.error;
+  if (firstError) return { data: [], demo: false, error: firstError };
+  const seen = new Set();
+  const merged = [];
+  [...(openRes.data || []), ...(doneRes.data || [])].forEach((r) => {
+    if (!seen.has(r.id)) {
+      seen.add(r.id);
+      merged.push(r);
+    }
+  });
+  return { data: merged, demo: false, error: null };
 }

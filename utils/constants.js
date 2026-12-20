@@ -99,3 +99,33 @@ export const PRODUCTION_LABELS = {
     },
   },
 };
+
+/* Publish page (N179) */
+export const PUBLISH_STATUSES = ['Ready to Publish', 'Scheduled'];
+export const PUBLISH_NEXT_WINDOW_MS = 2 * 60 * 60 * 1000;
+
+export const PUBLISH_LABELS = {
+  pageTitle: 'Publish',
+  pageSubtitle: 'What goes out next, what needs an answer, and what already went out today',
+  backToRundown: 'Back to Rundown',
+  allChannels: 'All Channels',
+  onlyMine: 'Only mine',
+  loading: 'Loading publish work...',
+  noPublisher: 'No Publisher',
+  notScheduled: 'Not marked as scheduled',
+  takeOver: 'Take over',
+  answer: 'Answer',
+  decide: 'Decide',
+  statNext: 'Next 2 hours',
+  statCheck: 'Did it go out?',
+  statAttention: 'Ready, not scheduled',
+  statToday: 'Published today',
+  sections: {
+    check: { title: 'Did it go out?', empty: 'Nothing is waiting for an answer.' },
+    next: { title: 'Next 2 hours', empty: 'Nothing is due in the next 2 hours.' },
+    attention: { title: 'Ready to Publish, not scheduled', empty: 'Everything ready has been scheduled.' },
+    scheduled: { title: 'Scheduled', empty: 'Nothing else is scheduled.' },
+    cards: { title: 'Photo Cards ready', empty: 'No Photo Cards are waiting to be published.' },
+    today: { title: 'Published today', empty: 'Nothing has been published yet today.' },
+  },
+};

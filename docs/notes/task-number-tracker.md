@@ -1,6 +1,6 @@
 # WaveDesk — কাজের নম্বর ট্র্যাকার (হালনাগাদ: ২২ নভেম্বর ২০২৬)
 
-**পরবর্তী ব্যবহারযোগ্য নম্বর: N179** (N178 ব্যবহৃত: sidebar bottom fix)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
+**পরবর্তী ব্যবহারযোগ্য নম্বর: N180** (N179 ব্যবহৃত: Publish page)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
 
 ## নিয়ম
 1. নতুন প্রম্পটের নম্বর = সর্বশেষ নম্বর + ১। নতুন কাজের আগে `git pull` + `git log -5 --oneline`।
@@ -87,6 +87,7 @@
 | N176 | Left sidebar v1: floating rounded sidebar (open or icon rail, saved per browser, rail by default under 1536px, slide-in drawer on phones/tablets) holding Home (Rundown, Production), the Manage and Reports sections, People (Directory), theme, design style, How it works and the user card; the old header menu button is replaced (feature flag sidebar in utils/features.js turns it back); no database change | committed (a73fb06), on main |
 | N177 | Sidebar grouping: one rule (daily work first, then people and things the crew works with, then setup, then reports); related items share one expandable button: Photo Cards, People, Setup, Reports, Appearance; a group with one visible item shows as a plain button; icon rail opens a flyout; Production gets a camera icon | committed (ae8acdc), on main |
 | N178 | Sidebar bottom fix: the fixed page footer bar covered the bottom of the sidebar (user card hidden); footer now starts after the sidebar; sidebar parts cannot shrink out of view | committed (6447e25), on main |
+| N179 | Publish page v1: sidebar page for Publishers, Managers and Owner; four number cards (next 2 hours, Did it go out?, Ready not scheduled, Published today); sections Did it go out?, Next 2 hours, Ready to Publish not scheduled, Scheduled, Photo Cards ready, Published today (with links and who pressed); channel chips and Only mine (default on for non-Managers); inline Mark as Scheduled, Publish, Cancel Schedule, Take over, Answer/Decide; no database change | on branch publish-page, waiting for Vercel preview test |
 
 পরিকল্পিত ক্রম:
 - সাইডবার শেল (sidebar shell)
