@@ -85,8 +85,8 @@ function SidebarBody({ collapsed, entries, footerEntries, user, userSubtitle, on
   const [expanded, setExpanded] = useState({});
   const toggleExpanded = (key) => setExpanded((p) => ({ ...p, [key]: !p[key] }));
   return (
-    <div className="flex h-full flex-col">
-      <div className={`flex items-center gap-2 px-3 pt-3 pb-2 ${collapsed ? 'flex-col' : ''}`}>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className={`flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 ${collapsed ? 'flex-col' : ''}`}>
         <button type="button" onClick={onHome} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" title="WaveDesk home">
           <img src="/icon.svg" alt="WaveDesk" className="h-9 w-9 shrink-0 rounded-xl" />
           {collapsed ? null : (
@@ -117,7 +117,7 @@ function SidebarBody({ collapsed, entries, footerEntries, user, userSubtitle, on
         <Entries entries={entries} collapsed={collapsed} onPick={onPick} flyout={flyout} setFlyout={setFlyout} expanded={expanded} toggleExpanded={toggleExpanded} openUp={false} />
       </nav>
 
-      <div className="space-y-0.5 border-t border-white/[0.06] px-2 py-2">
+      <div className="shrink-0 space-y-0.5 border-t border-white/[0.06] px-2 py-2">
         <Entries entries={footerEntries} collapsed={collapsed} onPick={onPick} flyout={flyout} setFlyout={setFlyout} expanded={expanded} toggleExpanded={toggleExpanded} openUp />
       </div>
 
@@ -125,7 +125,7 @@ function SidebarBody({ collapsed, entries, footerEntries, user, userSubtitle, on
         <button
           type="button"
           onClick={onOpenProfile}
-          className={`m-2 mt-0 flex items-center gap-2.5 rounded-xl bg-white/[0.04] p-2 text-left transition hover:bg-white/[0.08] ${collapsed ? 'justify-center' : ''}`}
+          className={`m-2 mt-0 flex shrink-0 items-center gap-2.5 rounded-xl bg-white/[0.04] p-2 text-left transition hover:bg-white/[0.08] ${collapsed ? 'justify-center' : ''}`}
           title="My profile"
         >
           <Avatar member={user} size="h-8 w-8" text="text-[12px]" />
@@ -193,7 +193,7 @@ export function Sidebar({ mode, onToggleMode, mobileOpen, onCloseMobile, entries
   return (
     <>
       <aside
-        className="fixed bottom-3 left-3 top-3 z-30 hidden rounded-2xl border border-white/[0.08] bg-panel shadow-xl shadow-black/30 lg:block"
+        className="fixed bottom-3 left-3 top-3 z-[35] hidden overflow-hidden rounded-2xl border border-white/[0.08] bg-panel shadow-xl shadow-black/30 lg:block"
         style={{ width: mode === 'open' ? 248 : 64 }}
         aria-label="Sidebar"
       >

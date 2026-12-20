@@ -1,6 +1,6 @@
 # WaveDesk — কাজের নম্বর ট্র্যাকার (হালনাগাদ: ২২ নভেম্বর ২০২৬)
 
-**পরবর্তী ব্যবহারযোগ্য নম্বর: N178** (N177 ব্যবহৃত: sidebar grouping)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
+**পরবর্তী ব্যবহারযোগ্য নম্বর: N179** (N178 ব্যবহৃত: sidebar bottom fix)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
 
 ## নিয়ম
 1. নতুন প্রম্পটের নম্বর = সর্বশেষ নম্বর + ১। নতুন কাজের আগে `git pull` + `git log -5 --oneline`।
@@ -85,7 +85,8 @@
 | N174 | Theme colour tokens: one warm palette defined once in utils/theme.js and read through CSS variables, so dark and light themes share the same classes; softer dark background (no pure black), warm off-white text, muted accent colours; the old light-theme patch block removed; Noto Sans Bengali for UI text | committed (0ed61fe) on branch theme-tokens |
 | N175 | DESIGN STYLE 1 (original) and DESIGN STYLE 2 (new, default) switch in the header menu; both styles keep dark and light modes; style 1 code kept in utils/themeStyle1.js; docs/notes/design-styles.md | committed (8ea9d9e) on branch theme-tokens |
 | N176 | Left sidebar v1: floating rounded sidebar (open or icon rail, saved per browser, rail by default under 1536px, slide-in drawer on phones/tablets) holding Home (Rundown, Production), the Manage and Reports sections, People (Directory), theme, design style, How it works and the user card; the old header menu button is replaced (feature flag sidebar in utils/features.js turns it back); no database change | committed (a73fb06) on branch theme-tokens |
-| N177 | Sidebar grouping: one rule (daily work first, then people and things the crew works with, then setup, then reports); related items share one expandable button: Photo Cards, People, Setup, Reports, Appearance; a group with one visible item shows as a plain button; icon rail opens a flyout; Production gets a camera icon | on branch theme-tokens, waiting for Vercel preview test |
+| N177 | Sidebar grouping: one rule (daily work first, then people and things the crew works with, then setup, then reports); related items share one expandable button: Photo Cards, People, Setup, Reports, Appearance; a group with one visible item shows as a plain button; icon rail opens a flyout; Production gets a camera icon | committed (ae8acdc) on branch theme-tokens |
+| N178 | Sidebar bottom fix: the fixed page footer bar covered the bottom of the sidebar (user card hidden); footer now starts after the sidebar; sidebar parts cannot shrink out of view | on branch theme-tokens, waiting for Vercel preview test |
 
 পরিকল্পিত ক্রম:
 - সাইডবার শেল (sidebar shell)

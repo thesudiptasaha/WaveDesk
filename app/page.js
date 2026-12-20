@@ -3865,7 +3865,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         )}
       </main>
 
-      <footer className={`fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.08] bg-black/70 backdrop-blur-xl ${useSidebar ? 'lg:pl-[var(--sbw)]' : ''}`}>
+      <footer className={`fixed bottom-0 right-0 z-30 border-t border-white/[0.08] bg-black/70 backdrop-blur-xl ${useSidebar ? 'left-0 lg:left-[var(--sbw)]' : 'left-0'}`}>
         <div className="mx-auto flex max-w-[1500px] items-center justify-center px-4 py-1.5 text-center text-[10px] leading-snug text-zinc-500 sm:text-[11px]">
           <span>
             {APP_COPYRIGHT}

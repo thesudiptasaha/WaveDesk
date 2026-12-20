@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 20 Dec 2026 — Sidebar bottom fix (N178, branch theme-tokens)
+
+- The fixed footer bar (`fixed inset-x-0`) was drawn over the bottom of the sidebar, hiding the user card. The footer now uses `left-[var(--sbw)]` on desktop so it starts after the sidebar; the sidebar card clips its content and its top, footer and user-card parts do not shrink.
+  - **Files touched**: `app/page.js`, `components/ui/Sidebar.js`, docs.
+  - **No new packages**.
+
 ## 20 Dec 2026 — Sidebar grouping (N177, branch theme-tokens)
 
 - Fewer buttons on the left: Rundown, Production, then expandable groups **Photo Cards** (Desk, Templates), **People** (Directory, Team & permissions, External people), **Setup** (Add channel, Add publish platform, Advertisers, Bulk schedule entry), **Reports** (KPI, Employee Report, Rundown Export, Database Backup). Bottom: **Appearance** (theme, design style), How it works, user card. Order rule: daily work, then people, then setup, then reports. A group that has only one visible item (for example when a role sees just the Photo Card Desk) is a plain button. Open sidebar and phone drawer expand in place; the icon rail opens a flyout beside the button.
