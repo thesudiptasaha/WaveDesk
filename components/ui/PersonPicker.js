@@ -186,7 +186,7 @@ export function PersonPicker({ open, onClose, title, members, value, onSelect, a
     >
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div
-        className="relative flex max-h-[80vh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/[0.1] bg-[#121215]/90 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:max-w-md sm:rounded-3xl"
+        className="relative flex max-h-[80vh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/[0.1] bg-panel/90 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:max-w-md sm:rounded-3xl"
         role="dialog"
         aria-modal="true"
         aria-label={title || 'Select person'}

@@ -49,7 +49,7 @@ export function PhoneCard({ r, range, team, actor, patchRow, notify, onOpen, onR
   return (
     <div
       onClick={() => onOpen && onOpen(r.id)}
-      className="rd-card relative cursor-pointer overflow-hidden rounded-[20px] border border-white/[0.14] bg-[#121215]"
+      className="rd-card relative cursor-pointer overflow-hidden rounded-[20px] border border-white/[0.14] bg-panel"
     >
       <div className={`absolute inset-y-0 left-0 w-1.5 ${STATUS_META[r.status]?.dot || 'bg-zinc-500'}`} />
       <div className="pl-[22px] pr-4 pt-3.5 pb-3 flex flex-col gap-2">

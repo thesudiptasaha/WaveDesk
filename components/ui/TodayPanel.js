@@ -594,7 +594,7 @@ export default function TodayPanel({
             </button>
 
             {menuTaskId === task.id && (
-              <div className="absolute right-0 top-7 z-20 w-36 rounded-xl border border-white/[0.1] bg-[#1a1a1e] py-1 shadow-2xl backdrop-blur-md">
+              <div className="absolute right-0 top-7 z-20 w-36 rounded-xl border border-white/[0.1] bg-panel2 py-1 shadow-2xl backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => openEditForm(task)}
@@ -927,7 +927,7 @@ export default function TodayPanel({
   return (
     <>
       {collapsible ? (
-        <div className={`rounded-2xl border border-white/[0.08] bg-[#121215] overflow-hidden ${className}`}>
+        <div className={`rounded-2xl border border-white/[0.08] bg-panel overflow-hidden ${className}`}>
           {/* Header Bar */}
           <button
             type="button"
@@ -968,7 +968,7 @@ export default function TodayPanel({
           )}
         </div>
       ) : (
-        <div className={`rounded-2xl border border-white/[0.08] bg-[#121215] p-4 ${className}`}>
+        <div className={`rounded-2xl border border-white/[0.08] bg-panel p-4 ${className}`}>
           {/* Static Header */}
           <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
             <div>

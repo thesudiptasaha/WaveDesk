@@ -1056,10 +1056,10 @@ function BulkScheduleModal({ onClose, team, channels, onAdd }) {
           </button>
         </div>
         
-        <div className="flex-1 overflow-auto rounded-xl border border-white/[0.08] bg-[#1a1a1f]">
+        <div className="flex-1 overflow-auto rounded-xl border border-white/[0.08] bg-panel2">
           <table className="w-full min-w-[1200px] text-left text-[13px]">
             <thead>
-              <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500 bg-[#121215]">
+              <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500 bg-panel">
                 <th className="px-3 py-2 w-[180px]">Date & Time *</th>
                 <th className="px-3 py-2 w-[120px]">Channel *</th>
                 <th className="px-3 py-2 w-[130px]">Type *</th>
@@ -1368,7 +1368,7 @@ function MyWorkModal({ rows, rangeLabel, range, actor, onClose }) {
   return (
     <FullScreenCard onClose={onClose}>
       <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#121215] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-white/[0.06] bg-panel px-6 py-4">
           <div>
             <h2 className="text-[18px] font-semibold text-white">My Work: {actor?.full_name}</h2>
             <div className="text-[13px] text-zinc-400">{rangeLabel}</div>
@@ -1376,7 +1376,7 @@ function MyWorkModal({ rows, rangeLabel, range, actor, onClose }) {
         </div>
         <div className="flex-1 overflow-auto p-6 bg-black/90">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="rounded-xl border border-white/[0.08] bg-[#1a1a1f] p-4">
+            <div className="rounded-xl border border-white/[0.08] bg-panel2 p-4">
               <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">Totals by Role</h3>
               <div className="grid grid-cols-2 gap-2 text-[13px]">
                 {Object.entries(roleTotals).map(([r, c]) => (
@@ -1387,7 +1387,7 @@ function MyWorkModal({ rows, rangeLabel, range, actor, onClose }) {
                 ))}
               </div>
             </div>
-            <div className="rounded-xl border border-white/[0.08] bg-[#1a1a1f] p-4">
+            <div className="rounded-xl border border-white/[0.08] bg-panel2 p-4">
               <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">Totals by Status</h3>
               <div className="grid grid-cols-2 gap-2 text-[13px]">
                 {Object.entries(statusTotals).map(([s, c]) => (
@@ -1400,10 +1400,10 @@ function MyWorkModal({ rows, rangeLabel, range, actor, onClose }) {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#1a1a1f]">
+          <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-panel2">
             <table className="w-full min-w-[900px] text-left text-[13px]">
               <thead>
-                <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500 bg-[#121215]">
+                <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500 bg-panel">
                   <th className="px-4 py-3">Content ID</th>
                   <th className="px-4 py-3">Slug Name</th>
                   <th className="px-4 py-3">Type</th>
@@ -1621,7 +1621,7 @@ function EmployeeReportModal({ rows, range, team, orgId, onClose, onOpenContent 
 
   return (
     <FullScreenCard onClose={onClose} title="Employee Report">
-      <div className="flex flex-col h-full bg-[#121215]">
+      <div className="flex flex-col h-full bg-panel">
         <div className="flex flex-wrap items-center justify-between border-b border-white/[0.06] px-6 py-4">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
@@ -1641,9 +1641,9 @@ function EmployeeReportModal({ rows, range, team, orgId, onClose, onOpenContent 
             </button>
           </div>
         </div>
-        <div className="flex-1 p-6 overflow-auto bg-[#1a1a1f]">
+        <div className="flex-1 p-6 overflow-auto bg-panel2">
           <table className="w-full text-left text-[13px] border border-white/[0.08] rounded-xl overflow-hidden">
-            <thead className="bg-[#121215]">
+            <thead className="bg-panel">
               <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500">
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Total contents</th>

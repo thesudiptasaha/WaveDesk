@@ -54,7 +54,7 @@ function DeskCardItem({
   return (
     <div
       onClick={() => onOpenContent && onOpenContent(r.id)}
-      className="group relative cursor-pointer rounded-2xl border border-white/[0.08] transition bg-[#121215] p-3.5 hover:border-white/[0.22] hover:bg-white/[0.03]"
+      className="group relative cursor-pointer rounded-2xl border border-white/[0.08] transition bg-panel p-3.5 hover:border-white/[0.22] hover:bg-white/[0.03]"
     >
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -248,9 +248,9 @@ export function PhotoCardDeskModal({
   );
 
   return (
-    <div className="fixed inset-0 z-[45] flex flex-col bg-[#0e0e11] text-zinc-100 overflow-hidden">
+    <div className="fixed inset-0 z-[45] flex flex-col bg-deep text-zinc-100 overflow-hidden">
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#121215] px-4 py-3 sm:px-6">
+      <div className="flex items-center justify-between border-b border-white/[0.08] bg-panel px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-pink-500/10 border border-pink-500/20 text-pink-400">
             <Icon name="board" className="h-5 w-5" />
@@ -327,7 +327,7 @@ export function PhotoCardDeskModal({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Section 1: Waiting for a designer */}
           {showWaiting ? (
-            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#121215]/80 p-4">
+            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-panel/80 p-4">
               <div className="flex items-center justify-between border-b border-white/[0.06] pb-3 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-violet-400" />
@@ -363,7 +363,7 @@ export function PhotoCardDeskModal({
 
           {/* Section 2: My work */}
           {showMyWork ? (
-            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#121215]/80 p-4">
+            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-panel/80 p-4">
               <div className="flex items-center justify-between border-b border-white/[0.06] pb-3 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-fuchsia-400" />
@@ -403,7 +403,7 @@ export function PhotoCardDeskModal({
 
           {/* Section 3: Waiting for my review */}
           {showReview ? (
-            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#121215]/80 p-4">
+            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-panel/80 p-4">
               <div className="flex items-center justify-between border-b border-white/[0.06] pb-3 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-orange-400" />
@@ -441,7 +441,7 @@ export function PhotoCardDeskModal({
 
           {/* Section: Ready to publish */}
           {showReadyToPublish ? (
-            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#121215]/80 p-4">
+            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-panel/80 p-4">
               <div className="flex items-center justify-between border-b border-white/[0.06] pb-3 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
@@ -479,7 +479,7 @@ export function PhotoCardDeskModal({
 
           {/* Section 4: My requests & drafts */}
           {showMyRequests ? (
-            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#121215]/80 p-4">
+            <div className="flex flex-col rounded-2xl border border-white/[0.08] bg-panel/80 p-4">
               <div className="flex items-center justify-between border-b border-white/[0.06] pb-3 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
@@ -515,7 +515,7 @@ export function PhotoCardDeskModal({
         </div>
 
         {/* Section: All cards */}
-        <div className="rounded-2xl border border-white/[0.08] bg-[#121215]/80 p-4 sm:p-5">
+        <div className="rounded-2xl border border-white/[0.08] bg-panel/80 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4 mb-4">
             <div>
               <h2 className="text-[16px] font-bold text-white">All Photo Cards</h2>
@@ -535,11 +535,11 @@ export function PhotoCardDeskModal({
               onChange={(e) => setAllChannel(e.target.value)}
               className="rounded-full border border-white/[0.1] bg-white/[0.04] py-1.5 pl-3.5 pr-8 text-[12px] font-medium text-zinc-200 outline-none hover:bg-white/[0.08]"
             >
-              <option value="all" className="bg-[#121215]">
+              <option value="all" className="bg-panel">
                 All channels
               </option>
               {channels.map((c) => (
-                <option key={c} value={c} className="bg-[#121215]">
+                <option key={c} value={c} className="bg-panel">
                   {c}
                 </option>
               ))}
@@ -550,10 +550,10 @@ export function PhotoCardDeskModal({
               onChange={(e) => setAllStatus(e.target.value)}
               className="rounded-full border border-white/[0.1] bg-white/[0.04] py-1.5 pl-3.5 pr-8 text-[12px] font-medium text-zinc-200 outline-none hover:bg-white/[0.08]"
             >
-              <option value="open" className="bg-[#121215]">
+              <option value="open" className="bg-panel">
                 Open cards
               </option>
-              <option value="all" className="bg-[#121215]">
+              <option value="all" className="bg-panel">
                 All statuses
               </option>
               {[
@@ -567,7 +567,7 @@ export function PhotoCardDeskModal({
                 'On Hold',
                 'Dropped',
               ].map((s) => (
-                <option key={s} value={s} className="bg-[#121215]">
+                <option key={s} value={s} className="bg-panel">
                   {s}
                 </option>
               ))}

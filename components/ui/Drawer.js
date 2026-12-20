@@ -176,7 +176,7 @@ function StaffTile({ field, label, skillKey, row, patch, team, actor, onTakeOver
         )}
         {isLocked && !canTakeOver ? (
           <span
-            className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#121215] border border-white/20 text-zinc-400 shadow-sm"
+            className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-panel border border-white/20 text-zinc-400 shadow-sm"
             title={lockTitle}
           >
             <Icon name="lock" className="h-2.5 w-2.5" />

@@ -76,11 +76,11 @@ export function SelectBox({ value, onChange, options, disabled = false, placehol
         onChange={(e) => onChange(e.target.value)}
         className={`${disabled ? inputLocked : inputBase} appearance-none pr-9`}
       >
-        <option value="" className="bg-[#121215]">
+        <option value="" className="bg-panel">
           {placeholder}
         </option>
         {list.map((o) => (
-          <option key={o.value} value={o.value} className="bg-[#121215]">
+          <option key={o.value} value={o.value} className="bg-panel">
             {o.label}
           </option>
         ))}
@@ -140,7 +140,7 @@ export function ModalShell({ title, subtitle, onClose, children, footer, wide = 
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div
-        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/[0.1] bg-[#121215]/90 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:rounded-3xl ${wide ? 'sm:max-w-3xl' : full ? 'sm:max-w-3xl lg:h-[92vh] lg:max-w-[1600px]' : 'sm:max-w-xl'}`}
+        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/[0.1] bg-panel/90 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:rounded-3xl ${wide ? 'sm:max-w-3xl' : full ? 'sm:max-w-3xl lg:h-[92vh] lg:max-w-[1600px]' : 'sm:max-w-xl'}`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] px-6 py-5">
           <div>
@@ -173,7 +173,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', cancel
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onCancel} />
-      <div className="relative w-full max-w-sm rounded-2xl border border-white/[0.1] bg-[#121215] p-6 shadow-2xl shadow-black/60">
+      <div className="relative w-full max-w-sm rounded-2xl border border-white/[0.1] bg-panel p-6 shadow-2xl shadow-black/60">
         <h2 className="text-[16px] font-semibold tracking-tight text-white">{title}</h2>
         <p className="mt-2 text-[13px] leading-relaxed text-zinc-400">{message}</p>
         <div className="mt-5 flex items-center justify-end gap-2">
@@ -188,7 +188,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', cancel
 export function FullScreenCard({ title, children }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-black p-6">
-      <div className="w-full max-w-md rounded-3xl border border-white/[0.08] bg-[#121215] p-8 shadow-2xl shadow-black/60">
+      <div className="w-full max-w-md rounded-3xl border border-white/[0.08] bg-panel p-8 shadow-2xl shadow-black/60">
         <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-400">{APP_NAME}</div>
         <h1 className="mb-5 text-2xl font-semibold tracking-tight text-white">{title}</h1>
         {children}

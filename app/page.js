@@ -319,7 +319,7 @@ function DatePicker({ range, onChange }) {
         <Icon name="chevronDown" className="h-3.5 w-3.5 text-zinc-500" />
       </button>
       {open ? (
-        <div className="absolute left-0 top-full z-50 mt-2 flex w-[min(92vw,520px)] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#121215]/95 shadow-2xl shadow-black/70 backdrop-blur-2xl">
+        <div className="absolute left-0 top-full z-50 mt-2 flex w-[min(92vw,520px)] overflow-hidden rounded-2xl border border-white/[0.1] bg-panel/95 shadow-2xl shadow-black/70 backdrop-blur-2xl">
           <div className="hidden w-36 shrink-0 flex-col gap-0.5 border-r border-white/[0.06] p-2 sm:flex">
             {presets.map((p) => (
               <button
@@ -572,7 +572,7 @@ function HeaderMenu({ theme, onToggleTheme, onDirectory, onHelp, sections }) {
         <Icon name="menu" />
       </button>
       {open ? (
-        <div className="absolute right-0 top-full z-50 mt-2 max-h-[75vh] w-64 overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#121215]/95 p-1.5 shadow-2xl shadow-black/70 backdrop-blur-2xl">
+        <div className="absolute right-0 top-full z-50 mt-2 max-h-[75vh] w-64 overflow-y-auto rounded-2xl border border-white/[0.1] bg-panel/95 p-1.5 shadow-2xl shadow-black/70 backdrop-blur-2xl">
           <button className={itemCls} onClick={run(onToggleTheme)}>
             <Icon name={theme === 'light' ? 'moon' : 'sun'} /> {theme === 'light' ? 'Dark theme' : 'Light theme'}
           </button>
@@ -3063,7 +3063,7 @@ function NewsroomApp({ authUser, onSignOut }) {
                 className="max-w-[180px] rounded-full bg-transparent py-1.5 pr-1 text-[13px] text-white outline-none"
               >
                 {staffTeam.map((m) => (
-                  <option key={m.id} value={m.id} className="bg-[#121215]">
+                  <option key={m.id} value={m.id} className="bg-panel">
                     {m.full_name} · {ROLE_LABEL[m.role]}
                     {m.active ? '' : ' (inactive)'}
                   </option>
@@ -3160,11 +3160,11 @@ function NewsroomApp({ authUser, onSignOut }) {
                 aria-label="Channel"
                 className="min-w-[170px] appearance-none rounded-full border border-white/[0.1] bg-white/[0.04] py-2 pl-4 pr-9 text-[13px] font-medium text-zinc-100 outline-none transition hover:bg-white/[0.08] focus:border-sky-400/60"
               >
-                <option value="all" className="bg-[#121215]">
+                <option value="all" className="bg-panel">
                   All Channels
                 </option>
                 {channels.map((c) => (
-                  <option key={c} value={c} className="bg-[#121215]">
+                  <option key={c} value={c} className="bg-panel">
                     {c}
                   </option>
                 ))}
@@ -3216,9 +3216,9 @@ function NewsroomApp({ authUser, onSignOut }) {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-[12px] text-zinc-300 outline-none"
             >
-              <option value="all" className="bg-[#121215]">All statuses</option>
+              <option value="all" className="bg-panel">All statuses</option>
               {ALL_STATUSES.map((s) => (
-                <option key={s} value={s} className="bg-[#121215]">
+                <option key={s} value={s} className="bg-panel">
                   {s}
                 </option>
               ))}
@@ -3316,7 +3316,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         </div>
 
         {pcView === 'list' ? (
-          <div className="hidden md:block overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#121215]">
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel">
             <table className="w-full table-fixed min-w-[1070px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500">
@@ -3447,7 +3447,7 @@ function NewsroomApp({ authUser, onSignOut }) {
 
         {pcView === 'cards' ? (
           rundownRows.length === 0 ? (
-            <div className="hidden md:block rounded-2xl border border-white/[0.08] bg-[#121215] px-6 py-16 text-center">
+            <div className="hidden md:block rounded-2xl border border-white/[0.08] bg-panel px-6 py-16 text-center">
               <div className="text-[15px] font-medium text-zinc-300">Nothing scheduled</div>
               <p className="mt-1 text-[13px] text-zinc-600">Pick another date or add new content.</p>
             </div>
@@ -3491,7 +3491,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         {/* Mobile View for Rundown */}
         <div className="md:hidden mb-8">
           {rundownRows.length === 0 ? (
-            <div className="px-6 py-16 text-center rounded-2xl border border-white/[0.08] bg-[#121215]">
+            <div className="px-6 py-16 text-center rounded-2xl border border-white/[0.08] bg-panel">
               <div className="text-[15px] font-medium text-zinc-300">Nothing scheduled</div>
               <p className="mt-1 text-[13px] text-zinc-600">Pick another date or add new content.</p>
             </div>
@@ -3547,7 +3547,7 @@ function NewsroomApp({ authUser, onSignOut }) {
 
                       {!isCollapsed && group.rows.length > 0 ? (
                         phoneView === 'list' ? (
-                          <div className={`${group.header ? 'rounded-b-xl border-t-0' : 'rounded-xl'} border border-white/[0.14] bg-[#121215] overflow-hidden`}>
+                          <div className={`${group.header ? 'rounded-b-xl border-t-0' : 'rounded-xl'} border border-white/[0.14] bg-panel overflow-hidden`}>
                             {group.rows.map((r, idx) => {
                               const isPinned = pinnedIds.has(r.id);
                               const isOpenPinned = openCardIds.has(r.id);
@@ -3656,7 +3656,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           <p className="mb-3 text-center text-[12px] leading-snug text-zinc-500">
             Content that cannot be on the rundown yet - it is On Hold, or still missing a channel, slug, or publish date and time. Set a new publish time to move it back to the rundown.
           </p>
-          <div className="hidden md:block overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#121215]">
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel">
             <table className="w-full min-w-[1080px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500">
@@ -3714,7 +3714,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           </div>
         
           {/* Mobile View for Parked (2-Column) */}
-          <div className="md:hidden overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121215] mt-4">
+          <div className="md:hidden overflow-hidden rounded-2xl border border-white/[0.08] bg-panel mt-4">
             <table className="w-full text-left text-[13px]">
               <thead>
                 <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500 bg-white/[0.02]">
@@ -3919,7 +3919,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       {showKpi ? <KpiModal rows={visible} rangeLabel={formatRangeLabel(range)} onClose={() => setShowKpi(false)} /> : null}
       {showBin ? (
         <ModalShell wide title="Bin" subtitle="Dropped content that is missing a channel, slug or date and time. Managers and the Owner can restore it." onClose={() => setShowBin(false)}>
-          <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#121215]">
+          <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel">
             <table className="w-full text-left text-sm text-zinc-300">
               <thead className="border-b border-white/[0.04] bg-white/[0.02] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 <tr>
@@ -3933,7 +3933,7 @@ function NewsroomApp({ authUser, onSignOut }) {
               <tbody className="divide-y divide-white/[0.04]">
                 {bin.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="px-4 py-8 text-center text-[13px] text-zinc-500 bg-[#0A0A0C]">Bin is empty.</td>
+                    <td colSpan="5" className="px-4 py-8 text-center text-[13px] text-zinc-500 bg-deep">Bin is empty.</td>
                   </tr>
                 ) : bin.map((r) => {
                   const restore = getActions(r, actor, { photoTemplates }).find((a) => a.id === 'restore');
@@ -4243,7 +4243,7 @@ function NotificationBell({ memberId, onOpenContent }) {
         ) : null}
       </button>
       {open ? (
-        <div className="absolute inset-x-3 top-full z-50 mt-1 overflow-hidden sm:inset-x-auto sm:right-0 sm:mt-2 sm:w-[380px] rounded-2xl border border-white/[0.1] bg-[#121215]/95 shadow-2xl shadow-black/70 backdrop-blur-2xl">
+        <div className="absolute inset-x-3 top-full z-50 mt-1 overflow-hidden sm:inset-x-auto sm:right-0 sm:mt-2 sm:w-[380px] rounded-2xl border border-white/[0.1] bg-panel/95 shadow-2xl shadow-black/70 backdrop-blur-2xl">
           <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2">
             <span className="text-[14px] font-semibold text-white">Notifications</span>
             <div className="flex items-center gap-2.5">

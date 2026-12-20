@@ -41,7 +41,7 @@ function PageHeader({ title, subtitle, backLabel, onBack, right }) {
 
 function StatCard({ label, count, dotClass }) {
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-[#121215]/80 p-4">
+    <div className="rounded-2xl border border-white/[0.08] bg-panel/80 p-4">
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
         {dotClass ? <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} /> : null}
         <span className="truncate">{label}</span>
@@ -145,7 +145,7 @@ function ProductionRowCard({
   return (
     <div
       onClick={() => onOpen && onOpen(row.id)}
-      className="group relative cursor-pointer rounded-2xl border border-white/[0.08] bg-[#121215] p-3.5 transition hover:border-white/[0.22] hover:bg-white/[0.03]"
+      className="group relative cursor-pointer rounded-2xl border border-white/[0.08] bg-panel p-3.5 transition hover:border-white/[0.22] hover:bg-white/[0.03]"
     >
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -434,7 +434,7 @@ export function ProductionPage({
       </div>
 
       {loading && rows.length === 0 ? (
-        <div className="rounded-2xl border border-white/[0.08] bg-[#121215]/80 px-6 py-14 text-center text-[13px] text-zinc-500">
+        <div className="rounded-2xl border border-white/[0.08] bg-panel/80 px-6 py-14 text-center text-[13px] text-zinc-500">
           {PRODUCTION_LABELS.loading}
         </div>
       ) : (
@@ -444,7 +444,7 @@ export function ProductionPage({
             return (
               <section
                 key={sec.key}
-                className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#121215]/80 p-4"
+                className="flex flex-col rounded-2xl border border-white/[0.08] bg-panel/80 p-4"
               >
                 <SectionHeader
                   title={meta.title}

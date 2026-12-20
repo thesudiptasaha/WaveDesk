@@ -5,6 +5,13 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 20 Dec 2026 — Theme colour tokens (N174, branch theme-tokens)
+
+- **Why**: the dark theme used pure black with bright white text (glare), and the light theme was about 500 lines of per-class patches, so any class not on the list stayed in dark colours.
+- **What**: `utils/theme.js` holds one warm palette (neutral scale, surfaces `panel`/`panel2`/`deep`, muted accent hues) for both themes. `app/layout.js` feeds it to the Tailwind config as CSS variables, so every existing colour class (`text-zinc-400`, `bg-sky-500/15`, `bg-white/[0.04]`) follows the active theme with no change in components. The light theme is the mirror of the dark one (shade N in light = shade 1000-N in dark). Solid colour buttons keep light text in both themes. The teleprompter re-declares the dark variables locally. `bg-[#121215]`-style hex classes became `bg-panel`, `bg-panel2`, `bg-deep`. UI text uses Noto Sans Bengali (the serif Bengali stays for the script paper).
+  - **Files touched**: `utils/theme.js` (new), `app/layout.js`, `app/page.js`, `app/b/[token]/page.js`, `components/ui/{Drawer,Modals,PersonPicker,PhotoCardDesk,ProductionPage,RundownCards,Shared,TodayPanel}.js`, docs.
+  - **No new packages**.
+
 ## 20 Dec 2026 — Person picker finds anyone (N173)
 
 - **PersonPicker** (`components/ui/PersonPicker.js`): the list still shows only people who hold the role tick, but when the user types a name, active members outside the list (for example Owner and Managers who have no role tick) also appear, marked "Not in this role", and can be selected (Enter picks the first match). A small hint under the search box says so. No database change: the guard triggers check who assigns, not who is assigned.

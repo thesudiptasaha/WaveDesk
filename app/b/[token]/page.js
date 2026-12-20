@@ -241,7 +241,7 @@ export default function BookingPage() {
   // --- Render Loading ---
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center p-4">
+      <main className="min-h-screen bg-deep text-white flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md text-center space-y-3">
           <div className="text-[11px] font-bold tracking-widest uppercase text-zinc-500 mb-2">WaveDesk</div>
           <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-white" />
@@ -254,10 +254,10 @@ export default function BookingPage() {
   // --- Render Network Error ---
   if (networkError) {
     return (
-      <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center p-4">
+      <main className="min-h-screen bg-deep text-white flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md text-center space-y-4">
           <div className="text-[11px] font-bold tracking-widest uppercase text-zinc-500 mb-1">WaveDesk</div>
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121215] p-6 space-y-4 shadow-xl">
+          <div className="rounded-2xl border border-white/[0.08] bg-panel p-6 space-y-4 shadow-xl">
             <p className="text-[14px] text-zinc-300">তথ্য লোড করা সম্ভব হয়নি। অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করুন।</p>
             <button
               type="button"
@@ -276,10 +276,10 @@ export default function BookingPage() {
   if (state !== 'ok' || !booking) {
     const calmMsg = (state && CALM_MESSAGES[state]) || CALM_MESSAGES.invalid;
     return (
-      <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center p-4">
+      <main className="min-h-screen bg-deep text-white flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md text-center space-y-3">
           <div className="text-[11px] font-bold tracking-widest uppercase text-zinc-500 mb-1">WaveDesk</div>
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121215] p-6 sm:p-8 space-y-2 shadow-xl">
+          <div className="rounded-2xl border border-white/[0.08] bg-panel p-6 sm:p-8 space-y-2 shadow-xl">
             <p className="text-[15px] font-medium text-zinc-300 leading-relaxed">
               {calmMsg}
             </p>
@@ -316,7 +316,7 @@ export default function BookingPage() {
       />
 
       {/* Screen container */}
-      <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-start p-4 sm:p-6">
+      <main className="min-h-screen bg-deep text-white flex flex-col items-center justify-start p-4 sm:p-6">
         <div className="w-full max-w-md space-y-5 py-6 sm:py-8">
           {/* Top Label */}
           <div className="text-[11px] font-bold tracking-widest uppercase text-zinc-500 text-center">
@@ -329,7 +329,7 @@ export default function BookingPage() {
           </h1>
 
           {/* Details Card */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121215] p-5 sm:p-6 space-y-3.5 text-left shadow-lg">
+          <div className="rounded-2xl border border-white/[0.08] bg-panel p-5 sm:p-6 space-y-3.5 text-left shadow-lg">
             <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
               <span className="text-[12px] font-medium text-zinc-400 sm:w-24 shrink-0">ভূমিকা</span>
               <span className="text-[15px] font-semibold text-sky-400">{roleName}</span>
@@ -383,7 +383,7 @@ export default function BookingPage() {
           </div>
 
           {/* Response Actions Card */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#121215] p-5 sm:p-6 space-y-4 shadow-lg text-left">
+          <div className="rounded-2xl border border-white/[0.08] bg-panel p-5 sm:p-6 space-y-4 shadow-lg text-left">
             <div className="flex items-center justify-between px-1 text-[13px]">
               <span className="text-zinc-400">স্ট্যাটাস</span>
               <span
@@ -441,7 +441,7 @@ export default function BookingPage() {
 
           {/* Script Section (Only if show_script is true) */}
           {booking.show_script ? (
-            <div className="rounded-2xl border border-white/[0.08] bg-[#121215] p-5 sm:p-6 space-y-4 text-left shadow-lg">
+            <div className="rounded-2xl border border-white/[0.08] bg-panel p-5 sm:p-6 space-y-4 text-left shadow-lg">
               <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
                 <h2 className="text-[15px] font-semibold text-white">স্ক্রিপ্ট</h2>
               </div>
