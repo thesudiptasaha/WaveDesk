@@ -7,6 +7,8 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 
 ## 20 Dec 2026 — Publish page v1 (N179, branch publish-page)
 
+Layout changed after the owner's feedback: the Publish page is now one table like the Rundown (columns Time, Slug Name, Platforms, Publisher, Action) with a collapsible band per section; phones still get cards.
+
 - New sidebar page **Publish** (Home group, after Production) for Publishers, Managers and Owner (`canSeePublishPage` in `lib/core.js`). Everyone with access sees all work; **Only mine** (assigned to me, or unassigned and I am a Publisher) is on by default for non-Managers.
 - Sections (first match wins): Did it go out? (publish check waiting or asked a Manager), Photo Cards ready, Published today, Next 2 hours (due within 2 hours or just late), Ready to Publish not scheduled, Scheduled. Rows show publish time with "in 35 min" / "12 min late", the Publisher (red "No Publisher" when empty), platforms, and for published rows the went-live time, who pressed it and the links.
 - Buttons reuse the rundown logic: `runAction` (Mark as Scheduled, Publish, Cancel Schedule, with the on-behalf confirmation), `handleTakeOverPublisher`, and the existing Did it go out? answer dialog. No database change.
