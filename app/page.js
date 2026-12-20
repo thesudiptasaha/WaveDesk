@@ -3,7 +3,7 @@ import { purgeOldDrafts } from '../utils/scriptDraft';
 import { scriptToPlainText } from '../utils/scriptRich';
 import { isFeatureEnabled } from '../utils/features';
 import { Sidebar } from '../components/ui/Sidebar';
-import { buildSidebarGroups, resolveSidebarMode, sidebarReservedWidth, SIDEBAR_STORAGE_KEY } from '../lib/sidebar';
+import { buildSidebarEntries, resolveSidebarMode, sidebarReservedWidth, SIDEBAR_STORAGE_KEY } from '../lib/sidebar';
 import { playChime, unlockAudio, isSoundEnabled, setSoundEnabled, testChime } from '../utils/notifySound';
 import { APP_NAME, APP_CREDIT, APP_COPYRIGHT, APP_CONTACT_EMAIL } from '../utils/constants';
 
@@ -3069,17 +3069,25 @@ function NewsroomApp({ authUser, onSignOut }) {
   const useSidebar = isFeatureEnabled('sidebar');
   const homeItems = [{ icon: 'home', label: 'Rundown', active: activePage === 'rundown', onClick: () => setActivePage('rundown') }];
   if (canSeeProductionPage(actor)) {
-    homeItems.push({ icon: 'board', label: 'Production', active: activePage === 'production', onClick: () => setActivePage('production') });
+    homeItems.push({ icon: 'camera', label: 'Production', active: activePage === 'production', onClick: () => setActivePage('production') });
   }
-  const sidebarGroups = buildSidebarGroups({
+  const sidebarEntries = buildSidebarEntries({
     homeItems,
     menuSections,
-    peopleItems: [{ icon: 'users', label: 'Directory', onClick: () => setShowDirectory(true) }],
+    extraItems: [{ icon: 'users', label: 'Directory', onClick: () => setShowDirectory(true) }],
   });
-  const sidebarFooterItems = [
-    { icon: theme === 'light' ? 'moon' : 'sun', label: theme === 'light' ? 'Dark theme' : 'Light theme', onClick: toggleTheme },
-    { icon: 'palette', label: designStyle === '1' ? 'Design style 2 (new)' : 'Design style 1 (original)', onClick: toggleStyle },
-    { icon: 'info', label: 'How it works', onClick: () => setShowHelp(true) },
+  const sidebarFooterEntries = [
+    {
+      type: 'group',
+      key: 'appearance',
+      label: 'Appearance',
+      icon: 'palette',
+      items: [
+        { icon: theme === 'light' ? 'moon' : 'sun', label: theme === 'light' ? 'Dark theme' : 'Light theme', onClick: toggleTheme },
+        { icon: 'palette', label: designStyle === '1' ? 'Design style 2 (new)' : 'Design style 1 (original)', onClick: toggleStyle },
+      ],
+    },
+    { type: 'item', icon: 'info', label: 'How it works', onClick: () => setShowHelp(true) },
   ];
 
   /* ---------------- main UI ---------------- */
@@ -3094,8 +3102,8 @@ function NewsroomApp({ authUser, onSignOut }) {
           onToggleMode={toggleSidebarMode}
           mobileOpen={mobileNavOpen}
           onCloseMobile={() => setMobileNavOpen(false)}
-          groups={sidebarGroups}
-          footerItems={sidebarFooterItems}
+          entries={sidebarEntries}
+          footerEntries={sidebarFooterEntries}
           user={authUser && me ? me : null}
           userSubtitle={actor ? ROLE_LABEL[actor.role] : ''}
           onOpenProfile={() => setShowProfile(true)}

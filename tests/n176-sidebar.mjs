@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildSidebarGroups, resolveSidebarMode, sidebarReservedWidth } from '../lib/sidebar.js';
+import { buildSidebarEntries, resolveSidebarMode, sidebarReservedWidth } from '../lib/sidebar.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -20,15 +20,18 @@ test('reserved width', () => {
   assert.equal(sidebarReservedWidth('rail'), 88);
 });
 
-test('groups: Home first, Home labels removed from other groups, People last, empty groups dropped', () => {
+test('entries: home first, related items share one group, single items stay plain, unknown goes to Setup', () => {
   const home = [{ label: 'Rundown' }, { label: 'Production' }];
   const sections = [
-    { title: 'Manage', items: [{ label: 'Production' }, { label: 'Add channel' }] },
-    { title: 'Only home', items: [{ label: 'Rundown' }] },
+    { title: 'Manage', items: [{ label: 'Production' }, { label: 'Team & permissions' }, { label: 'Add channel' }, { label: 'Advertisers' }, { label: 'Photo Card Desk' }, { label: 'Mystery' }] },
+    { title: 'Reports & data', items: [{ label: 'Database Backup' }] },
   ];
-  const g = buildSidebarGroups({ homeItems: home, menuSections: sections, peopleItems: [{ label: 'Directory' }] });
-  assert.deepEqual(g.map((x) => x.title), ['Home', 'Manage', 'People']);
-  assert.deepEqual(g[1].items.map((i) => i.label), ['Add channel']);
+  const e = buildSidebarEntries({ homeItems: home, menuSections: sections, extraItems: [{ label: 'Directory' }] });
+  assert.deepEqual(e.map((x) => x.label), ['Rundown', 'Production', 'Photo Card Desk', 'People', 'Setup', 'Database Backup']);
+  assert.equal(e[2].type, 'item');
+  assert.equal(e[3].type, 'group');
+  assert.deepEqual(e[3].items.map((i) => i.label), ['Team & permissions', 'Directory']);
+  assert.deepEqual(e[4].items.map((i) => i.label), ['Add channel', 'Advertisers', 'Mystery']);
 });
 
 console.log(`All ${passed} tests passed.`);
