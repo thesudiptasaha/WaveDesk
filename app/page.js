@@ -15,9 +15,8 @@ import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, Person
 import { fetchAllPages } from '../utils/fetchAll';
 import { Drawer, DeleteModal } from '../components/ui/Drawer';
 import { StaffCell } from '../components/ui/StaffAssignSelect';
-import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, BulkScheduleModal, ProfileModal, MyWorkModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, ExternalPeopleModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
+import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, MyWorkModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, ExternalPeopleModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
 import { NoticeModal } from '../components/ui/NoticeModal';
-import { HowItWorksModal } from '../components/ui/HowItWorksModal';
 import { PhotoCardDeskModal } from '../components/ui/PhotoCardDesk';
 import { ProductionPage } from '../components/ui/ProductionPage';
 import { PhoneCard, PhoneRow, ShortNote } from '../components/ui/RundownCards';
@@ -454,14 +453,6 @@ function SetupScreen({ onCreate, busy, error }) {
 
 
 
-/* ------------------------------------------------------------------ */
-/* KPI report                                                          */
-/* ------------------------------------------------------------------ */
-
-
-
-
-
 
 /* ------------------------------------------------------------------ */
 /* Workflow buttons                                                    */
@@ -550,7 +541,7 @@ const errText = (e) => {
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 /* Header menu: theme, Directory, How it works, and (for Managers and the Owner) the Manage and Reports & data sections. */
-function HeaderMenu({ theme, onToggleTheme, designStyle, onToggleStyle, onDirectory, onHelp, sections }) {
+function HeaderMenu({ theme, onToggleTheme, designStyle, onToggleStyle, onDirectory, sections }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
 
@@ -592,11 +583,6 @@ function HeaderMenu({ theme, onToggleTheme, designStyle, onToggleStyle, onDirect
           <button className={itemCls} onClick={run(onDirectory)}>
             <Icon name="users" /> Directory
           </button>
-          {onHelp ? (
-            <button className={itemCls} onClick={run(onHelp)}>
-              <Icon name="info" /> How it works
-            </button>
-          ) : null}
           {sections && sections.length > 0
             ? sections.map((s) => (
                 <div key={s.title} className="mt-1.5 border-t border-white/[0.06] pt-1.5">
@@ -667,7 +653,6 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [showNew, setShowNew] = useState(false);
-  const [bulkOpen, setBulkOpen] = useState(false);
     const [showBackup, setShowBackup] = useState(false);
   const [showAdvertisers, setShowAdvertisers] = useState(false);
   const [showPhotoTemplates, setShowPhotoTemplates] = useState(false);
@@ -706,7 +691,6 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [showExternals, setShowExternals] = useState(false);
   const [showTeam, setShowTeam] = useState(false);
   const [showDirectory, setShowDirectory] = useState(false);
-  const [showHelp, setShowHelp] = useState(false);
     const [theme, setTheme] = useState('dark');
   useEffect(() => {
     try {
@@ -849,21 +833,6 @@ function NewsroomApp({ authUser, onSignOut }) {
       window.localStorage.setItem(`wavedesk.cardView.${actor.id}`, nextView);
     } catch (e) {}
   };
-
-  const closeHelp = () => {
-    setShowHelp(false);
-    try {
-      window.localStorage.setItem('wd-help-seen', '1');
-    } catch (e) {}
-  };
-
-  useEffect(() => {
-    try {
-      if (me && window.localStorage.getItem('wd-help-seen') !== '1') {
-        setShowHelp(true);
-      }
-    } catch (e) {}
-  }, [me && me.id]);
 
   const notify = useCallback((msg, tone = 'info') => {
     setToast({ msg, tone });
@@ -1573,7 +1542,7 @@ function NewsroomApp({ authUser, onSignOut }) {
   }, [activePage, actor]);
 
   useEffect(() => {
-    if (activePage === 'reports' && actor && actor.active === false) {
+    if (activePage === 'reports' && actor && !isManager(actor)) {
       setActivePage('rundown');
     }
   }, [activePage, actor]);
@@ -3077,13 +3046,12 @@ function NewsroomApp({ authUser, onSignOut }) {
       else if (showExternals) setShowExternals(false);
       else if (showTeam) setShowTeam(false);
       else if (showDirectory) setShowDirectory(false);
-      else if (showHelp) closeHelp();
       else if (showBin) setShowBin(false);
       else if (showNotices) setShowNotices(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddChannel, showAddPlatform, showAdvertisers, showPhotoTemplates, showExternals, showTeam, showDirectory, showHelp,  showBin, showNotices]);
+  }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddChannel, showAddPlatform, showAdvertisers, showPhotoTemplates, showExternals, showTeam, showDirectory, showBin, showNotices]);
   /* ---------------- my profile ---------------- */
   const saveProfile = async ({ full_name, designation, avatar_url, phone, whatsapp, employee_id, nickname }) => {
     if (!me) return false;
@@ -3156,15 +3124,9 @@ function NewsroomApp({ authUser, onSignOut }) {
       { icon: 'board', label: 'Photo Card Desk', onClick: () => setShowCardDesk(true) },
       ...(canSeeProductionPage(actor) ? [{ icon: 'board', label: 'Production', onClick: () => setActivePage('production') }] : []),
       ...(canSeePublishPage(actor) ? [{ icon: 'send', label: 'Publish', onClick: () => setActivePage('publish') }] : []),
-      { icon: 'calendar', label: 'Bulk schedule entry', onClick: () => setBulkOpen(true) },
     ] });
     const dataItems = [];
-    const openReport = (t) => { setReportTab(t); setActivePage('reports'); };
-    const reportItem = (t, label) => ({ icon: 'chart', label, active: activePage === 'reports' && reportTab === t, onClick: () => openReport(t) });
-    if (isManager(actor)) dataItems.push(reportItem('production', 'Production Report'));
-    if (isManager(actor)) dataItems.push(reportItem('kpi', 'KPI'));
-    dataItems.push(reportItem('employee', 'Employee Report'));
-    if (isManager(actor) && isFeatureEnabled('work_report')) dataItems.push(reportItem('work', 'Work Report'));
+    dataItems.push({ icon: 'chart', label: 'Reports', active: activePage === 'reports', onClick: () => setActivePage('reports') });
     dataItems.push({ icon: 'download', label: 'Rundown Export', onClick: () => exportXlsx() });
     dataItems.push({ icon: 'download', label: 'Database Backup', onClick: () => setShowBackup(true) });
     menuSections.push({ title: 'Reports & data', items: dataItems });
@@ -3217,7 +3179,6 @@ function NewsroomApp({ authUser, onSignOut }) {
         { icon: 'palette', label: designStyle === '1' ? 'Design style 2 (new)' : 'Design style 1 (original)', onClick: toggleStyle },
       ],
     },
-    { type: 'item', icon: 'info', label: 'How it works', onClick: () => setShowHelp(true) },
   ];
 
   /* ---------------- main UI ---------------- */
@@ -3349,7 +3310,6 @@ function NewsroomApp({ authUser, onSignOut }) {
               designStyle={designStyle}
               onToggleStyle={toggleStyle}
               onDirectory={() => setShowDirectory(true)}
-              onHelp={() => setShowHelp(true)}
               sections={menuSections}
             />
             )}
@@ -3454,13 +3414,10 @@ function NewsroomApp({ authUser, onSignOut }) {
         {activePage === 'reports' ? (
           <ReportsPage
             tab={reportTab}
-            tabs={isManager(actor) ? ['production', 'kpi', 'employee', 'work'] : ['employee']}
+            tabs={['production', 'work']}
             workEnabled={isFeatureEnabled('work_report')}
             onTab={setReportTab}
             onBack={() => setActivePage('rundown')}
-            kpiRows={visible}
-            rangeLabel={formatRangeLabel(range)}
-            empProps={{ rows, range, team, orgId: org ? org.id : null, onOpenContent: (r) => setSelectedId(r.id) }}
           />
         ) : activePage === 'podcasts' ? (
           <PodcastsPage podcasts={podcasts} channels={channels} canEdit={canManagePodcasts(actor)} onBack={() => setActivePage('rundown')} onAdd={addPodcast} onUpdate={changePodcast} />
@@ -4058,7 +4015,6 @@ function NewsroomApp({ authUser, onSignOut }) {
         
         {showBackup ? <BackupModal onClose={() => setShowBackup(false)} /> : null}
 
-        {bulkOpen ? <BulkScheduleModal onClose={() => setBulkOpen(false)} team={team} channels={channels} onAdd={createContent} /> : null}
       <button
         className={`${btnPrimary} fixed bottom-12 sm:bottom-12 right-5 z-40 !h-14 !w-14 !rounded-full !p-0 shadow-2xl shadow-black/50 sm:!w-auto sm:!px-5`}
         onClick={() => setShowNew(true)}
@@ -4112,7 +4068,6 @@ function NewsroomApp({ authUser, onSignOut }) {
       {showExternals ? <ExternalPeopleModal team={team} actor={actor} onClose={() => setShowExternals(false)} onAdd={addExternal} onUpdate={updateExternal} /> : null}
       {showTeam ? <TeamModal team={staffTeam} actor={actor} orgName={org ? org.name : ''} onClose={() => setShowTeam(false)} onAdd={addMember} onUpdate={updateMember} onRemove={removeMember} /> : null}
       {showDirectory ? <DirectoryModal team={team} onClose={() => setShowDirectory(false)} /> : null}
-      {showHelp ? <HowItWorksModal onClose={closeHelp} /> : null}
       {confirmReq ? (
         <ConfirmDialog
           title={confirmReq.title}

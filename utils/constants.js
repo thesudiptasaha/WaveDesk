@@ -154,10 +154,9 @@ export const WORK_REPORT_LABELS = {
 /* Labels for the Reports page and the Production Report (screen text is English). */
 export const REPORTS_LABELS = {
   title: 'Reports',
-  subtitle: 'Production, KPI, people and work reports in one place.',
+  subtitle: 'Production and work reports in one place.',
   backToRundown: 'Rundown',
-  tabs: { production: 'Production Report', kpi: 'KPI', employee: 'Employee Report', work: 'Work Report' },
-  kpiNote: 'This KPI uses the date range chosen on the Rundown page:',
+  tabs: { production: 'Production Report', work: 'Work Report' },
   production: {
     shot: 'Shot',
     audio: 'Audio recorded',

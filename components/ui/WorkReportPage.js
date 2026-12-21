@@ -8,6 +8,7 @@ import {
   formatBnDay,
   formatBnTime,
   formatBnWhen,
+  formatClock,
   reportRangeBounds,
   presetRange,
   reportPeople,
@@ -42,7 +43,8 @@ function SlugCell({ item }) {
 export function WorkReportDocument({ kind, report, start, end, now }) {
   const logo = channelLogoSrc('The Wave');
   const isWriters = kind === 'writers';
-  const cols = isWriters ? 4 : 5;
+  const cols = 6;
+  const typeKeys = report.typeKeys || [];
   return (
     <div className="wr-doc">
       <div className="wr-top">
@@ -65,17 +67,12 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
           <tr>
             <th>{isWriters ? 'রাইটার' : 'এডিটর'}</th>
             <th className="wr-num">{isWriters ? 'মোট স্ক্রিপ্ট' : 'মোট কাজ'}</th>
-            {isWriters ? (
-              <th className="wr-num">কাজের দিন</th>
-            ) : (
-              <>
-                <th className="wr-num">Explainer</th>
-                <th className="wr-num">Uncut</th>
-                <th className="wr-num">Show/Podcast</th>
-                <th className="wr-num">Reel</th>
-                <th className="wr-num">অন্যান্য</th>
-              </>
-            )}
+            {typeKeys.map((k) => (
+              <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
+            ))}
+            {isWriters ? null : <th className="wr-num">Reel</th>}
+            <th className="wr-num">আনুমানিক সময়</th>
+            {isWriters ? <th className="wr-num">কাজের দিন</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -83,57 +80,49 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
             <tr key={p.name}>
               <td>{p.name}</td>
               <td className="wr-num">{toBnDigits(p.total)}</td>
-              {isWriters ? (
-                <td className="wr-num">{toBnDigits(p.days.length)}</td>
-              ) : (
-                <>
-                  <td className="wr-num">{toBnDigits(p.buckets.Explainer)}</td>
-                  <td className="wr-num">{toBnDigits(p.buckets.Uncut)}</td>
-                  <td className="wr-num">{toBnDigits(p.buckets.ShowPodcast)}</td>
-                  <td className="wr-num">{toBnDigits(p.reels)}</td>
-                  <td className="wr-num">{toBnDigits(p.buckets.Other)}</td>
-                </>
-              )}
+              {typeKeys.map((k) => (
+                <td key={k} className="wr-num">{p.types[k] ? toBnDigits(p.types[k]) : '—'}</td>
+              ))}
+              {isWriters ? null : <td className="wr-num">{toBnDigits(p.reels)}</td>}
+              <td className="wr-num">{p.seconds > 0 ? toBnDigits(formatClock(p.seconds)) : '—'}</td>
+              {isWriters ? <td className="wr-num">{toBnDigits(p.days.length)}</td> : null}
             </tr>
           ))}
           <tr className="wr-sum">
             <td>মোট</td>
             <td className="wr-num">{toBnDigits(report.totals.total)}</td>
-            {isWriters ? (
-              <td />
-            ) : (
-              <>
-                <td className="wr-num">{toBnDigits(report.totals.Explainer)}</td>
-                <td className="wr-num">{toBnDigits(report.totals.Uncut)}</td>
-                <td className="wr-num">{toBnDigits(report.totals.ShowPodcast)}</td>
-                <td className="wr-num">{toBnDigits(report.totals.reels)}</td>
-                <td className="wr-num">{toBnDigits(report.totals.Other)}</td>
-              </>
-            )}
+            {typeKeys.map((k) => (
+              <td key={k} className="wr-num">{toBnDigits(report.totals.types[k] || 0)}</td>
+            ))}
+            {isWriters ? null : <td className="wr-num">{toBnDigits(report.totals.reels)}</td>}
+            <td className="wr-num">{report.totals.seconds > 0 ? toBnDigits(formatClock(report.totals.seconds)) : '—'}</td>
+            {isWriters ? <td /> : null}
           </tr>
         </tbody>
       </table>
+      <p className="wr-small">সময়কাল স্ক্রিপ্টের শব্দ সংখ্যা থেকে আনুমানিক হিসাব (প্রতি মিনিটে ১৩০ শব্দ); স্ক্রিপ্ট না থাকলে ফাঁকা।</p>
 
       {report.people.map((p) => (
         <section key={p.name} className="wr-person">
           <h2 className="wr-h2">
-            {p.name} <span className="wr-small">· {toBnDigits(p.total)}টি{!isWriters && p.reels > 0 ? ` · ${toBnDigits(p.reels)}টি রিল` : ''}</span>
+            {p.name} <span className="wr-small">· {toBnDigits(p.total)}টি{p.seconds > 0 ? ` · ${toBnDigits(formatClock(p.seconds))}` : ''}{!isWriters && p.reels > 0 ? ` · ${toBnDigits(p.reels)}টি রিল` : ''}</span>
           </h2>
           <table className="wr-table">
             <thead>
               <tr>
-                <th style={{ width: '7%' }}>ক্রম</th>
+                <th style={{ width: '6%' }}>ক্রম</th>
                 <th>স্লাগ ও আইডি</th>
+                <th style={{ width: '13%' }}>ধরন</th>
+                <th className="wr-num" style={{ width: '10%' }}>সময়কাল</th>
                 {isWriters ? (
                   <>
-                    <th style={{ width: '22%' }}>জমার সময়</th>
-                    <th style={{ width: '28%' }}>অনুমোদনের সময়</th>
+                    <th style={{ width: '18%' }}>জমার সময়</th>
+                    <th style={{ width: '24%' }}>অনুমোদনের সময়</th>
                   </>
                 ) : (
                   <>
-                    <th style={{ width: '16%' }}>ধরন</th>
-                    <th className="wr-num" style={{ width: '9%' }}>রিল</th>
-                    <th style={{ width: '24%' }}>Video Review-এ পাঠানো</th>
+                    <th className="wr-num" style={{ width: '7%' }}>রিল</th>
+                    <th style={{ width: '20%' }}>Video Review-এ পাঠানো</th>
                   </>
                 )}
               </tr>
@@ -154,6 +143,8 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
                         <tr key={`${it.id}-${it.at}`}>
                           <td>{toBnDigits(n)}</td>
                           <SlugCell item={it} />
+                          <td>{TYPE_LABEL[it.type] || it.type || '—'}</td>
+                          <td className="wr-num">{it.durationLabel ? toBnDigits(it.durationLabel) : '—'}</td>
                           {isWriters ? (
                             <>
                               <td>{formatBnTime(it.at)}</td>
@@ -164,7 +155,6 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
                             </>
                           ) : (
                             <>
-                              <td>{TYPE_LABEL[it.type] || it.type}</td>
                               <td className="wr-num">{it.reels > 0 ? toBnDigits(it.reels) : '—'}</td>
                               <td>{formatBnTime(it.at)}</td>
                             </>

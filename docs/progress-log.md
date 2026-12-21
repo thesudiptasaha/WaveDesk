@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Clean-up and Work Report types/duration (N185, branch cleanup-reports)
+
+- Sidebar: one button "Reports" (Manager/Owner) opens the Reports page; its tabs are Production Report and Work Report. Rundown Export and Database Backup stay where they were.
+- Removed: Bulk schedule entry, KPI, Employee Report (pop-ups, page tabs and code) and the "How it works" guide (sidebar entry, header-menu entry, first-login pop-up and its file).
+- Work Report (writers and editors): the summary table on the first page now has one column per content type that appears in the range (most used first), then Reel (editors), the estimated duration and (writers) working days. The per-person tables also show the type and the duration of each content.
+- Duration is an estimate from the script word count (130 words a minute, the same rule as the script badge). It is empty when the content has no script. There is no separate final-video length field.
+- SQL `sql/2026-12-22_work_report_v3.sql`: the work_report function now also returns script_words (the old function is dropped and created again; read-only, Manager/Owner only). Until it is run, the report still works but durations are empty.
+
 ## 22 Dec 2026 — Reports page and Production Report (N184, branch reports-page)
 
 - One Reports page with tabs: Production Report, KPI, Employee Report, Work Report (the last three used to be pop-ups or a separate page). The sidebar Reports group opens the page on the chosen tab. Managers/Owner see all four tabs; other members see only Employee Report, as before. KPI still uses the date range chosen on the Rundown page (the page says so); Employee Report and Work Report have their own date pickers.
