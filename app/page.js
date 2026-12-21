@@ -19,10 +19,11 @@ import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamMo
 import { NoticeModal } from '../components/ui/NoticeModal';
 import { PhotoCardDeskModal } from '../components/ui/PhotoCardDesk';
 import { ProductionPage } from '../components/ui/ProductionPage';
+import { PostProductionPage } from '../components/ui/PostProductionPage';
 import { PhoneCard, PhoneRow, ShortNote } from '../components/ui/RundownCards';
 import TodayPanel from '../components/ui/TodayPanel';
 import { fetchNotices, createNotice, deleteNotice } from '../services/noticeService';
-import { fetchProductionRows, fetchPublishRows, takeOverPublisher, fetchContentById } from '../services/contentService';
+import { fetchProductionRows, fetchPublishRows, fetchPostRows, takeOverPublisher, fetchContentById } from '../services/contentService';
 
 import {
   DEFAULT_CHANNELS, CONTENT_TYPES, CONTENT_TYPE_HINT, CONTENT_TYPE_COLORS, PLATFORMS, PERMISSIONS, ACCESS_LIST, ROLE_LIST, ROLE_LABEL,
@@ -34,7 +35,7 @@ import {
   canEditAds, isExternal, canManageExternals, normalizePhone, memberOptionLabel,
   canRescheduleRow, publishCheckState, canAnswerPublishCheckNow,
   typeHasScript, typeIsCard, isUncutReporter, canManagePhotoTemplates,
-  getPublishedLinks, canSeePhotoCardDesk, canSeeProductionPage, canSeePublishPage,
+  getPublishedLinks, canSeePhotoCardDesk, canSeeProductionPage, canSeePublishPage, canSeePostPage,
   isOpenCard, cardOpenDays, cardEffectiveTime, openCardInRange,
   rowBelongsInView, OPEN_CARD_STATUSES,
   canTakeOverPublisher, needsPublishOnBehalfConfirm, getPublishOnBehalfDialog,
@@ -42,6 +43,7 @@ import {
 } from '../lib/core';
 import { isProductionRowIncluded, upsertProductionRow } from '../lib/production';
 import { isPublishRowIncluded, upsertPublishRow } from '../lib/publish';
+import { isPostRowIncluded, upsertPostRow } from '../lib/post';
 import { PublishPage } from '../components/ui/PublishPage';
 import { PodcastsPage } from '../components/ui/PodcastsPage';
 import { ReportsPage } from '../components/ui/ReportsPage';
@@ -662,6 +664,8 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [productionLoading, setProductionLoading] = useState(false);
   const [publishRows, setPublishRows] = useState([]);
   const [publishLoading, setPublishLoading] = useState(false);
+  const [postRows, setPostRows] = useState([]);
+  const [postLoading, setPostLoading] = useState(false);
   const [drawerExtraRow, setDrawerExtraRow] = useState(null);
   const activePageRef = useRef(activePage);
   activePageRef.current = activePage;
@@ -669,6 +673,17 @@ function NewsroomApp({ authUser, onSignOut }) {
   productionRowsRef.current = productionRows;
   const publishRowsRef = useRef(publishRows);
   publishRowsRef.current = publishRows;
+  const postRowsRef = useRef(postRows);
+  postRowsRef.current = postRows;
+  /* Keeps the Post-Production page list in step with a changed row (only once the page has been opened). */
+  const syncPostRow = (row) => {
+    if (!row || (activePageRef.current !== 'post' && !(postRowsRef.current && postRowsRef.current.length > 0))) return;
+    setPostRows((rs) => {
+      const next = upsertPostRow(rs, row);
+      postRowsRef.current = next;
+      return next;
+    });
+  };
   /* Keeps the Publish page list in step with a changed row (only once the page has been opened). */
   const syncPublishRow = (row) => {
     if (!row || (activePageRef.current !== 'publish' && !(publishRowsRef.current && publishRowsRef.current.length > 0))) return;
@@ -685,7 +700,7 @@ function NewsroomApp({ authUser, onSignOut }) {
     const inMain = (rowsRef.current || []).find((r) => r.id === id);
     if (inMain) return inMain;
     if (drawerExtraRowRef.current && drawerExtraRowRef.current.id === id) return drawerExtraRowRef.current;
-    return (productionRowsRef.current || []).find((r) => r.id === id) || (publishRowsRef.current || []).find((r) => r.id === id) || null;
+    return (productionRowsRef.current || []).find((r) => r.id === id) || (publishRowsRef.current || []).find((r) => r.id === id) || (postRowsRef.current || []).find((r) => r.id === id) || null;
   }, []);
   const [newContentType, setNewContentType] = useState('');
   const [showExternals, setShowExternals] = useState(false);
@@ -1162,6 +1177,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       });
     }
     incomingRawRows.forEach((raw) => syncPublishRow(normalizeRow(raw)));
+    incomingRawRows.forEach((raw) => syncPostRow(normalizeRow(raw)));
 
     if (drawerExtraRowRef.current) {
       const matchRaw = incomingRawRows.find((raw) => raw.id === drawerExtraRowRef.current?.id);
@@ -1183,6 +1199,11 @@ function NewsroomApp({ authUser, onSignOut }) {
     setPublishRows((rs) => {
       const next = rs.filter((r) => r.id !== deletedId);
       publishRowsRef.current = next;
+      return next;
+    });
+    setPostRows((rs) => {
+      const next = rs.filter((r) => r.id !== deletedId);
+      postRowsRef.current = next;
       return next;
     });
     if (drawerExtraRowRef.current?.id === deletedId) {
@@ -1530,6 +1551,12 @@ function NewsroomApp({ authUser, onSignOut }) {
   }, [activePage, actor]);
 
   useEffect(() => {
+    if (activePage === 'post' && actor && !canSeePostPage(actor)) {
+      setActivePage('rundown');
+    }
+  }, [activePage, actor]);
+
+  useEffect(() => {
     if (activePage === 'publish' && actor && !canSeePublishPage(actor)) {
       setActivePage('rundown');
     }
@@ -1566,6 +1593,32 @@ function NewsroomApp({ authUser, onSignOut }) {
         setPublishRows(norm);
       }
       setPublishLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boot.phase, activePage, org]);
+
+  useEffect(() => {
+    if (boot.phase !== 'ready' || activePage !== 'post' || !org) return;
+    let cancelled = false;
+    setPostLoading(true);
+    (async () => {
+      const res = await fetchPostRows(org.id);
+      if (cancelled) return;
+      if (res.demo) {
+        const demoPost = (rowsRef.current || []).filter((r) => isPostRowIncluded(r));
+        postRowsRef.current = demoPost;
+        setPostRows(demoPost);
+      } else if (res.error) {
+        notify(`Could not load post-production work: ${errText(res.error)}`, 'error');
+      } else {
+        const norm = (res.data || []).map(normalizeRow);
+        postRowsRef.current = norm;
+        setPostRows(norm);
+      }
+      setPostLoading(false);
     })();
     return () => {
       cancelled = true;
@@ -1683,6 +1736,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         });
       }
       syncPublishRow(mergedOptimistic);
+      syncPostRow(mergedOptimistic);
       if (!supabase) return true;
       const { data: updated, error } = await supabase
         .from('contents')
@@ -1703,6 +1757,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           });
         }
         syncPublishRow(prev);
+        syncPostRow(prev);
         notify(`Save failed: ${errText(error)}`, 'error');
         return false;
       }
@@ -1720,6 +1775,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           });
         }
         syncPublishRow(norm);
+        syncPostRow(norm);
       }
       return true;
     },
@@ -1885,6 +1941,7 @@ function NewsroomApp({ authUser, onSignOut }) {
               });
             }
             syncPublishRow(demoUpdated);
+            syncPostRow(demoUpdated);
             notify(`Took over as Publisher from ${expectedPublisher}`, 'success');
             return;
           }
@@ -1902,6 +1959,7 @@ function NewsroomApp({ authUser, onSignOut }) {
               });
             }
             syncPublishRow(norm);
+            syncPostRow(norm);
           }
           notify(`Took over as Publisher from ${expectedPublisher}`, 'success');
         },
@@ -2022,6 +2080,11 @@ function NewsroomApp({ authUser, onSignOut }) {
     setPublishRows((rs) => {
       const next = rs.filter((r) => r.id !== row.id);
       publishRowsRef.current = next;
+      return next;
+    });
+    setPostRows((rs) => {
+      const next = rs.filter((r) => r.id !== row.id);
+      postRowsRef.current = next;
       return next;
     });
     if (drawerExtraRowRef.current?.id === row.id) setDrawerExtraRow(null);
@@ -2896,10 +2959,11 @@ function NewsroomApp({ authUser, onSignOut }) {
       rows.find((r) => r.id === selectedId) ||
       (drawerExtraRow && drawerExtraRow.id === selectedId ? drawerExtraRow : null) ||
       productionRows.find((r) => r.id === selectedId) ||
-      publishRows.find((r) => r.id === selectedId);
+      publishRows.find((r) => r.id === selectedId) ||
+      postRows.find((r) => r.id === selectedId);
     if (found) lastSelectedRowRef.current = found;
     return found || (lastSelectedRowRef.current?.id === selectedId ? lastSelectedRowRef.current : null);
-  }, [selectedId, rows, drawerExtraRow, productionRows, publishRows]);
+  }, [selectedId, rows, drawerExtraRow, productionRows, publishRows, postRows]);
 
   const lastDeleteRowRef = useRef(null);
   const deleteRow = useMemo(() => {
@@ -2911,10 +2975,11 @@ function NewsroomApp({ authUser, onSignOut }) {
       rows.find((r) => r.id === deleteFor) ||
       (drawerExtraRow && drawerExtraRow.id === deleteFor ? drawerExtraRow : null) ||
       productionRows.find((r) => r.id === deleteFor) ||
-      publishRows.find((r) => r.id === deleteFor);
+      publishRows.find((r) => r.id === deleteFor) ||
+      postRows.find((r) => r.id === deleteFor);
     if (found) lastDeleteRowRef.current = found;
     return found || (lastDeleteRowRef.current?.id === deleteFor ? lastDeleteRowRef.current : null);
-  }, [deleteFor, rows, drawerExtraRow, productionRows, publishRows]);
+  }, [deleteFor, rows, drawerExtraRow, productionRows, publishRows, postRows]);
 
   const lastReasonRowRef = useRef(null);
   const reasonRow = useMemo(() => {
@@ -2926,10 +2991,11 @@ function NewsroomApp({ authUser, onSignOut }) {
       rows.find((r) => r.id === reasonFor.rowId) ||
       (drawerExtraRow && drawerExtraRow.id === reasonFor.rowId ? drawerExtraRow : null) ||
       productionRows.find((r) => r.id === reasonFor.rowId) ||
-      publishRows.find((r) => r.id === reasonFor.rowId);
+      publishRows.find((r) => r.id === reasonFor.rowId) ||
+      postRows.find((r) => r.id === reasonFor.rowId);
     if (found) lastReasonRowRef.current = found;
     return found || (lastReasonRowRef.current?.id === reasonFor.rowId ? lastReasonRowRef.current : null);
-  }, [reasonFor, rows, drawerExtraRow, productionRows, publishRows]);
+  }, [reasonFor, rows, drawerExtraRow, productionRows, publishRows, postRows]);
 
   const lastPublishRowRef = useRef(null);
   const publishRow = useMemo(() => {
@@ -2941,10 +3007,11 @@ function NewsroomApp({ authUser, onSignOut }) {
       rows.find((r) => r.id === publishFor.rowId) ||
       (drawerExtraRow && drawerExtraRow.id === publishFor.rowId ? drawerExtraRow : null) ||
       productionRows.find((r) => r.id === publishFor.rowId) ||
-      publishRows.find((r) => r.id === publishFor.rowId);
+      publishRows.find((r) => r.id === publishFor.rowId) ||
+      postRows.find((r) => r.id === publishFor.rowId);
     if (found) lastPublishRowRef.current = found;
     return found || (lastPublishRowRef.current?.id === publishFor.rowId ? lastPublishRowRef.current : null);
-  }, [publishFor, rows, drawerExtraRow, productionRows, publishRows]);
+  }, [publishFor, rows, drawerExtraRow, productionRows, publishRows, postRows]);
 
   const lastPublishCheckRowRef = useRef(null);
   const publishCheckRow = useMemo(() => {
@@ -2956,10 +3023,11 @@ function NewsroomApp({ authUser, onSignOut }) {
       rows.find((r) => r.id === publishCheckFor) ||
       (drawerExtraRow && drawerExtraRow.id === publishCheckFor ? drawerExtraRow : null) ||
       productionRows.find((r) => r.id === publishCheckFor) ||
-      publishRows.find((r) => r.id === publishCheckFor);
+      publishRows.find((r) => r.id === publishCheckFor) ||
+      postRows.find((r) => r.id === publishCheckFor);
     if (found) lastPublishCheckRowRef.current = found;
     return found || (lastPublishCheckRowRef.current?.id === publishCheckFor ? lastPublishCheckRowRef.current : null);
-  }, [publishCheckFor, rows, drawerExtraRow, productionRows, publishRows]);
+  }, [publishCheckFor, rows, drawerExtraRow, productionRows, publishRows, postRows]);
 
   const locationOptions = useMemo(() => {
     const map = new Map();
@@ -3123,6 +3191,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       { icon: 'board', label: 'Photo Card Templates', onClick: () => setShowPhotoTemplates(true) },
       { icon: 'board', label: 'Photo Card Desk', onClick: () => setShowCardDesk(true) },
       ...(canSeeProductionPage(actor) ? [{ icon: 'board', label: 'Production', onClick: () => setActivePage('production') }] : []),
+      ...(canSeePostPage(actor) ? [{ icon: 'board', label: 'Post-Production', onClick: () => setActivePage('post') }] : []),
       ...(canSeePublishPage(actor) ? [{ icon: 'send', label: 'Publish', onClick: () => setActivePage('publish') }] : []),
     ] });
     const dataItems = [];
@@ -3147,6 +3216,9 @@ function NewsroomApp({ authUser, onSignOut }) {
     if (canSeeProductionPage(actor)) {
       nonManagerManageItems.push({ icon: 'board', label: 'Production', onClick: () => setActivePage('production') });
     }
+    if (canSeePostPage(actor)) {
+      nonManagerManageItems.push({ icon: 'board', label: 'Post-Production', onClick: () => setActivePage('post') });
+    }
     if (canSeePublishPage(actor)) {
       nonManagerManageItems.push({ icon: 'send', label: 'Publish', onClick: () => setActivePage('publish') });
     }
@@ -3159,6 +3231,9 @@ function NewsroomApp({ authUser, onSignOut }) {
   const homeItems = [{ icon: 'home', label: 'Rundown', active: activePage === 'rundown', onClick: () => setActivePage('rundown') }];
   if (canSeeProductionPage(actor)) {
     homeItems.push({ icon: 'camera', label: 'Production', active: activePage === 'production', onClick: () => setActivePage('production') });
+  }
+  if (canSeePostPage(actor)) {
+    homeItems.push({ icon: 'board', label: 'Post-Production', active: activePage === 'post', onClick: () => setActivePage('post') });
   }
   if (canSeePublishPage(actor)) {
     homeItems.push({ icon: 'send', label: 'Publish', active: activePage === 'publish', onClick: () => setActivePage('publish') });
@@ -3433,6 +3508,18 @@ function NewsroomApp({ authUser, onSignOut }) {
             onRun={runAction}
             onTakeOver={handleTakeOverPublisher}
             onAnswerCheck={(row) => setPublishCheckFor(row.id)}
+          />
+        ) : activePage === 'post' ? (
+          <PostProductionPage
+            rows={postRows}
+            loading={postLoading}
+            actor={actor}
+            team={team}
+            photoTemplates={photoTemplates}
+            onBack={() => setActivePage('rundown')}
+            onOpen={setSelectedId}
+            onRun={runAction}
+            onPatchRow={patchRow}
           />
         ) : activePage === 'production' ? (
           <ProductionPage

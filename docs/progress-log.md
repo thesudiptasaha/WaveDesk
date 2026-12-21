@@ -5,6 +5,15 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Post-Production page (N190, branch postpage)
+
+- New page "Post-Production" in the sidebar (under Production). It lists every content that waits for an editor (Assign Editor), is being edited (Editing) or waits for review (Video Review), any date and any type, in the order of the publish time (earliest first, no time last). A passed publish time is shown in red.
+- Columns: Publish, Slug Name (channel, type, ID), Data Wrangler, Video Editor, Files (files state: Not delivered yet / Delivered, not received / Received / File problem, and the raw footage link), Script & notes (estimated script length and the production notes), Revision (the latest revision request, only while the content is in editing after a revision), Title & Thumbnail text, Status (Assign editor, Editing, Revision, Video review) and Action (Files received, Send to Editing, Submit Video, Approve Video, Request Revision).
+- Stat cards, channel chips and Only mine (on by default for people who are not Owner/Manager) as on the Production page. On a phone the rows are shown as cards.
+- Who sees the page: Owner, Managers, and active members with a post-production role or the permission to assign or review videos.
+- The list is loaded when the page is opened and kept in step after each action.
+- No SQL.
+
 ## 22 Dec 2026 — Production page as a day table (N189, branch prodpage)
 
 - The Production page is now one table, like the Publish page. At the top a day picker (previous/next day, a date box, a Today button) chooses the day; the page shows the shoots planned (or shot) on that day, in the order of the planned start time.

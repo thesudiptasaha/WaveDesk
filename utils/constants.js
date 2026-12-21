@@ -112,6 +112,26 @@ export const PRODUCTION_LABELS = {
 
 /* Publish page (N179) */
 export const PUBLISH_STATUSES = ['Ready to Publish', 'Scheduled'];
+/* Contents shown on the Post-Production page: waiting for an editor, being edited, waiting for review. */
+export const POST_STATUSES = ['Assign Editor', 'Editing', 'Video Review'];
+
+export const POST_LABELS = {
+  pageTitle: 'Post-Production',
+  pageSubtitle: 'Videos waiting for an editor, in editing or in review, in the order of the publish time',
+  backToRundown: 'Back to Rundown',
+  allChannels: 'All Channels',
+  onlyMine: 'Only mine',
+  loading: 'Loading post-production work...',
+  statTotal: 'In post-production',
+  statAssign: 'Needs an editor',
+  statEditing: 'Editing',
+  statReview: 'In review',
+  empty: 'No videos in post-production right now.',
+  noTime: 'No publish time',
+  late: 'Publish time passed',
+  filesReceivedBtn: 'Files received',
+  cols: { publish: 'Publish', slug: 'Slug Name', wrangler: 'Data Wrangler', editor: 'Video Editor', files: 'Files', brief: 'Script & notes', revision: 'Revision', title: 'Title & Thumbnail', status: 'Status', action: 'Action' },
+};
 export const PUBLISH_NEXT_WINDOW_MS = 2 * 60 * 60 * 1000;
 
 export const PUBLISH_LABELS = {

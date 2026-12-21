@@ -7,6 +7,7 @@ import {
   PRODUCTION_POST_SHOOT_STATUSES,
   PRODUCTION_LOOKBACK_DAYS,
   PUBLISH_STATUSES,
+  POST_STATUSES,
 } from '../utils/constants';
 
 const PRODUCTION_ROW_COLUMNS = [
@@ -190,6 +191,28 @@ export async function fetchContentById(contentId) {
     .eq('id', contentId)
     .maybeSingle();
   return { data, error };
+}
+
+/**
+ * Fetch rows for the Post-Production page: every Assign Editor, Editing and Video Review row (any date, any type).
+ */
+export async function fetchPostRows(orgId) {
+  if (!supabase) {
+    return { data: [], demo: true, error: null };
+  }
+  if (!orgId) {
+    return { data: [], demo: false, error: null };
+  }
+  const res = await fetchAllPages(() =>
+    supabase
+      .from('contents')
+      .select('*')
+      .or(`organization_id.eq.${orgId},organization_id.is.null`)
+      .in('status', POST_STATUSES)
+      .order('id', { ascending: true })
+  );
+  if (res.error) return { data: [], demo: false, error: res.error };
+  return { data: res.data || [], demo: false, error: null };
 }
 
 /**
