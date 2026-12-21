@@ -962,7 +962,12 @@ function countBy(rows, fn) {
   return Object.entries(m).sort((a, b) => b[1] - a[1]);
 }
 
-function KpiModal({ rows, rangeLabel, onClose }) {
+/* The body of a report shown as a page (inside the Reports page) instead of a pop-up. */
+export function PageBody({ children }) {
+  return <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-panel/80 p-5">{children}</div>;
+}
+
+function KpiModal({ rows, rangeLabel, onClose, asPage = false }) {
   const published = rows.filter((r) => r.status === 'Published').length;
   const scheduled = rows.filter((r) => r.status === 'Scheduled').length;
   const inProgress = rows.filter((r) => !['Published', 'Dropped', 'On Hold', 'Draft'].includes(r.status)).length;
@@ -979,8 +984,9 @@ function KpiModal({ rows, rangeLabel, onClose }) {
       ))}
     </div>
   );
+  const Wrap = asPage ? PageBody : ModalShell;
   return (
-    <ModalShell title="KPI report" subtitle={rangeLabel} onClose={onClose} wide>
+    <Wrap title="KPI report" subtitle={rangeLabel} onClose={onClose} wide>
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[['Total', rows.length], ['Published', published], ['Scheduled', scheduled], ['In progress', inProgress], ['Past due', late]].map(([k, v]) => (
           <div key={k} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
@@ -997,7 +1003,7 @@ function KpiModal({ rows, rangeLabel, onClose }) {
         <Block title="By research & script" items={countBy(rows, (r) => r.writer)} />
         <Block title="By video editor" items={countBy(rows.filter((r) => r.video_editor), (r) => r.video_editor)} />
       </div>
-    </ModalShell>
+    </Wrap>
   );
 }
 
@@ -1501,7 +1507,7 @@ function MyWorkModal({ rows, rangeLabel, range, actor, onClose }) {
 }
 
 
-function EmployeeReportModal({ rows, range, team, orgId, onClose, onOpenContent }) {
+function EmployeeReportModal({ rows, range, team, orgId, onClose, onOpenContent, asPage = false }) {
   const [localRange, setLocalRange] = useState({ start: range.start, end: range.end });
   const [data, setData] = useState([]);
   const [activeRoles, setActiveRoles] = useState([]);
@@ -1678,8 +1684,9 @@ function EmployeeReportModal({ rows, range, team, orgId, onClose, onOpenContent 
     }
   };
 
+  const Wrap = asPage ? PageBody : FullScreenCard;
   return (
-    <FullScreenCard onClose={onClose} title="Employee Report">
+    <Wrap onClose={onClose} title="Employee Report">
       <div className="flex flex-col h-full bg-panel">
         <div className="flex flex-wrap items-center justify-between border-b border-white/[0.06] px-6 py-4">
           <div className="flex items-center gap-4">
@@ -1749,7 +1756,7 @@ function EmployeeReportModal({ rows, range, team, orgId, onClose, onOpenContent 
           </table>
         </div>
       </div>
-    </FullScreenCard>
+    </Wrap>
   );
 }
 

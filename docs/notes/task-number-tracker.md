@@ -1,6 +1,6 @@
 # WaveDesk — কাজের নম্বর ট্র্যাকার (হালনাগাদ: ২২ নভেম্বর ২০২৬)
 
-**পরবর্তী ব্যবহারযোগ্য নম্বর: N184** (N183 ব্যবহৃত: Podcast crew notice)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
+**পরবর্তী ব্যবহারযোগ্য নম্বর: N185** (N184 ব্যবহৃত: Reports page + Production Report)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
 
 ## নিয়ম
 1. নতুন প্রম্পটের নম্বর = সর্বশেষ নম্বর + ১। নতুন কাজের আগে `git pull` + `git log -5 --oneline`।
@@ -92,6 +92,7 @@
 | N181 | New content type PODCAST (step 1): no script approval (the script box holds the discussion topics), Draft -> Ready for Shoot button, then shoot, edit, review, publish like an Explainer; indigo colour; Production page includes it; Work Report editor table groups Show and Podcast together. SQL: sql/2026-12-21_podcast_type.sql (type rule + guard_contents_update patch) | 3b18f52 - tested on Vercel preview, on main, SQL run live 21 Dec |
 | N182 | Podcast series (step 2): Setup > Podcasts page (Owner, Managers, Producers) with the list of podcast names and default channel; for a new PODCAST content the Slug name becomes a drop-down, Season and Episode are pre-filled (last + 1, editable), tag 'S2 · E5' on Rundown, Production and Drawer. SQL: sql/2026-12-21_podcast_series.sql (table podcasts, contents.podcast_id/season/episode, unique episode rule, guard trigger, podcast_next_number) | ced0dd4 - tested on Vercel preview, on main, SQL sql/2026-12-21_podcast_series.sql run live 21 Dec |
 | N183 | Podcast crew notice (step 3): Planned shoot time on PODCAST (Drawer > Production), in-app message to Set Designer (2 days), Light Designer (1 day), Makeup Artist, and Graphic Designer (7 days, only episode 1 = new podcast / new season); LATE NOTICE red mark, nothing blocked; Production page box 'Crew to tell' with 'Mark as told' for outside crew. SQL: sql/2026-12-22_podcast_crew_notice.sql (shoot_planned_at, crew_notices, 2 triggers) | 822d0f4 - merged to main at the owner's request before the full Preview test; SQL sql/2026-12-22_podcast_crew_notice.sql must be run in Supabase before this version is live; test list still open |
+| N184 | Reports page (one page with tabs: Production Report, KPI, Employee Report, Work Report; no more pop-ups) and the new Production Report (shot, audio recorded, scripts submitted: totals, day by day, by channel, by content type). SQL: sql/2026-12-22_production_report.sql (read-only function production_report, Manager/Owner only) | on branch reports-page, SQL not yet run, waiting for test |
 
 পরিকল্পিত ক্রম:
 - সাইডবার শেল (sidebar shell)

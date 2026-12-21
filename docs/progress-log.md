@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Reports page and Production Report (N184, branch reports-page)
+
+- One Reports page with tabs: Production Report, KPI, Employee Report, Work Report (the last three used to be pop-ups or a separate page). The sidebar Reports group opens the page on the chosen tab. Managers/Owner see all four tabs; other members see only Employee Report, as before. KPI still uses the date range chosen on the Rundown page (the page says so); Employee Report and Work Report have their own date pickers.
+- New Production Report (Manager/Owner): range presets like the Work Report, three big numbers (Shot, Audio recorded, Scripts submitted), then day by day (every day of the range, newest first), by channel, by content type.
+- Meaning: Shot = the content left Shooting for a later step the first time (the shoot_finished_at time is used when the status log has no such step). Audio recorded = a Voice Over Artist is set and the content reached Editing the first time (an estimate: there is no separate audio step). Scripts submitted = first Script Submitted.
+- SQL `sql/2026-12-22_production_report.sql`: read-only function production_report(from, to), same design as work_report v2 (Manager/Owner only, runs without per-row security, only the needed log steps are opened, 400 days at most). Tested on a local PostgreSQL stub.
+- Not built: printing the Production Report, per-person breakdown, a list of the contents behind each number.
+
 ## 22 Dec 2026 — Podcast crew notice (N183, branch crew-notice)
 
 - New field "Planned shoot" (date and time) for PODCAST, in Drawer > Production (card "Crew notice"). Only Owner/Managers, Producers and Production Managers can set it (the database enforces this). Only for PODCAST.

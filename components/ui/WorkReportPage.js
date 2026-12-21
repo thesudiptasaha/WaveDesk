@@ -183,7 +183,7 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
   );
 }
 
-export function WorkReportPage({ onBack }) {
+export function WorkReportPage({ onBack, embedded = false }) {
   const [kind, setKind] = useState('writers');
   const [preset, setPreset] = useState('today');
   const today = todayDhaka();
@@ -256,6 +256,14 @@ export function WorkReportPage({ onBack }) {
 
   return (
     <div className="space-y-5">
+      {embedded ? (
+        <div className="flex justify-end">
+          <button type="button" className={btnPrimary} onClick={startPrint} disabled={!hasData || loading}>
+            <Icon name="download" className="h-4 w-4" />
+            <span>{L.print}</span>
+          </button>
+        </div>
+      ) : (
       <PageHeader
         title={L.pageTitle}
         subtitle={L.pageSubtitle}
@@ -268,6 +276,7 @@ export function WorkReportPage({ onBack }) {
           </button>
         }
       />
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <FilterChip active={kind === 'writers'} label={L.writers} onClick={() => setKind('writers')} />

@@ -15,7 +15,7 @@ import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, Person
 import { fetchAllPages } from '../utils/fetchAll';
 import { Drawer, DeleteModal } from '../components/ui/Drawer';
 import { StaffCell } from '../components/ui/StaffAssignSelect';
-import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, KpiModal, BulkScheduleModal, ProfileModal, MyWorkModal, EmployeeReportModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, ExternalPeopleModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
+import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, BulkScheduleModal, ProfileModal, MyWorkModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, ExternalPeopleModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
 import { NoticeModal } from '../components/ui/NoticeModal';
 import { HowItWorksModal } from '../components/ui/HowItWorksModal';
 import { PhotoCardDeskModal } from '../components/ui/PhotoCardDesk';
@@ -44,8 +44,8 @@ import {
 import { isProductionRowIncluded, upsertProductionRow } from '../lib/production';
 import { isPublishRowIncluded, upsertPublishRow } from '../lib/publish';
 import { PublishPage } from '../components/ui/PublishPage';
-import { WorkReportPage } from '../components/ui/WorkReportPage';
 import { PodcastsPage } from '../components/ui/PodcastsPage';
+import { ReportsPage } from '../components/ui/ReportsPage';
 import { fetchPodcasts, createPodcast, updatePodcast } from '../services/podcastService';
 import { canManagePodcasts } from '../lib/podcasts';
 
@@ -668,7 +668,6 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [selectedId, setSelectedId] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
-    const [showEmpReport, setShowEmpReport] = useState(false);
     const [showBackup, setShowBackup] = useState(false);
   const [showAdvertisers, setShowAdvertisers] = useState(false);
   const [showPhotoTemplates, setShowPhotoTemplates] = useState(false);
@@ -776,7 +775,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       window.localStorage.setItem('wd-pc-view', v);
     } catch (e) {}
   }
-  const [showKpi, setShowKpi] = useState(false);
+  const [reportTab, setReportTab] = useState('production');
   const [confirmReq, setConfirmReq] = useState(null);
   const [showAddChannel, setShowAddChannel] = useState(false);
   const [showAddPlatform, setShowAddPlatform] = useState(false);
@@ -1574,7 +1573,7 @@ function NewsroomApp({ authUser, onSignOut }) {
   }, [activePage, actor]);
 
   useEffect(() => {
-    if (activePage === 'workreport' && actor && !(isManager(actor) && isFeatureEnabled('work_report'))) {
+    if (activePage === 'reports' && actor && actor.active === false) {
       setActivePage('rundown');
     }
   }, [activePage, actor]);
@@ -3079,13 +3078,12 @@ function NewsroomApp({ authUser, onSignOut }) {
       else if (showTeam) setShowTeam(false);
       else if (showDirectory) setShowDirectory(false);
       else if (showHelp) closeHelp();
-      else if (showKpi) setShowKpi(false);
       else if (showBin) setShowBin(false);
       else if (showNotices) setShowNotices(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddChannel, showAddPlatform, showAdvertisers, showPhotoTemplates, showExternals, showTeam, showDirectory, showHelp, showKpi, showBin, showNotices]);
+  }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddChannel, showAddPlatform, showAdvertisers, showPhotoTemplates, showExternals, showTeam, showDirectory, showHelp,  showBin, showNotices]);
   /* ---------------- my profile ---------------- */
   const saveProfile = async ({ full_name, designation, avatar_url, phone, whatsapp, employee_id, nickname }) => {
     if (!me) return false;
@@ -3161,9 +3159,12 @@ function NewsroomApp({ authUser, onSignOut }) {
       { icon: 'calendar', label: 'Bulk schedule entry', onClick: () => setBulkOpen(true) },
     ] });
     const dataItems = [];
-    if (isManager(actor)) dataItems.push({ icon: 'chart', label: 'KPI', onClick: () => setShowKpi(true) });
-    dataItems.push({ icon: 'chart', label: 'Employee Report', onClick: () => setShowEmpReport(true) });
-    if (isManager(actor) && isFeatureEnabled('work_report')) dataItems.push({ icon: 'chart', label: 'Work Report', active: activePage === 'workreport', onClick: () => setActivePage('workreport') });
+    const openReport = (t) => { setReportTab(t); setActivePage('reports'); };
+    const reportItem = (t, label) => ({ icon: 'chart', label, active: activePage === 'reports' && reportTab === t, onClick: () => openReport(t) });
+    if (isManager(actor)) dataItems.push(reportItem('production', 'Production Report'));
+    if (isManager(actor)) dataItems.push(reportItem('kpi', 'KPI'));
+    dataItems.push(reportItem('employee', 'Employee Report'));
+    if (isManager(actor) && isFeatureEnabled('work_report')) dataItems.push(reportItem('work', 'Work Report'));
     dataItems.push({ icon: 'download', label: 'Rundown Export', onClick: () => exportXlsx() });
     dataItems.push({ icon: 'download', label: 'Database Backup', onClick: () => setShowBackup(true) });
     menuSections.push({ title: 'Reports & data', items: dataItems });
@@ -3450,8 +3451,17 @@ function NewsroomApp({ authUser, onSignOut }) {
       </header>
 
       <main className="mx-auto max-w-[1500px] px-5 py-6 pb-24 sm:pb-24">
-        {activePage === 'workreport' ? (
-          <WorkReportPage onBack={() => setActivePage('rundown')} />
+        {activePage === 'reports' ? (
+          <ReportsPage
+            tab={reportTab}
+            tabs={isManager(actor) ? ['production', 'kpi', 'employee', 'work'] : ['employee']}
+            workEnabled={isFeatureEnabled('work_report')}
+            onTab={setReportTab}
+            onBack={() => setActivePage('rundown')}
+            kpiRows={visible}
+            rangeLabel={formatRangeLabel(range)}
+            empProps={{ rows, range, team, orgId: org ? org.id : null, onOpenContent: (r) => setSelectedId(r.id) }}
+          />
         ) : activePage === 'podcasts' ? (
           <PodcastsPage podcasts={podcasts} channels={channels} canEdit={canManagePodcasts(actor)} onBack={() => setActivePage('rundown')} onAdd={addPodcast} onUpdate={changePodcast} />
         ) : activePage === 'publish' ? (
@@ -4045,17 +4055,6 @@ function NewsroomApp({ authUser, onSignOut }) {
         />
       ) : null}
       
-        {showEmpReport ? (
-          <EmployeeReportModal 
-            rows={rows} 
-            range={range} 
-            team={team} 
-            orgId={org ? org.id : null}
-            onClose={() => setShowEmpReport(false)} 
-            onOpenContent={(r) => { setShowEmpReport(false); setSelectedId(r.id); }}
-          />
-        ) : null}
-
         
         {showBackup ? <BackupModal onClose={() => setShowBackup(false)} /> : null}
 
@@ -4145,7 +4144,6 @@ function NewsroomApp({ authUser, onSignOut }) {
           onOpenMyWork={() => { setShowProfile(false); setShowMyWork(true); }}
         />
       ) : null}
-      {showKpi ? <KpiModal rows={visible} rangeLabel={formatRangeLabel(range)} onClose={() => setShowKpi(false)} /> : null}
       {showBin ? (
         <ModalShell wide title="Bin" subtitle="Dropped content that is missing a channel, slug or date and time. Managers and the Owner can restore it." onClose={() => setShowBin(false)}>
           <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel">

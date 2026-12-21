@@ -151,6 +151,29 @@ export const WORK_REPORT_LABELS = {
   ],
 };
 
+/* Labels for the Reports page and the Production Report (screen text is English). */
+export const REPORTS_LABELS = {
+  title: 'Reports',
+  subtitle: 'Production, KPI, people and work reports in one place.',
+  backToRundown: 'Rundown',
+  tabs: { production: 'Production Report', kpi: 'KPI', employee: 'Employee Report', work: 'Work Report' },
+  kpiNote: 'This KPI uses the date range chosen on the Rundown page:',
+  production: {
+    shot: 'Shot',
+    audio: 'Audio recorded',
+    script: 'Scripts submitted',
+    byDay: 'Day by day',
+    byChannel: 'By channel',
+    byType: 'By content type',
+    day: 'Day',
+    channel: 'Channel',
+    type: 'Type',
+    empty: 'Nothing in this range.',
+    loading: 'Loading…',
+    note: 'Shot = the shoot was finished. Audio recorded = a Voice Over Artist is set and the content reached Editing. Scripts submitted = sent as Script Submitted (first time only).',
+  },
+};
+
 /* Labels for podcast crew notices (screen text is English). */
 export const CREW_NOTICE_LABELS = {
   title: 'Crew notice',
