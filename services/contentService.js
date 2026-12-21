@@ -23,6 +23,7 @@ const PRODUCTION_ROW_COLUMNS = [
   'title',
   'channel',
   'scheduled_publish_time',
+  'shoot_planned_at',
   'shoot_started_at',
   'shoot_finished_at',
   'shoot_location',

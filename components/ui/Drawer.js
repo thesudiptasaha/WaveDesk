@@ -15,6 +15,7 @@ import { StatusBadge, TypeBadge, RoleBadge, DesignationPill } from './Badges';
 import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, PersonName, Field, SelectBox, BlurInput, ModalShell, FullScreenCard, ActionButtons, ConfirmDialog, useNow } from './Shared';
 import { PersonPicker } from './PersonPicker';
 import { episodeTag } from '../../lib/podcasts';
+import { CrewNoticeCard } from './CrewNoticeCard';
 import { StepBar } from './StepBar';
 import {
   DEFAULT_CHANNELS, CONTENT_TYPES, CONTENT_TYPE_HINT, typeConfig, typeHasScript, typeIsCard, PLATFORMS, PERMISSIONS, ROLE_LABEL,
@@ -1491,6 +1492,7 @@ function ProductionTab({ row, actor, team, patch, locationOptions }) {
       </div>
       <div className="space-y-4">
         <div className="hidden lg:block h-[27px]" aria-hidden="true" />
+        {row.content_type === 'PODCAST' ? <CrewNoticeCard row={row} actor={actor} team={team} patch={patch} /> : null}
         <ShootCard row={row} actor={actor} patch={patch} locationOptions={locationOptions} />
         <FilesDeliveredCard row={row} actor={actor} patch={patch} />
       </div>

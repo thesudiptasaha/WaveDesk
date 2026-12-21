@@ -151,6 +151,24 @@ export const WORK_REPORT_LABELS = {
   ],
 };
 
+/* Labels for podcast crew notices (screen text is English). */
+export const CREW_NOTICE_LABELS = {
+  title: 'Crew notice',
+  plannedShoot: 'Planned shoot',
+  help: 'Setting the time (or the crew) sends an in-app message to Set, Light, Makeup and, for a new podcast, Graphic.',
+  lock: 'Only a Manager, Producer or Production Manager can set the planned shoot time',
+  nobody: 'Nobody assigned',
+  told: 'Told',
+  toldManual: 'Told (by hand)',
+  waiting: 'Not told yet',
+  phone: 'Tell by phone',
+  unassigned: 'Not assigned',
+  noDate: 'No shoot time',
+  late: 'LATE',
+  markTold: 'Mark as told',
+  boxTitle: 'Crew to tell',
+};
+
 /* Labels for the Podcasts setup page (screen text is English). */
 export const PODCAST_LABELS = {
   title: 'Podcasts',

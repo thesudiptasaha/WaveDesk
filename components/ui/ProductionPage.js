@@ -15,6 +15,7 @@ import { groupProductionRows, formatShootDuration } from '../../lib/production';
 import { PRODUCTION_LABELS } from '../../utils/constants';
 import { Icon } from './Icons';
 import { episodeTag } from '../../lib/podcasts';
+import { CrewToTellBox } from './CrewNoticeCard';
 import { StatusBadge, TypeBadge, IdBox } from './Badges';
 import { btnPrimary, btnGhost, Avatar, PersonName, ActionButtons } from './Shared';
 
@@ -406,6 +407,8 @@ export function ProductionPage({
           dotClass="bg-rose-400"
         />
       </div>
+
+      <CrewToTellBox rows={rows} actor={actor} team={team} onOpen={onOpen} />
 
       {/* Filters: Channel chips + Only mine toggle */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

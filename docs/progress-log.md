@@ -5,6 +5,15 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Podcast crew notice (N183, branch crew-notice)
+
+- New field "Planned shoot" (date and time) for PODCAST, in Drawer > Production (card "Crew notice"). Only Owner/Managers, Producers and Production Managers can set it (the database enforces this). Only for PODCAST.
+- When the planned time is set, or a crew person is set or changed, or the time changes, that person gets an in-app notification at once: Set Designer (lead 2 days), Light Designer (1 day), Makeup Artist (no lead time), Graphic Designer (7 days, only for episode 1 = a new podcast or a new season). If the shoot is closer than the lead time the message says LATE NOTICE and the record is marked late. Nothing is blocked.
+- Table crew_notices keeps who was told what. People who are not team members (outside crew) get no message; they show as "Tell by phone", and a Manager/Producer can press "Mark as told" (a manual record).
+- Production page: box "Crew to tell" lists open notices of PODCAST contents that are on the page (Ready for Shoot onward); a Draft podcast is not on that page, its card in the Drawer shows the same status.
+- SQL `sql/2026-12-22_podcast_crew_notice.sql` (new column, table with row security, guard trigger, notice trigger). Does not touch notify_content_update. Tested on a local PostgreSQL stub.
+- Limits: the message goes at the moment of the save; there is no automatic second reminder a day before the shoot (that needs a scheduled job, not chosen). Changing the time again sends new messages to everyone set.
+
 ## 21 Dec 2026 — Podcast series list, season and episode (N182, branch podcast-series)
 
 - New page Setup > Podcasts (Owner, Managers, Producers can add, rename, set a default channel, stop a podcast; everyone can read the list in the New content form). Names follow the Slug rule (English, upper case, max 24) because the name becomes the Slug name.
