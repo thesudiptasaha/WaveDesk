@@ -5,6 +5,15 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Drawer tab rule: steps first, credits last (N187, branch tabs-principle)
+
+- Rule for every Drawer tab (video types): (1) the tab's main action buttons in one row at the top, green when done, blue when it is the viewer's turn and they may press it, grey otherwise (hover shows why), with "x of y done"; (2) the information the person needs for the work; (3) the credits of the people who belong to this tab.
+- Production tab: Production ready? (done once the script is approved / the content is Ready for Shoot), Start shoot, Play script (helper, opens the teleprompter, not counted), Finish shoot, Files delivered. Then "Main credits": Writer, Presenter, Voice Over Artist, Producer / Camera Operator, Sound Recordist, Teleprompter Operator, Live Video Switcher, Live Audio Mixer, Data Wrangler / Set Designer, Light Designer, Makeup Artist, Production Manager (a role the content type hides is left out; the live roles show only for live content). Then Shoot, Crew notice (podcast) and Files.
+- Post-production tab: Editor assigned, Files received, Send to editing, Submit video, Video approved (and a small "Request Revision" link when it applies); files status first, editing crew last.
+- Editorial tab: Script submitted / Script approved (one "Ready for Shoot" step for podcast types, "Footage ready" for Uncut), then the script, then the Idea & Script credits. Publish tab: Ready to publish / Scheduled / Published above the form. QC & Audit and Credits tabs unchanged. Photo-card tabs unchanged.
+- The buttons run the same workflow actions as the buttons in the Drawer header (which stay). Files delivered and Files received use the same permission rules as the cards below them.
+- No SQL.
+
 ## 22 Dec 2026 — Drawer Publish tab form and crew box fit (N186, branch drawer-tabs)
 
 - Publish tab: the top is now one form in upload order: Writer, Uploader, Publisher (tiles); Content type, Slug, Content ID; Channel, Time, Platform, Content connections; Title, Thumbnail text; Description (the post caption); Hashtags, SEO keywords; Collaborator, Sponsor, Sponsor type; Published links in one row (one box per platform); Note for Publisher. Below it, as before: File links and Short Content.

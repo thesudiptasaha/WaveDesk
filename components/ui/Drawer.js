@@ -17,6 +17,8 @@ import { PersonPicker } from './PersonPicker';
 import { episodeTag } from '../../lib/podcasts';
 import { addConnection, removeConnection } from '../../lib/connections';
 import { CrewNoticeCard } from './CrewNoticeCard';
+import { TabSteps } from './TabSteps';
+import { stepsFor } from '../../lib/tabSteps';
 import { StepBar } from './StepBar';
 import {
   DEFAULT_CHANNELS, CONTENT_TYPES, CONTENT_TYPE_HINT, typeConfig, typeHasScript, typeIsCard, PLATFORMS, PERMISSIONS, ROLE_LABEL,
@@ -1485,10 +1487,51 @@ function FilesDeliveredCard({ row, actor, patch }) {
   );
 }
 
+/* Credits block at the bottom (or, on the Production tab, right under the steps) of a tab (N187).
+   rows = lists of staff field names, one list per line, for example [['writer', 'presenter_name'], ['camera_operator']].
+   A role that this content type hides (and nobody holds) is left out, like in the Credits tab. */
+function CreditsPanel({ title = 'Credits', rows, row, actor, team, patch, onTakeOverPublisher }) {
+  const hidden = typeConfig(row.content_type).hiddenCredits || [];
+  const liveOk = typeConfig(row.content_type).showsLiveCredits || row.live_video_switcher || row.live_audio_mixer;
+  const lines = rows
+    .map((fields) => fields
+      .map((field) => ROLE_LIST.find((r) => r.field === field))
+      .filter((r) => r && !(hidden.includes(r.field) && !row[r.field]) && !((r.field === 'live_video_switcher' || r.field === 'live_audio_mixer') && !liveOk))
+      .map((r) => ({ field: r.field, label: r.label, skillKey: r.key })))
+    .filter((l) => l.length > 0);
+  if (lines.length === 0) return null;
+  const all = lines.flat();
+  const assigned = all.filter((f) => !!row[f.field]).length;
+  return (
+    <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] px-5 py-4">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{title}</span>
+        <span className="text-[12px] font-semibold text-zinc-400">{assigned} / {all.length}</span>
+      </div>
+      <div className="space-y-2.5">
+        {lines.map((line, i) => (
+          <div key={i} className="grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))' }}>
+            {line.map((f) => (
+              <StaffTile key={f.field} field={f.field} label={f.label} skillKey={f.skillKey} row={row} patch={patch} team={team} actor={actor} onTakeOverPublisher={onTakeOverPublisher} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const PRODUCTION_CREDIT_ROWS = [
+  ['writer', 'presenter_name', 'voice_over_artist', 'producer'],
+  ['camera_operator', 'sound_recordist', 'teleprompter_operator', 'live_video_switcher', 'live_audio_mixer', 'data_wrangler'],
+  ['set_designer', 'light_designer', 'makeup_artist', 'production_manager'],
+];
+
+/* Order: the steps row (drawn by the Drawer above this), the main credits, then what the crew needs for the work. */
 function ProductionTab({ row, actor, team, patch, locationOptions }) {
   return (
     <div className="space-y-4">
-      <StaffAssignment groups={['crew']} row={row} actor={actor} team={team} patch={patch} />
+      <CreditsPanel title="Main credits" rows={PRODUCTION_CREDIT_ROWS} row={row} actor={actor} team={team} patch={patch} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <div className="space-y-4">
           {row.content_type === 'PODCAST' ? <CrewNoticeCard row={row} actor={actor} team={team} patch={patch} /> : null}
@@ -1796,14 +1839,9 @@ function FilesDeliveredStatus({ row, actor, patch }) {
 
 function PostProductionTab({ row, actor, team, patch }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-      <div>
-        <StaffAssignment groups={['post']} row={row} actor={actor} team={team} patch={patch} title="Editing crew" />
-      </div>
-      <div className="space-y-4">
-        <div className="hidden lg:block h-[27px]" aria-hidden="true" />
-        <FilesDeliveredStatus row={row} actor={actor} patch={patch} />
-      </div>
+    <div className="space-y-4">
+      <FilesDeliveredStatus row={row} actor={actor} patch={patch} />
+      <StaffAssignment groups={['post']} row={row} actor={actor} team={team} patch={patch} title="Editing crew" />
     </div>
   );
 }
@@ -3698,6 +3736,7 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
   const hasEditorial = typeHasScript(row.content_type) || isCard;
   const [tab, setTab] = useState(hasEditorial ? 'editorial' : 'production');
   const [detailsOpen, setDetailsOpen] = useState(true);
+  const [tabPrompter, setTabPrompter] = useState(false);
   const [saveState, setSaveState] = useState({ status: 'idle', at: null });
   const pendingRef = useRef(0);
 
@@ -3767,6 +3806,31 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
     ? (tab === 'production' || tab === 'postproduction' ? 'editorial' : tab)
     : (!hasEditorial && tab === 'editorial') ? 'production' : tab;
   const prog = stepProgress(row);
+  const steps = stepsFor(currentTab, row);
+  const scriptText = scriptToPlainText(row.script || '');
+  const filesReason = row.files_delivered_at ? 'Done' : !canTickFilesDelivered(actor, row) ? 'Only the crew (Camera Operator, Data Wrangler, Producer, Production Manager) or a Manager can tick this' : !(FILES_DELIVERED_STATUSES.includes(row.status) || (row.content_type === 'UNCUT' && row.status === 'Draft')) ? (row.content_type === 'UNCUT' ? 'Available from Draft onwards' : 'Available from Shooting onwards') : '';
+  const stepHandlers = {
+    files: { enabled: !filesReason, reason: filesReason, run: () => patch({ files_delivered_at: new Date().toISOString() }) },
+    received: {
+      enabled: !!row.files_delivered_at && canMarkFilesReceived(actor, row),
+      reason: !row.files_delivered_at ? 'Waiting for the crew to deliver the files' : 'Only the assigned editor, a Producer or a Manager can mark this',
+      run: () => patch({ files_received_at: new Date().toISOString() }),
+    },
+  };
+  const toolHandlers = {
+    play: {
+      enabled: !!scriptText.trim() && isFeatureEnabled('teleprompter'),
+      reason: 'No script to play',
+      run: () => {
+        if (typeof document !== 'undefined') {
+          const docEl = document.documentElement;
+          if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+          else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+        }
+        setTabPrompter(true);
+      },
+    },
+  };
   const tabs = [
     ...(hasEditorial ? [{ id: 'editorial', label: 'Editorial', done: prog.editorial }] : []),
     ...(!isCard ? [{ id: 'production', label: 'Production', done: prog.production }] : []),
@@ -3949,11 +4013,18 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
             {renderTabBar({ isDesktop: true })}
             <div className="min-w-0 flex-1 px-6 py-6 lg:overflow-y-auto">
               <PublishCheckBanner row={row} actor={actor} onAnswer={onPublishCheck} />
+              <TabSteps tab={currentTab} steps={steps} actions={actions} onRun={(a) => onRun(row, a)} toolHandlers={toolHandlers} stepHandlers={stepHandlers} />
+              {tabPrompter && scriptText.trim() ? <Teleprompter text={scriptText} onClose={() => setTabPrompter(false)} /> : null}
               {currentTab === 'editorial' ? (
                 isCard ? (
                   <PhotoCardEditorialTab row={row} actor={actor} patch={patch} photoTemplates={photoTemplates} />
                 ) : (
-                  <ScriptTab row={row} actor={actor} patch={patch} team={team} platforms={platforms} fetchScriptMeta={fetchScriptMeta} />
+                  <>
+                    <ScriptTab row={row} actor={actor} patch={patch} team={team} platforms={platforms} fetchScriptMeta={fetchScriptMeta} />
+                    <div className="mt-6">
+                      <StaffGroupCard group="idea" row={row} actor={actor} team={team} patch={patch} />
+                    </div>
+                  </>
                 )
               ) : null}
               {currentTab === 'production' && !isCard ? (
