@@ -1,6 +1,6 @@
 # WaveDesk — কাজের নম্বর ট্র্যাকার (হালনাগাদ: ২২ নভেম্বর ২০২৬)
 
-**পরবর্তী ব্যবহারযোগ্য নম্বর: N181** (N180 ব্যবহৃত: Work Report)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
+**পরবর্তী ব্যবহারযোগ্য নম্বর: N182** (N181 ব্যবহৃত: PODCAST type)। শেষ যাচাই-করা কমিট: 630aec2 (N164, লাইভ ফিচার); N165 (e841c69) পুশ হওয়ার পর N166 (ae10478) দ্বারা রিভার্ট করা হয়েছে (২৫ নভেম্বর ২০২৬)। কাজ এখন একটাই কথোপকথনে চলে (আগের A/B দ্বৈততা শেষ)।
 
 ## নিয়ম
 1. নতুন প্রম্পটের নম্বর = সর্বশেষ নম্বর + ১। নতুন কাজের আগে `git pull` + `git log -5 --oneline`।
@@ -89,6 +89,7 @@
 | N178 | Sidebar bottom fix: the fixed page footer bar covered the bottom of the sidebar (user card hidden); footer now starts after the sidebar; sidebar parts cannot shrink out of view | committed (6447e25), on main |
 | N179 | Publish page v1: sidebar page for Publishers, Managers and Owner; four number cards (next 2 hours, Did it go out?, Ready not scheduled, Published today); one Rundown-style table (Time, Slug Name, Platforms, Publisher, Action) with collapsible bands Did it go out?, Next 2 hours, Ready to Publish not scheduled, Scheduled, Photo Cards ready, Published today (with links and who pressed; cards on phones); channel chips and Only mine (default on for non-Managers); inline Mark as Scheduled, Publish, Cancel Schedule, Take over, Answer/Decide; no database change | 01b88ab + c048094, tested on Vercel preview, on main |
 | N180 | Work Report page (Reports group, Manager/Owner only): writer report (scripts by submit time, with approval time and approver) and video editor report (work by the time it went to Video Review; Explainer / Uncut / Reel = short clips / Other); date presets or own dates; pick one person, everybody, or several people; A4 print in the script-print style (logo, double rule, serif Bengali, page numbers). SQL: sql/2026-12-21_work_report.sql (read-only function work_report, owner ran it 21 Dec) | 4cd35dd, tested on Vercel preview, on main |
+| N181 | New content type PODCAST (step 1): no script approval (the script box holds the discussion topics), Draft -> Ready for Shoot button, then shoot, edit, review, publish like an Explainer; indigo colour; Production page includes it; Work Report editor table groups Show and Podcast together. SQL: sql/2026-12-21_podcast_type.sql (type rule + guard_contents_update patch) | on branch podcast-type, SQL not yet run, waiting for test |
 
 পরিকল্পিত ক্রম:
 - সাইডবার শেল (sidebar shell)

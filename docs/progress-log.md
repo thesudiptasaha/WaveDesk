@@ -5,6 +5,13 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 21 Dec 2026 — PODCAST content type, step 1 (N181, branch podcast-type)
+
+- New type PODCAST (video podcast). Owner decisions: no script approval and no "Skip script" button; the script box is the place for discussion topics (label "Discussion topics"). The content goes Draft -> Ready for Shoot with one button "Ready for Shoot" (Managers/Owner and people with the Write & Edit Scripts permission), then Shooting, Assign Editor, Editing, Video Review, Ready to Publish, Published like an Explainer.
+- Colour indigo. Added to the Production page types. Work Report editor table now has a "Show/Podcast" column (SHOW and PODCAST together).
+- SQL `sql/2026-12-21_podcast_type.sql`: content type rule allows PODCAST; one branch added inside the live guard_contents_update (checked for an exact single anchor, skipped if already patched).
+- Later steps (not built): podcast series list with season/episode (slug name becomes a drop-down), guest data (name, phone...), crew reminders (set install and Light Designer 1-2 days before, Makeup Artist, graphic designer 7 days before a new podcast). Also: reports and KPI as pages, Production Report.
+
 ## 21 Dec 2026 — Work Report (N180, branch work-report)
 
 - New page "Work Report" in the sidebar Reports group (Manager/Owner only; feature flag `work_report`). Writer report and Video Editor report, quick ranges (Today, Yesterday, Last 7 days, This month, Last month) or own dates (Dhaka days), person chips (none picked = everybody), live paper preview and a Print button (A4, same look as the script print).

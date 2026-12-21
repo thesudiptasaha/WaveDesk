@@ -830,6 +830,7 @@ function ScriptTab({ row, actor, patch, team, platforms = PLATFORMS, fetchScript
             <div className="script-paper-body">
               {richEnabled ? (
                 <ScriptEditor 
+                  placeholder={typeConfig(row.content_type).scriptLabel ? `Write the ${typeConfig(row.content_type).scriptLabel.toLowerCase()}…` : 'Write the script…'}
                   value={draft}
                   onChange={setDraft}
                   onBlur={() => {
@@ -848,7 +849,7 @@ function ScriptTab({ row, actor, patch, team, platforms = PLATFORMS, fetchScript
                   value={scriptToPlainText(draft)}
                   onChange={(e) => setDraft(e.target.value)}
                   className="script-paper-textarea"
-                  placeholder="Write the script…"
+                  placeholder={typeConfig(row.content_type).scriptLabel ? `Write the ${typeConfig(row.content_type).scriptLabel.toLowerCase()}…` : 'Write the script…'}
                 />
               )}
             </div>

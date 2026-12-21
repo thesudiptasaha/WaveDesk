@@ -47,7 +47,7 @@ export const APP_CONTACT_EMAIL = 'sudipto.pro.i@gmail.com';
 export const SCRIPT_WORDS_PER_MINUTE = 130;
 
 export const PRODUCTION_LOOKBACK_DAYS = 14;
-export const PRODUCTION_CONTENT_TYPES = ['EXPLAINER', 'RECORDED LIVE', 'SOT', 'SHOW'];
+export const PRODUCTION_CONTENT_TYPES = ['EXPLAINER', 'RECORDED LIVE', 'SOT', 'SHOW', 'PODCAST'];
 export const PRODUCTION_EXCLUDED_STATUSES = ['Published', 'Dropped', 'On Hold'];
 export const PRODUCTION_WAITING_STATUSES = ['Ready for Shoot', 'Shooting', 'Re-Shoot'];
 export const PRODUCTION_POST_SHOOT_STATUSES = [

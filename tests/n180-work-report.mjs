@@ -50,7 +50,9 @@ const rows = [
 test('buckets', () => {
   assert.equal(editBucket('EXPLAINER'), 'Explainer');
   assert.equal(editBucket('UNCUT'), 'Uncut');
-  assert.equal(editBucket('SHOW'), 'Other');
+  assert.equal(editBucket('SHOW'), 'ShowPodcast');
+  assert.equal(editBucket('PODCAST'), 'ShowPodcast');
+  assert.equal(editBucket('SOT'), 'Other');
 });
 
 test('writer report: per person, per day, in time order', () => {
@@ -68,7 +70,7 @@ test('writer report: per person, per day, in time order', () => {
 test('editor report: buckets and reels, empty name becomes Unknown', () => {
   const r = buildWorkReport(rows, 'editors');
   const s = r.people.find((p) => p.name === 'Shovon');
-  assert.deepEqual(s.buckets, { Explainer: 1, Uncut: 1, Other: 1 });
+  assert.deepEqual(s.buckets, { Explainer: 1, Uncut: 1, ShowPodcast: 1, Other: 0 });
   assert.equal(s.reels, 3);
   assert.equal(s.total, 3);
   assert.ok(r.people.some((p) => p.name === 'Unknown'));

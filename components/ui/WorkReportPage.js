@@ -23,7 +23,7 @@ import { btnPrimary } from './Shared';
 import { PageHeader, FilterChip } from './ProductionPage';
 
 const KIND_TITLE = { writers: 'রাইটার রিপোর্ট', editors: 'ভিডিও এডিটর রিপোর্ট' };
-const TYPE_LABEL = { EXPLAINER: 'Explainer', UNCUT: 'Uncut', 'RECORDED LIVE': 'Recorded Live', SOT: 'SOT', SHOW: 'Show', PACKAGE: 'Package', LIVE: 'Live' };
+const TYPE_LABEL = { EXPLAINER: 'Explainer', PODCAST: 'Podcast', UNCUT: 'Uncut', 'RECORDED LIVE': 'Recorded Live', SOT: 'SOT', SHOW: 'Show', PACKAGE: 'Package', LIVE: 'Live' };
 
 function rangeText(start, end) {
   return start === end ? formatBnDay(start) : `${formatBnDay(start)} – ${formatBnDay(end)}`;
@@ -71,6 +71,7 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
               <>
                 <th className="wr-num">Explainer</th>
                 <th className="wr-num">Uncut</th>
+                <th className="wr-num">Show/Podcast</th>
                 <th className="wr-num">Reel</th>
                 <th className="wr-num">অন্যান্য</th>
               </>
@@ -88,6 +89,7 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
                 <>
                   <td className="wr-num">{toBnDigits(p.buckets.Explainer)}</td>
                   <td className="wr-num">{toBnDigits(p.buckets.Uncut)}</td>
+                  <td className="wr-num">{toBnDigits(p.buckets.ShowPodcast)}</td>
                   <td className="wr-num">{toBnDigits(p.reels)}</td>
                   <td className="wr-num">{toBnDigits(p.buckets.Other)}</td>
                 </>
@@ -103,6 +105,7 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
               <>
                 <td className="wr-num">{toBnDigits(report.totals.Explainer)}</td>
                 <td className="wr-num">{toBnDigits(report.totals.Uncut)}</td>
+                <td className="wr-num">{toBnDigits(report.totals.ShowPodcast)}</td>
                 <td className="wr-num">{toBnDigits(report.totals.reels)}</td>
                 <td className="wr-num">{toBnDigits(report.totals.Other)}</td>
               </>

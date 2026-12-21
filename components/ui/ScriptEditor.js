@@ -109,7 +109,7 @@ const PageBreaksExtension = Extension.create({
   },
 });
 
-export default function ScriptEditor({ value, onChange, onBlur, autoFocus, printRow, team }) {
+export default function ScriptEditor({ value, onChange, onBlur, autoFocus, printRow, team, placeholder = 'Write the script…' }) {
   const isInitialRender = useRef(true);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -340,7 +340,7 @@ export default function ScriptEditor({ value, onChange, onBlur, autoFocus, print
       >
         {editor.isEmpty ? (
           <div className="pointer-events-none absolute text-[#8a7f70] left-0 top-0 leading-[2] text-[17.5px] select-none">
-            Write the script…
+            {placeholder}
           </div>
         ) : null}
         <style dangerouslySetInnerHTML={{__html: `
