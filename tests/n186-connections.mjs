@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { addConnection, removeConnection } from '../lib/connections.js';
+let passed = 0;
+const test = (n, f) => { f(); passed += 1; };
+test('add', () => assert.deepEqual(addConnection(['CON-0001'], ' con-0002 ', 'CON-0009'), { list: ['CON-0001', 'CON-0002'], error: '' }));
+test('self', () => assert.equal(addConnection([], 'CON-0009', 'con-0009').error, 'A content cannot be connected to itself'));
+test('duplicate', () => assert.equal(addConnection(['CON-0001'], 'con-0001', 'X').error, 'Already connected'));
+test('blank', () => assert.equal(addConnection([], '  ', 'X').error, 'Type a Content ID'));
+test('remove', () => assert.deepEqual(removeConnection(['A', 'B'], 'A'), ['B']));
+console.log(`n186-connections: ${passed} tests passed`);

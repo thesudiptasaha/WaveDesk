@@ -15,6 +15,7 @@ import { StatusBadge, TypeBadge, RoleBadge, DesignationPill } from './Badges';
 import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, PersonName, Field, SelectBox, BlurInput, ModalShell, FullScreenCard, ActionButtons, ConfirmDialog, useNow } from './Shared';
 import { PersonPicker } from './PersonPicker';
 import { episodeTag } from '../../lib/podcasts';
+import { addConnection, removeConnection } from '../../lib/connections';
 import { CrewNoticeCard } from './CrewNoticeCard';
 import { StepBar } from './StepBar';
 import {
@@ -342,7 +343,7 @@ function StaffGroupCard({ group, row, actor, team, patch, className = '', onTake
       </div>
       <div
         className="grid gap-2.5"
-        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))' }}
+        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))' }}
       >
         {visibleFields.map((f) => (
           <StaffTile
@@ -378,7 +379,7 @@ function StaffAssignment({ row, actor, team, patch, groups, title }) {
           · Click a photo to change · hover to see who
         </span>
       </div>
-      <div className="lg:columns-2 gap-4">
+      <div className={targetGroups.length > 1 ? 'lg:columns-2 gap-4' : ''}>
         {targetGroups.map((g) => (
           <StaffGroupCard
             key={g.id}
@@ -1486,14 +1487,13 @@ function FilesDeliveredCard({ row, actor, patch }) {
 
 function ProductionTab({ row, actor, team, patch, locationOptions }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-      <div>
-        <StaffAssignment groups={['crew']} row={row} actor={actor} team={team} patch={patch} />
-      </div>
-      <div className="space-y-4">
-        <div className="hidden lg:block h-[27px]" aria-hidden="true" />
-        {row.content_type === 'PODCAST' ? <CrewNoticeCard row={row} actor={actor} team={team} patch={patch} /> : null}
-        <ShootCard row={row} actor={actor} patch={patch} locationOptions={locationOptions} />
+    <div className="space-y-4">
+      <StaffAssignment groups={['crew']} row={row} actor={actor} team={team} patch={patch} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div className="space-y-4">
+          {row.content_type === 'PODCAST' ? <CrewNoticeCard row={row} actor={actor} team={team} patch={patch} /> : null}
+          <ShootCard row={row} actor={actor} patch={patch} locationOptions={locationOptions} />
+        </div>
         <FilesDeliveredCard row={row} actor={actor} patch={patch} />
       </div>
     </div>
@@ -1808,10 +1808,187 @@ function PostProductionTab({ row, actor, team, patch }) {
   );
 }
 
-function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onAddPlatform, onTakeOverPublisher }) {
+/* Publish tab, top form (N186): who, what, where, copy, links, note. Reads the facts that are edited in the left Details column. */
+function PublishFact({ label, children }) {
+  return (
+    <div className="min-w-0">
+      <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-zinc-500">{label}</div>
+      <div className="min-h-[24px] truncate text-[13px] text-zinc-200">{children}</div>
+    </div>
+  );
+}
+
+function PublishCopyField({ label, hint, count, value, rows, ok, msg, onCommit, placeholder }) {
+  return (
+    <div className="min-w-0">
+      <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+        <span className="flex items-center gap-1.5">
+          {label}
+          {!ok ? <LockIcon message={msg} /> : null}
+          {hint ? <span className="hidden normal-case tracking-normal text-zinc-600 sm:inline">{hint}</span> : null}
+        </span>
+        <div className="flex items-center gap-2">
+          <span className="normal-case tracking-normal text-zinc-500">{count}</span>
+          <CopyButton text={value || ''} />
+        </div>
+      </div>
+      <BlurInput multiline rows={rows} value={value} disabled={!ok} onCommit={onCommit} placeholder={placeholder} />
+    </div>
+  );
+}
+
+function ConnectedContents({ row, ok, patch }) {
+  const [text, setText] = useState('');
+  const [err, setErr] = useState('');
+  const list = asArray(row.connected_uids);
+  const add = () => {
+    const r = addConnection(list, text, row.content_uid);
+    setErr(r.error);
+    if (r.error) return;
+    patch({ connected_uids: r.list });
+    setText('');
+  };
+  return (
+    <div className="min-w-0">
+      <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-zinc-500">Content connections</div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {list.map((id) => (
+          <span key={id} className="inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-zinc-200">
+            {id}
+            {ok ? (
+              <button type="button" aria-label={`Remove ${id}`} onClick={() => patch({ connected_uids: removeConnection(list, id) })} className="text-zinc-500 hover:text-red-400">×</button>
+            ) : null}
+          </span>
+        ))}
+        {ok ? (
+          <input
+            className={`${inputBase} !h-8 !w-36 !py-1 !text-[12px]`}
+            placeholder="Add Content ID"
+            value={text}
+            onChange={(e) => { setText(e.target.value); setErr(''); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+            onBlur={() => { if (text.trim()) add(); }}
+          />
+        ) : list.length === 0 ? <span className="text-[13px] text-zinc-600">None</span> : null}
+      </div>
+      {err ? <p className="mt-1 text-[11px] text-red-400">{err}</p> : null}
+    </div>
+  );
+}
+
+function PublishTopForm({ row, actor, team, patch, platforms, ads = [], advertisers = [], onTakeOverPublisher }) {
   const active = !!actor && actor.active !== false;
   const ok = can(actor, 'can_edit_content_details');
   const msg = 'You need the "Edit Content Details" permission';
+  const allPlatforms = platforms || PLATFORMS;
+  const pubLinks = getPublishedLinks(row);
+  const linkPlatforms = Array.from(new Set([
+    ...(row.target_platforms && row.target_platforms.length > 0 ? row.target_platforms : allPlatforms.map((p) => p.id)),
+    ...Object.keys(pubLinks),
+  ]));
+  const onCommitPublishedLink = (platformId, val) => {
+    const updated = { ...pubLinks, [platformId]: (val || '').trim() };
+    if (!updated[platformId]) delete updated[platformId];
+    const payload = { live_video_url: Object.keys(updated).length > 0 ? JSON.stringify(updated) : '' };
+    if ('published_links' in row) payload.published_links = updated;
+    patch(payload);
+  };
+  const writerField = STAFF_GROUPS.find((g) => g.id === 'idea').fields.find((f) => f.field === 'writer');
+  const publisherField = STAFF_GROUPS.find((g) => g.id === 'publish').fields.find((f) => f.field === 'publisher');
+  const people = [writerField, { field: 'uploader', label: 'Uploader', skillKey: null }, publisherField].filter(Boolean);
+  const adName = (a) => ((advertisers || []).find((x) => x.id === a.advertiser_id) || {}).name || 'Sponsor';
+  const adTypeLabel = (a) => (AD_TYPES.find((t) => t.value === a.ad_type) || {}).label || a.ad_type;
+  const platformLabels = (row.target_platforms || []).map((id) => (allPlatforms.find((p) => p.id === id) || {}).label || id);
+  const sectionCls = 'rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4';
+
+  return (
+    <div className="space-y-4">
+      <div className={`${sectionCls} grid grid-cols-3 gap-2.5`}>
+        {people.map((f) => (
+          <StaffTile key={f.field} field={f.field} label={f.label} skillKey={f.skillKey} row={row} patch={patch} team={team} actor={actor} onTakeOverPublisher={onTakeOverPublisher} />
+        ))}
+      </div>
+
+      <div className={`${sectionCls} space-y-4`}>
+        <div className="grid grid-cols-3 gap-4">
+          <PublishFact label="Content type"><TypeBadge type={row.content_type} /></PublishFact>
+          <PublishFact label="Slug">{row.slug_name || '—'}</PublishFact>
+          <PublishFact label="Content ID"><span className="font-mono">{row.content_uid || '—'}</span></PublishFact>
+        </div>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <PublishFact label="Channel">{row.channel || '—'}</PublishFact>
+          <PublishFact label="Time">{row.scheduled_publish_time ? formatStamp(row.scheduled_publish_time) : 'Not scheduled'}</PublishFact>
+          <PublishFact label="Platform">{platformLabels.length ? platformLabels.join(', ') : '—'}</PublishFact>
+          <ConnectedContents row={row} ok={ok && active} patch={patch} />
+        </div>
+        <p className="text-[11px] text-zinc-600">Slug, channel, time and platform are changed in the Details column on the left.</p>
+      </div>
+
+      <div className={`${sectionCls} space-y-4`}>
+        {!ok ? (
+          <p className="flex items-center gap-1.5 text-[12px] text-zinc-500"><LockIcon message={msg} /> Read-only -- {msg.toLowerCase()} to make changes.</p>
+        ) : null}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Title" locked={!ok} lockMessage={msg}>
+            <BlurInput value={row.title} disabled={!ok} onCommit={(v) => patch({ title: v })} placeholder="Title" />
+          </Field>
+          <Field label="Thumbnail text (Hook)" locked={!ok} lockMessage={msg}>
+            <BlurInput value={row.thumbnail_text} disabled={!ok} onCommit={(v) => patch({ thumbnail_text: v })} placeholder="Hook on the thumbnail" />
+          </Field>
+        </div>
+        <PublishCopyField label="Description" count={`${(row.post_caption || '').length} characters`} value={row.post_caption} rows={5} ok={ok} msg={msg} onCommit={(v) => patch({ post_caption: v })} placeholder="Description / caption that goes out with the post..." />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <PublishCopyField label="Hashtags" hint="# is added for you" count={`${(row.hashtags || '').split(/\s+/).filter(Boolean).length} hashtags`} value={row.hashtags} rows={3} ok={ok} msg={msg} onCommit={(v) => patch({ hashtags: normalizeHashtags(v) })} placeholder="#budget #economy" />
+          <PublishCopyField label="SEO keywords" hint="comma separated" count={`${(row.seo_keywords || '').split(',').map((t) => t.trim()).filter(Boolean).length} tags`} value={row.seo_keywords} rows={3} ok={ok} msg={msg} onCommit={(v) => patch({ seo_keywords: v })} placeholder="budget, fiscal year, economy" />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Field label="Collaborator" locked={!ok} lockMessage={msg}>
+            <BlurInput value={row.collaborator} disabled={!ok} onCommit={(v) => patch({ collaborator: v.trim() })} placeholder="Name or channel" />
+          </Field>
+          <PublishFact label="Sponsor">
+            {ads.length === 0 ? <span className="text-zinc-600">None</span> : ads.map(adName).filter((n, i, a) => a.indexOf(n) === i).join(', ')}
+          </PublishFact>
+          <PublishFact label="Sponsor type">
+            {ads.length === 0 ? <span className="text-zinc-600">—</span> : ads.map(adTypeLabel).filter((n, i, a) => a.indexOf(n) === i).join(', ')}
+          </PublishFact>
+        </div>
+      </div>
+
+      <div className={sectionCls}>
+        <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Published links</div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {linkPlatforms.map((pId) => {
+            const pMeta = allPlatforms.find((p) => p.id === pId) || { id: pId, label: pId };
+            const currentUrl = pubLinks[pId] || '';
+            return (
+              <Field key={pId} label={pMeta.label} locked={!active} lockMessage="Inactive members cannot edit">
+                <div className="flex items-center gap-1.5">
+                  <div className="min-w-0 flex-1">
+                    <BlurInput value={currentUrl} disabled={!active} onCommit={(v) => onCommitPublishedLink(pId, v)} placeholder="https://..." />
+                  </div>
+                  {safeHttpUrl(currentUrl) ? (
+                    <a href={safeHttpUrl(currentUrl)} target="_blank" rel="noopener noreferrer" className={`${btnGhost} !px-2.5`} title={`Open ${pMeta.label} link`}>
+                      <Icon name="link" />
+                    </a>
+                  ) : null}
+                </div>
+              </Field>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className={sectionCls}>
+        <Field label="Note for Publisher" locked={!ok} lockMessage={msg}>
+          <BlurInput multiline rows={3} value={row.publisher_note} disabled={!ok} onCommit={(v) => patch({ publisher_note: v })} placeholder="Anything the Publisher must know before going live..." />
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onAddPlatform, onTakeOverPublisher, ads = [], advertisers = [] }) {
+  const active = !!actor && actor.active !== false;
 
   // Short Content Creation Form State
   const [shortPlatforms, setShortPlatforms] = useState(
@@ -1826,27 +2003,7 @@ function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onA
   const shortUid = (s, i) => `${row.content_uid || 'WAVECON'}-short_${String(s.n || i + 1).padStart(4, '0')}`;
   const updateShort = (id, p) => patch({ shorts: row.shorts.map((s) => (s.id === id ? { ...s, ...p } : s)) });
 
-  // Published links per platform
-  const pubLinks = getPublishedLinks(row);
   const allPlatforms = platforms || PLATFORMS;
-  const targetPlatforms = Array.from(new Set([
-    ...(row.target_platforms && row.target_platforms.length > 0 ? row.target_platforms : allPlatforms.map((p) => p.id)),
-    ...Object.keys(pubLinks),
-  ]));
-
-  const onCommitPublishedLink = (platformId, val) => {
-    const updated = { ...pubLinks, [platformId]: (val || '').trim() };
-    if (!updated[platformId]) delete updated[platformId];
-    
-    const hasKeys = Object.keys(updated).length > 0;
-    const payload = {
-      live_video_url: hasKeys ? JSON.stringify(updated) : '',
-    };
-    if ('published_links' in row) {
-      payload.published_links = updated;
-    }
-    patch(payload);
-  };
 
   const handleAddShort = () => {
     if (!captionText.trim() && !onVideoText.trim()) return;
@@ -1870,16 +2027,9 @@ function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onA
     setShortUrl('');
   };
 
-  const captionCount = `${(row.post_caption || '').length} characters`;
-  const tagCount = `${(row.seo_keywords || '').split(',').map((t) => t.trim()).filter(Boolean).length} tags`;
-  const hashtagCount = `${(row.hashtags || '').split(/\s+/).filter(Boolean).length} hashtags`;
-
   return (
     <div className="space-y-6">
-      {/* a) Publisher */}
-      <div className="w-full lg:w-1/2">
-        <StaffGroupCard group="publish" row={row} actor={actor} team={team} patch={patch} onTakeOverPublisher={onTakeOverPublisher} />
-      </div>
+      <PublishTopForm row={row} actor={actor} team={team} patch={patch} platforms={platforms} ads={ads} advertisers={advertisers} onTakeOverPublisher={onTakeOverPublisher} />
 
       {/* File links */}
       <section className="space-y-4">
@@ -1888,121 +2038,6 @@ function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onA
         <LinkRow label="Project file" value={row.project_file_url} disabled={!active} onCommit={(v) => patch({ project_file_url: v })} />
         <LinkRow label="Master export" value={row.master_export_url} disabled={!active} onCommit={(v) => patch({ master_export_url: v })} />
         <p className="text-[12px] text-zinc-500">The folder on the drive is named exactly like the content ID.</p>
-      </section>
-
-      {/* b, c, d: Post Caption, SEO keywords & Hashtags */}
-      <section className="space-y-4">
-        {!ok ? (
-          <p className="flex items-center gap-1.5 text-[12px] text-zinc-500">
-            <LockIcon message={msg} /> Read-only -- {msg.toLowerCase()} to make changes.
-          </p>
-        ) : (
-          <p className="text-[12px] text-zinc-500">Changes save automatically when you click away from a field.</p>
-        )}
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-            <span className="flex items-center gap-1.5">
-              Post caption / social copy
-              {!ok ? <LockIcon message={msg} /> : null}
-            </span>
-            <div className="flex items-center gap-2">
-              <span className="normal-case tracking-normal text-zinc-500">{captionCount}</span>
-              <CopyButton text={row.post_caption || ''} />
-            </div>
-          </div>
-          <BlurInput
-            multiline
-            rows={6}
-            value={row.post_caption}
-            disabled={!ok}
-            onCommit={(v) => patch({ post_caption: v })}
-            placeholder="Caption that goes out with the post..."
-          />
-        </div>
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-            <span className="flex items-center gap-1.5">
-              SEO keywords / tags
-              {!ok ? <LockIcon message={msg} /> : null}
-              <span className="normal-case tracking-normal text-zinc-600">comma separated</span>
-            </span>
-            <div className="flex items-center gap-2">
-              <span className="normal-case tracking-normal text-zinc-500">{tagCount}</span>
-              <CopyButton text={row.seo_keywords || ''} />
-            </div>
-          </div>
-          <BlurInput
-            multiline
-            rows={6}
-            value={row.seo_keywords}
-            disabled={!ok}
-            onCommit={(v) => patch({ seo_keywords: v })}
-            placeholder="budget, fiscal year, economy"
-          />
-        </div>
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-            <span className="flex items-center gap-1.5">
-              Hashtags (#)
-              {!ok ? <LockIcon message={msg} /> : null}
-              <span className="normal-case tracking-normal text-zinc-600"># is added for you</span>
-            </span>
-            <div className="flex items-center gap-2">
-              <span className="normal-case tracking-normal text-zinc-500">{hashtagCount}</span>
-              <CopyButton text={row.hashtags || ''} />
-            </div>
-          </div>
-          <BlurInput
-            multiline
-            rows={4}
-            value={row.hashtags}
-            disabled={!ok}
-            onCommit={(v) => patch({ hashtags: normalizeHashtags(v) })}
-            placeholder="#budget #economy"
-          />
-        </div>
-      </section>
-
-      {/* e) Published Links */}
-      <section className="border-t border-white/[0.08] pt-4">
-        <div className="mb-2">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Published Links</div>
-          <p className="text-[12px] text-zinc-500">Published live URLs for each platform where this content is live.</p>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-3">
-          {targetPlatforms.map((pId) => {
-            const pMeta = allPlatforms.find((p) => p.id === pId) || { id: pId, label: pId };
-            const currentUrl = pubLinks[pId] || '';
-            return (
-              <Field key={pId} label={`${pMeta.label} Published Link`} locked={!active} lockMessage="Inactive members cannot edit">
-                <div className="flex items-center gap-2">
-                  <div className="flex-1">
-                    <BlurInput
-                      value={currentUrl}
-                      disabled={!active}
-                      onCommit={(v) => onCommitPublishedLink(pId, v)}
-                      placeholder={`https://${pId}.com/...`}
-                    />
-                  </div>
-                  {safeHttpUrl(currentUrl) ? (
-                    <a
-                      href={safeHttpUrl(currentUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`${btnGhost} !px-3`}
-                      title={`Open ${pMeta.label} link`}
-                    >
-                      <Icon name="link" />
-                    </a>
-                  ) : null}
-                </div>
-              </Field>
-            );
-          })}
-        </div>
       </section>
 
       {/* f) Divider & Short Content */}
@@ -3929,7 +3964,7 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
                 isCard ? (
                   <PhotoCardPublishTab row={row} actor={actor} team={team} patch={patch} platforms={platforms} onTakeOverPublisher={onTakeOverPublisher} />
                 ) : (
-                  <PackagingTab row={row} actor={actor} team={team} patch={patch} platforms={platforms} onAddPlatform={onAddPlatform} onTakeOverPublisher={onTakeOverPublisher} />
+                  <PackagingTab row={row} actor={actor} team={team} patch={patch} platforms={platforms} ads={ads} advertisers={advertisers} onAddPlatform={onAddPlatform} onTakeOverPublisher={onTakeOverPublisher} />
                 )
               ) : null}
               {currentTab === 'qc' ? <QcTab row={row} actor={actor} patch={patch} /> : null}

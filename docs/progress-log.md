@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Drawer Publish tab form and crew box fit (N186, branch drawer-tabs)
+
+- Publish tab: the top is now one form in upload order: Writer, Uploader, Publisher (tiles); Content type, Slug, Content ID; Channel, Time, Platform, Content connections; Title, Thumbnail text; Description (the post caption); Hashtags, SEO keywords; Collaborator, Sponsor, Sponsor type; Published links in one row (one box per platform); Note for Publisher. Below it, as before: File links and Short Content.
+- Slug, channel, time and platform are shown there as facts and are still changed in the Details column on the left (no second place to edit them). Sponsor and Sponsor type are read from the Sponsors section on the left.
+- New fields: Uploader (a team member), Collaborator (free text), Note for Publisher (free text), Content connections (a list of other Content IDs; typed, refused if blank, itself or duplicate). SQL `sql/2026-12-22_publish_fields.sql` adds the four columns. The database update guard does not check these four fields (the screen allows them only with Edit Content Details).
+- Crew box: a single crew group (Production tab, Post-production tab) is now full width instead of half a column, so it is no longer a tall narrow box next to short cards. Production tab: crew box on top, Crew notice, Shoot and Files delivered below it in two columns.
+- Not changed yet: the Editorial, QC & Audit and Credits tabs' inner layout.
+
 ## 22 Dec 2026 — Clean-up and Work Report types/duration (N185, branch cleanup-reports)
 
 - Sidebar: one button "Reports" (Manager/Owner) opens the Reports page; its tabs are Production Report and Work Report. Rundown Export and Database Backup stay where they were.
