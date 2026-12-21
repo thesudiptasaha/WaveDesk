@@ -1,5 +1,5 @@
 import { APP_NAME } from '../../utils/constants';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, createContext, useContext } from 'react';
 import { Icon, LockIcon } from './Icons';
 import { StatusBadge, TypeBadge, RoleBadge, DesignationPill } from './Badges';
 
@@ -135,7 +135,26 @@ export function BlurInput({ value, onCommit, disabled = false, placeholder, type
   );
 }
 
+/* When true, a ModalShell draws itself as a normal panel inside the page (no overlay, no close button).
+   The Setup page wraps the old pop-up forms in it. Children get false again, so a pop-up opened from inside stays a pop-up. */
+export const ModalInlineContext = createContext(false);
+
 export function ModalShell({ title, subtitle, onClose, children, footer, wide = false, full = false }) {
+  const inline = useContext(ModalInlineContext);
+  if (inline) {
+    return (
+      <ModalInlineContext.Provider value={false}>
+        <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-panel/80">
+          <div className="border-b border-white/[0.06] px-5 py-4">
+            <h2 className="text-[16px] font-semibold tracking-tight text-white">{title}</h2>
+            {subtitle ? <p className="mt-0.5 text-[12.5px] text-zinc-500">{subtitle}</p> : null}
+          </div>
+          <div className="px-5 py-5">{children}</div>
+          {footer ? <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] bg-black/20 px-5 py-4">{footer}</div> : null}
+        </div>
+      </ModalInlineContext.Provider>
+    );
+  }
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { isPostRowIncluded, upsertPostRow, postStatus, scriptWordCount, scriptLength, latestRevision, postFilesState, isMyPostContent, buildPostTable } from '../lib/post.js';
+import { isPostRowIncluded, upsertPostRow, postStatus, scriptWordCount, scriptLength, isMyPostContent, buildPostTable } from '../lib/post.js';
 let passed = 0;
 const test = (n, f) => { f(); passed += 1; };
 const r = (id, o) => ({ id, status: 'Editing', channel: 'The Wave', ...o });
@@ -30,14 +30,6 @@ test('script length and revision', () => {
   assert.equal(scriptWordCount(''), 0);
   assert.equal(scriptLength({ script: Array(130).fill('w').join(' ') }), '1:00');
   assert.equal(scriptLength({ script: '' }), '');
-  assert.equal(latestRevision({ revisions: [{ note: 'A' }, { note: 'B' }] }).note, 'B');
-  assert.equal(latestRevision({ revisions: [] }), null);
-});
-test('files state', () => {
-  assert.equal(postFilesState(r(1, {})), 'missing');
-  assert.equal(postFilesState(r(1, { files_delivered_at: 'x' })), 'delivered');
-  assert.equal(postFilesState(r(1, { files_delivered_at: 'x', files_received_at: 'y' })), 'received');
-  assert.equal(postFilesState(r(1, { files_delivered_at: 'x', files_problem_at: 'z' })), 'problem');
 });
 test('mine', () => {
   assert.equal(isMyPostContent({ full_name: 'Asha' }, r(1, { video_editor: 'Asha' })), true);

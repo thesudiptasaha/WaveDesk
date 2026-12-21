@@ -5,6 +5,15 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Slim Post-Production table, Export & Backup in Reports, Setup page (N191, N192, branch postpage2)
+
+- Post-Production table now has four columns: Publish time with Status and Duration (the duration is the estimate from the script), Slug Name with the channel, type and ID like the Rundown, Credits (Writer, Presenter, Voice Artist, Video Editor), and Action. The files, notes, revision reason, title and thumbnail text are in the drawer (click the row).
+- Rundown Export and Database Backup are no longer in the sidebar. They are in the Reports page, tab "Export & Backup" (Owner/Manager).
+- New Setup page, one button in the sidebar. Tabs: Channels, Templates, Shows (only when the podcast feature is on), Platforms, Sponsors, Team & permissions, External people. Each tab shows the list and the add/edit forms inside the page. The old pop-up forms are drawn as normal panels (ModalInlineContext in Shared.js); a Cancel button clears the form. The Podcasts page is now the Shows tab.
+- Who sees which tab: Owner/Manager all; others only what they could open before (Shows: podcast managers, Templates: photo template permission, External people: producers and production managers). The Setup button is hidden when a member has no tab.
+- The platform pop-up inside the drawer (add a platform while publishing) still works as before.
+- No SQL.
+
 ## 22 Dec 2026 — Post-Production page (N190, branch postpage)
 
 - New page "Post-Production" in the sidebar (under Production). It lists every content that waits for an editor (Assign Editor), is being edited (Editing) or waits for review (Video Review), any date and any type, in the order of the publish time (earliest first, no time last). A passed publish time is shown in red.

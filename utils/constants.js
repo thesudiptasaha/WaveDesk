@@ -130,7 +130,7 @@ export const POST_LABELS = {
   noTime: 'No publish time',
   late: 'Publish time passed',
   filesReceivedBtn: 'Files received',
-  cols: { publish: 'Publish', slug: 'Slug Name', wrangler: 'Data Wrangler', editor: 'Video Editor', files: 'Files', brief: 'Script & notes', revision: 'Revision', title: 'Title & Thumbnail', status: 'Status', action: 'Action' },
+  cols: { publish: 'Publish time / Status', slug: 'Slug Name', credits: 'Credits', action: 'Action' },
 };
 export const PUBLISH_NEXT_WINDOW_MS = 2 * 60 * 60 * 1000;
 
@@ -186,7 +186,15 @@ export const REPORTS_LABELS = {
   title: 'Reports',
   subtitle: 'Production and work reports in one place.',
   backToRundown: 'Rundown',
-  tabs: { production: 'Production Report', work: 'Work Report' },
+  tabs: { production: 'Production Report', work: 'Work Report', data: 'Export & Backup' },
+  data: {
+    exportTitle: 'Rundown Export',
+    exportText: 'Download the rundown as an Excel file.',
+    exportBtn: 'Download Excel',
+    backupTitle: 'Database Backup',
+    backupText: 'Save a full backup of the database.',
+    backupBtn: 'Open backup',
+  },
   production: {
     shot: 'Shot',
     audio: 'Audio recorded',
@@ -235,4 +243,13 @@ export const PODCAST_LABELS = {
   nameTaken: 'A podcast with this name already exists',
   nameHelp: 'The name becomes the Slug name, so it follows the Slug rule: English, upper case, up to 24 characters. Stopping a podcast hides it from new episodes; old contents stay as they are.',
   readOnly: 'Only the Owner, Managers and Producers can change this list.',
+};
+
+export const SETUP_LABELS = {
+  title: 'Setup',
+  subtitle: 'Channels, templates, shows, platforms, sponsors and people, set up in one place.',
+  backToRundown: 'Rundown',
+  tabs: { channels: 'Channels', templates: 'Templates', shows: 'Shows', platforms: 'Platforms', sponsors: 'Sponsors', team: 'Team & permissions', external: 'External people' },
+  existingChannels: 'Existing channels',
+  noChannels: 'No channels yet.',
 };

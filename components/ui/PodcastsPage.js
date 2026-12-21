@@ -8,7 +8,7 @@ import { btnPrimary, inputBase, Field, SelectBox, Toggle, BlurInput } from './Sh
 import { PageHeader } from './ProductionPage';
 
 /* Setup page: the list of podcast names. A name chosen for a new PODCAST content becomes its Slug name. */
-export function PodcastsPage({ podcasts, channels, canEdit, onBack, onAdd, onUpdate }) {
+export function PodcastsPage({ podcasts, channels, canEdit, onBack, onAdd, onUpdate, embedded = false }) {
   const [name, setName] = useState('');
   const [channel, setChannel] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,7 @@ export function PodcastsPage({ podcasts, channels, canEdit, onBack, onAdd, onUpd
 
   return (
     <div>
-      <PageHeader title={L.title} subtitle={L.subtitle} backLabel="Rundown" onBack={onBack} />
+      {embedded ? null : <PageHeader title={L.title} subtitle={L.subtitle} backLabel="Rundown" onBack={onBack} />}
 
       {canEdit ? (
         <form onSubmit={add} className="mb-5 rounded-2xl border border-white/[0.08] bg-panel/80 p-4">

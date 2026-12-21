@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { isManager, getActions, canMarkFilesReceived, formatTime, formatDay, formatStamp, STATUS_META } from '../../lib/core';
-import { buildPostTable, postStatus, postFilesState, scriptLength, latestRevision } from '../../lib/post';
+import { isManager, getActions, canMarkFilesReceived, formatTime, formatDay, STATUS_META } from '../../lib/core';
+import { buildPostTable, postStatus, scriptLength } from '../../lib/post';
 import { POST_LABELS } from '../../utils/constants';
 import { episodeTag } from '../../lib/podcasts';
 import { TypeBadge, IdBox } from './Badges';
@@ -16,13 +16,6 @@ const STATUS_CHIP = {
   review: { label: 'Video review', cls: 'bg-violet-500/15 text-violet-300' },
 };
 
-const FILE_CHIP = {
-  received: { label: 'Received', cls: 'bg-emerald-500/15 text-emerald-300' },
-  delivered: { label: 'Delivered, not received', cls: 'bg-sky-500/15 text-sky-300' },
-  missing: { label: 'Not delivered yet', cls: 'bg-amber-500/15 text-amber-300' },
-  problem: { label: 'File problem', cls: 'bg-rose-500/20 text-rose-300' },
-};
-
 function CreditCell({ name, team }) {
   const member = name ? (team || []).find((m) => m.full_name === name) : null;
   if (!name) return <span className="text-[11.5px] italic text-zinc-600">Unassigned</span>;
@@ -34,22 +27,38 @@ function CreditCell({ name, team }) {
   );
 }
 
-/* A short readable form of a link: "drive.google.com/…" */
-function linkLabel(url) {
-  const t = String(url || '').trim().replace(/^https?:\/\//, '').replace(/^www\./, '');
-  return t.length > 28 ? `${t.slice(0, 28)}…` : t;
-}
-
-function PublishCell({ row }) {
+/* Publish time, status and duration in one column. The duration is the estimate from the script. */
+function PublishCell({ row, status }) {
   const t = row.scheduled_publish_time;
   const late = t && new Date(t).getTime() < Date.now();
-  if (!t) return <div className="text-[12px] text-zinc-500">{POST_LABELS.noTime}</div>;
+  const len = scriptLength(row);
   return (
-    <>
-      <div className={`font-medium ${late ? 'text-rose-300' : 'text-white'}`}>{formatTime(t)}</div>
-      <div className="text-[11px] text-zinc-500">{formatDay(t)}</div>
-      {late ? <div className="mt-0.5 text-[10.5px] font-semibold text-rose-300/90">{POST_LABELS.late}</div> : null}
-    </>
+    <div className="flex flex-col items-start gap-1">
+      {t ? (
+        <div>
+          <span className={`font-medium ${late ? 'text-rose-300' : 'text-white'}`}>{formatTime(t)}</span>
+          <span className="ml-2 text-[11px] text-zinc-500">{formatDay(t)}</span>
+        </div>
+      ) : <div className="text-[12px] text-zinc-500">{POST_LABELS.noTime}</div>}
+      {late ? <div className="text-[10.5px] font-semibold text-rose-300/90">{POST_LABELS.late}</div> : null}
+      <StatusChip status={status} />
+      <div className="text-[11.5px] text-zinc-400">{len ? `Duration ~${len}` : 'Duration not known'}</div>
+    </div>
+  );
+}
+
+const CREDIT_LINES = [['Writer', 'writer'], ['Presenter', 'presenter_name'], ['Voice Artist', 'voice_over_artist'], ['Video Editor', 'video_editor']];
+
+function CreditsCell({ row, team }) {
+  return (
+    <div className="flex flex-col gap-1">
+      {CREDIT_LINES.map(([label, field]) => (
+        <div key={field} className="flex items-center gap-2">
+          <span className="w-[78px] shrink-0 text-[10.5px] uppercase tracking-wider text-zinc-500">{label}</span>
+          <CreditCell name={row[field]} team={team} />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -65,61 +74,6 @@ function SlugCell({ row }) {
         {row.slug_name || row.title || 'UNTITLED'}
         {episodeTag(row) ? <span className="ml-2 align-middle rounded-md bg-indigo-500/20 px-1.5 py-0.5 text-[11px] font-bold tracking-normal text-indigo-300">{episodeTag(row)}</span> : null}
       </div>
-    </div>
-  );
-}
-
-function FilesCell({ row }) {
-  const st = postFilesState(row);
-  const chip = FILE_CHIP[st];
-  return (
-    <div className="flex flex-col gap-1">
-      <span className={`inline-flex w-fit rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${chip.cls}`}>{chip.label}</span>
-      {st === 'problem' && row.files_problem_note ? <div className="line-clamp-2 text-[11px] text-rose-300/80">{row.files_problem_note}</div> : null}
-      {row.raw_footage_link ? (
-        <a
-          href={row.raw_footage_link}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          title={row.raw_footage_link}
-          className="truncate text-[11.5px] text-sky-300 underline-offset-2 hover:underline"
-        >
-          {linkLabel(row.raw_footage_link)}
-        </a>
-      ) : (
-        <span className="text-[11.5px] italic text-zinc-600">No raw footage link</span>
-      )}
-    </div>
-  );
-}
-
-function BriefCell({ row }) {
-  const len = scriptLength(row);
-  return (
-    <div className="flex flex-col gap-0.5 text-[12px]">
-      {len ? <div className="text-zinc-300"><span className="text-zinc-500">Script </span>~{len}</div> : <div className="text-[11.5px] italic text-zinc-600">No script length</div>}
-      {row.production_notes ? <div title={row.production_notes} className="line-clamp-3 break-words text-[11.5px] text-zinc-400">{row.production_notes}</div> : null}
-    </div>
-  );
-}
-
-function RevisionCell({ row, status }) {
-  const rev = latestRevision(row);
-  if (status !== 'revision' || !rev) return <span className="text-[11.5px] text-zinc-600">—</span>;
-  return (
-    <div className="flex flex-col gap-0.5">
-      <div title={rev.note} className="line-clamp-3 break-words text-[12px] text-orange-200">{rev.note}</div>
-      <div className="text-[10.5px] text-zinc-500">{rev.actor ? `${rev.actor} · ` : ''}{rev.time ? formatStamp(rev.time) : ''}</div>
-    </div>
-  );
-}
-
-function TitleCell({ row }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      {row.title ? <div title={row.title} className="line-clamp-2 break-words text-[12.5px] font-medium text-zinc-100">{row.title}</div> : <div className="text-[11.5px] italic text-zinc-600">No title yet</div>}
-      {row.thumbnail_text ? <div title={row.thumbnail_text} className="line-clamp-2 break-words text-[11.5px] text-zinc-400"><span className="text-zinc-600">Thumb: </span>{row.thumbnail_text}</div> : null}
     </div>
   );
 }
@@ -153,19 +107,13 @@ function PostTableRow({ row, alt, actor, team, photoTemplates, onOpen, onRun, on
   const status = postStatus(row);
   return (
     <tr onClick={() => onOpen && onOpen(row.id)} className={`cursor-pointer border-b border-white/[0.14] transition last:border-0 hover:bg-white/[0.04]${alt ? ' rd-alt' : ''}`}>
-      <td className="w-[110px] border-r border-white/5 px-2 py-1.5 align-top tabular-nums"><PublishCell row={row} /></td>
-      <td className="relative min-w-[230px] border-r border-white/5 px-3 py-1.5 align-top">
+      <td className="w-[190px] border-r border-white/5 px-3 py-2 align-top tabular-nums"><PublishCell row={row} status={status} /></td>
+      <td className="relative min-w-[260px] border-r border-white/5 px-3 py-2 align-top">
         <div className={`absolute inset-y-0 left-0 w-1 ${STATUS_META[row.status]?.dot || 'bg-zinc-500'}`} />
         <div className="pl-3"><SlugCell row={row} /></div>
       </td>
-      <td className="w-[130px] border-r border-white/5 px-3 py-1.5 align-top"><CreditCell name={row.data_wrangler} team={team} /></td>
-      <td className="w-[130px] border-r border-white/5 px-3 py-1.5 align-top"><CreditCell name={row.video_editor} team={team} /></td>
-      <td className="w-[170px] border-r border-white/5 px-3 py-1.5 align-top"><FilesCell row={row} /></td>
-      <td className="w-[170px] border-r border-white/5 px-3 py-1.5 align-top"><BriefCell row={row} /></td>
-      <td className="w-[170px] border-r border-white/5 px-3 py-1.5 align-top"><RevisionCell row={row} status={status} /></td>
-      <td className="w-[190px] border-r border-white/5 px-3 py-1.5 align-top"><TitleCell row={row} /></td>
-      <td className="w-[110px] border-r border-white/5 px-3 py-1.5 align-top"><StatusChip status={status} /></td>
-      <td className="w-[180px] px-3 py-1.5 align-top"><RowActions row={row} actor={actor} photoTemplates={photoTemplates} onRun={onRun} onPatchRow={onPatchRow} busyId={busyId} /></td>
+      <td className="w-[300px] border-r border-white/5 px-3 py-2 align-top"><CreditsCell row={row} team={team} /></td>
+      <td className="w-[200px] px-3 py-2 align-top"><RowActions row={row} actor={actor} photoTemplates={photoTemplates} onRun={onRun} onPatchRow={onPatchRow} busyId={busyId} /></td>
     </tr>
   );
 }
@@ -173,20 +121,10 @@ function PostTableRow({ row, alt, actor, team, photoTemplates, onOpen, onRun, on
 function PostRowCard({ row, actor, team, photoTemplates, onOpen, onRun, onPatchRow, busyId }) {
   const status = postStatus(row);
   return (
-    <div onClick={() => onOpen && onOpen(row.id)} className="cursor-pointer space-y-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
-      <div className="flex items-start justify-between gap-2">
-        <SlugCell row={row} />
-        <StatusChip status={status} />
-      </div>
-      <div className="text-[12px] tabular-nums"><PublishCell row={row} /></div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <span className="text-[11.5px] text-zinc-500">Data Wrangler: <CreditCell name={row.data_wrangler} team={team} /></span>
-        <span className="text-[11.5px] text-zinc-500">Editor: <CreditCell name={row.video_editor} team={team} /></span>
-      </div>
-      <FilesCell row={row} />
-      <BriefCell row={row} />
-      {status === 'revision' ? <RevisionCell row={row} status={status} /> : null}
-      <TitleCell row={row} />
+    <div onClick={() => onOpen && onOpen(row.id)} className="cursor-pointer space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+      <SlugCell row={row} />
+      <PublishCell row={row} status={status} />
+      <CreditsCell row={row} team={team} />
       <RowActions row={row} actor={actor} photoTemplates={photoTemplates} onRun={onRun} onPatchRow={onPatchRow} busyId={busyId} />
     </div>
   );
@@ -250,19 +188,13 @@ export function PostProductionPage({ rows = [], loading = false, actor, team = [
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel md:block">
-            <table className="w-full min-w-[1400px] table-fixed text-left text-[13px]">
+            <table className="w-full min-w-[900px] table-fixed text-left text-[13px]">
               <thead>
                 <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500">
-                  <th className="w-[110px] px-2 py-2 font-medium">{c.publish}</th>
-                  <th className="min-w-[230px] px-3 py-2 font-medium">{c.slug}</th>
-                  <th className="w-[130px] px-3 py-2 font-medium">{c.wrangler}</th>
-                  <th className="w-[130px] px-3 py-2 font-medium">{c.editor}</th>
-                  <th className="w-[170px] px-3 py-2 font-medium">{c.files}</th>
-                  <th className="w-[170px] px-3 py-2 font-medium">{c.brief}</th>
-                  <th className="w-[170px] px-3 py-2 font-medium">{c.revision}</th>
-                  <th className="w-[190px] px-3 py-2 font-medium">{c.title}</th>
-                  <th className="w-[110px] px-3 py-2 font-medium">{c.status}</th>
-                  <th className="w-[180px] px-3 py-2 font-medium">{c.action}</th>
+                  <th className="w-[190px] px-3 py-2 font-medium">{c.publish}</th>
+                  <th className="min-w-[260px] px-3 py-2 font-medium">{c.slug}</th>
+                  <th className="w-[300px] px-3 py-2 font-medium">{c.credits}</th>
+                  <th className="w-[200px] px-3 py-2 font-medium">{c.action}</th>
                 </tr>
               </thead>
               <tbody>

@@ -45,10 +45,22 @@ import { isProductionRowIncluded, upsertProductionRow } from '../lib/production'
 import { isPublishRowIncluded, upsertPublishRow } from '../lib/publish';
 import { isPostRowIncluded, upsertPostRow } from '../lib/post';
 import { PublishPage } from '../components/ui/PublishPage';
-import { PodcastsPage } from '../components/ui/PodcastsPage';
+import { SetupPage } from '../components/ui/SetupPage';
+import { setupTabsFor } from '../lib/setup';
 import { ReportsPage } from '../components/ui/ReportsPage';
 import { fetchPodcasts, createPodcast, updatePodcast } from '../services/podcastService';
 import { canManagePodcasts } from '../lib/podcasts';
+
+/* What the Setup page may show to this member (see lib/setup.js). */
+function setupAccess(actor) {
+  return {
+    isAdmin: isManager(actor) || isOwner(actor),
+    canPodcasts: canManagePodcasts(actor),
+    canTemplates: canManagePhotoTemplates(actor),
+    canExternals: canManageExternals(actor),
+    podcastsEnabled: isFeatureEnabled('podcast_series'),
+  };
+}
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                           */
@@ -656,8 +668,6 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [selectedId, setSelectedId] = useState(null);
   const [showNew, setShowNew] = useState(false);
     const [showBackup, setShowBackup] = useState(false);
-  const [showAdvertisers, setShowAdvertisers] = useState(false);
-  const [showPhotoTemplates, setShowPhotoTemplates] = useState(false);
   const [showCardDesk, setShowCardDesk] = useState(false);
   const [activePage, setActivePage] = useState('rundown');
   const [productionRows, setProductionRows] = useState([]);
@@ -703,8 +713,6 @@ function NewsroomApp({ authUser, onSignOut }) {
     return (productionRowsRef.current || []).find((r) => r.id === id) || (publishRowsRef.current || []).find((r) => r.id === id) || (postRowsRef.current || []).find((r) => r.id === id) || null;
   }, []);
   const [newContentType, setNewContentType] = useState('');
-  const [showExternals, setShowExternals] = useState(false);
-  const [showTeam, setShowTeam] = useState(false);
   const [showDirectory, setShowDirectory] = useState(false);
     const [theme, setTheme] = useState('dark');
   useEffect(() => {
@@ -775,8 +783,8 @@ function NewsroomApp({ authUser, onSignOut }) {
     } catch (e) {}
   }
   const [reportTab, setReportTab] = useState('production');
+  const [setupTab, setSetupTab] = useState('channels');
   const [confirmReq, setConfirmReq] = useState(null);
-  const [showAddChannel, setShowAddChannel] = useState(false);
   const [showAddPlatform, setShowAddPlatform] = useState(false);
   const [reasonFor, setReasonFor] = useState(null);
   const [publishFor, setPublishFor] = useState(null);
@@ -1563,7 +1571,7 @@ function NewsroomApp({ authUser, onSignOut }) {
   }, [activePage, actor]);
 
   useEffect(() => {
-    if (activePage === 'podcasts' && actor && !(isFeatureEnabled('podcast_series') && (isManager(actor) || canManagePodcasts(actor)))) {
+    if (activePage === 'setup' && actor && setupTabsFor(setupAccess(actor)).length === 0) {
       setActivePage('rundown');
     }
   }, [activePage, actor]);
@@ -3107,19 +3115,14 @@ function NewsroomApp({ authUser, onSignOut }) {
       else if (selectedId) setSelectedId(null);
       else if (showNew) { setShowNew(false); setNewContentType(''); }
       else if (showCardDesk) setShowCardDesk(false);
-      else if (showAddChannel) setShowAddChannel(false);
       else if (showAddPlatform) setShowAddPlatform(false);
-      else if (showAdvertisers) setShowAdvertisers(false);
-      else if (showPhotoTemplates) setShowPhotoTemplates(false);
-      else if (showExternals) setShowExternals(false);
-      else if (showTeam) setShowTeam(false);
       else if (showDirectory) setShowDirectory(false);
       else if (showBin) setShowBin(false);
       else if (showNotices) setShowNotices(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddChannel, showAddPlatform, showAdvertisers, showPhotoTemplates, showExternals, showTeam, showDirectory, showBin, showNotices]);
+  }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddPlatform, showDirectory, showBin, showNotices]);
   /* ---------------- my profile ---------------- */
   const saveProfile = async ({ full_name, designation, avatar_url, phone, whatsapp, employee_id, nickname }) => {
     if (!me) return false;
@@ -3180,15 +3183,11 @@ function NewsroomApp({ authUser, onSignOut }) {
 
   const canManage = isManager(actor) || isOwner(actor);
   const menuSections = [];
+  const setupAccessInfo = setupAccess(actor);
+  const canSeeSetup = setupTabsFor(setupAccessInfo).length > 0;
   if (canManage) {
     menuSections.push({ title: 'Manage', items: [
-      { icon: 'users', label: 'Team & permissions', onClick: () => setShowTeam(true) },
-      { icon: 'users', label: 'External people', onClick: () => setShowExternals(true) },
-      { icon: 'plus', label: 'Add channel', onClick: () => setShowAddChannel(true) },
-      { icon: 'plus', label: 'Add publish platform', onClick: () => setShowAddPlatform(true) },
-      { icon: 'megaphone', label: 'Advertisers', onClick: () => setShowAdvertisers(true) },
-      ...(isFeatureEnabled('podcast_series') ? [{ icon: 'board', label: 'Podcasts', active: activePage === 'podcasts', onClick: () => setActivePage('podcasts') }] : []),
-      { icon: 'board', label: 'Photo Card Templates', onClick: () => setShowPhotoTemplates(true) },
+      ...(canSeeSetup ? [{ icon: 'plus', label: 'Setup', active: activePage === 'setup', onClick: () => setActivePage('setup') }] : []),
       { icon: 'board', label: 'Photo Card Desk', onClick: () => setShowCardDesk(true) },
       ...(canSeeProductionPage(actor) ? [{ icon: 'board', label: 'Production', onClick: () => setActivePage('production') }] : []),
       ...(canSeePostPage(actor) ? [{ icon: 'board', label: 'Post-Production', onClick: () => setActivePage('post') }] : []),
@@ -3196,19 +3195,11 @@ function NewsroomApp({ authUser, onSignOut }) {
     ] });
     const dataItems = [];
     dataItems.push({ icon: 'chart', label: 'Reports', active: activePage === 'reports', onClick: () => setActivePage('reports') });
-    dataItems.push({ icon: 'download', label: 'Rundown Export', onClick: () => exportXlsx() });
-    dataItems.push({ icon: 'download', label: 'Database Backup', onClick: () => setShowBackup(true) });
     menuSections.push({ title: 'Reports & data', items: dataItems });
   } else {
     const nonManagerManageItems = [];
-    if (isFeatureEnabled('podcast_series') && canManagePodcasts(actor)) {
-      nonManagerManageItems.push({ icon: 'board', label: 'Podcasts', active: activePage === 'podcasts', onClick: () => setActivePage('podcasts') });
-    }
-    if (canManageExternals(actor)) {
-      nonManagerManageItems.push({ icon: 'users', label: 'External people', onClick: () => setShowExternals(true) });
-    }
-    if (canManagePhotoTemplates(actor)) {
-      nonManagerManageItems.push({ icon: 'board', label: 'Photo Card Templates', onClick: () => setShowPhotoTemplates(true) });
+    if (canSeeSetup) {
+      nonManagerManageItems.push({ icon: 'plus', label: 'Setup', active: activePage === 'setup', onClick: () => setActivePage('setup') });
     }
     if (canSeePhotoCardDesk(actor)) {
       nonManagerManageItems.push({ icon: 'board', label: 'Photo Card Desk', onClick: () => setShowCardDesk(true) });
@@ -3489,13 +3480,31 @@ function NewsroomApp({ authUser, onSignOut }) {
         {activePage === 'reports' ? (
           <ReportsPage
             tab={reportTab}
-            tabs={['production', 'work']}
+            tabs={['production', 'work', 'data']}
+            onExport={() => exportXlsx()}
+            onBackup={() => setShowBackup(true)}
             workEnabled={isFeatureEnabled('work_report')}
             onTab={setReportTab}
             onBack={() => setActivePage('rundown')}
           />
-        ) : activePage === 'podcasts' ? (
-          <PodcastsPage podcasts={podcasts} channels={channels} canEdit={canManagePodcasts(actor)} onBack={() => setActivePage('rundown')} onAdd={addPodcast} onUpdate={changePodcast} />
+        ) : activePage === 'setup' ? (
+          <SetupPage
+            tab={setupTab}
+            tabs={setupTabsFor(setupAccess(actor))}
+            onTab={setSetupTab}
+            onBack={() => setActivePage('rundown')}
+            actor={actor}
+            org={org}
+            channels={channels}
+            platforms={platforms}
+            advertisers={advertisers}
+            photoTemplates={photoTemplates}
+            podcasts={podcasts}
+            team={team}
+            staffTeam={staffTeam}
+            canEditPodcasts={canManagePodcasts(actor)}
+            handlers={{ addChannel, addPlatform, addAdvertiser, updateAdvertiser, addPhotoTemplate, updatePhotoTemplate, deletePhotoTemplate, addExternal, updateExternal, addMember, updateMember, removeMember, addPodcast, changePodcast }}
+          />
         ) : activePage === 'publish' ? (
           <PublishPage
             rows={publishRows}
@@ -4123,20 +4132,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         />
       ) : null}
 
-      {showAddChannel ? <AddChannelModal existing={channels} onClose={() => setShowAddChannel(false)} onAdd={addChannel} /> : null}
       {showAddPlatform ? <AddPlatformModal existing={platforms} onClose={() => setShowAddPlatform(false)} onAdd={addPlatform} /> : null}
-      {showAdvertisers ? <AdvertisersModal advertisers={advertisers} onClose={() => setShowAdvertisers(false)} onAdd={addAdvertiser} onUpdate={updateAdvertiser} /> : null}
-      {showPhotoTemplates ? (
-        <PhotoTemplatesModal
-          templates={photoTemplates}
-          channels={channels}
-          actor={actor}
-          onClose={() => setShowPhotoTemplates(false)}
-          onAdd={addPhotoTemplate}
-          onUpdate={updatePhotoTemplate}
-          onDelete={deletePhotoTemplate}
-        />
-      ) : null}
       {showCardDesk ? (
         <PhotoCardDeskModal
           rows={rows}
@@ -4153,8 +4149,6 @@ function NewsroomApp({ authUser, onSignOut }) {
           }}
         />
       ) : null}
-      {showExternals ? <ExternalPeopleModal team={team} actor={actor} onClose={() => setShowExternals(false)} onAdd={addExternal} onUpdate={updateExternal} /> : null}
-      {showTeam ? <TeamModal team={staffTeam} actor={actor} orgName={org ? org.name : ''} onClose={() => setShowTeam(false)} onAdd={addMember} onUpdate={updateMember} onRemove={removeMember} /> : null}
       {showDirectory ? <DirectoryModal team={team} onClose={() => setShowDirectory(false)} /> : null}
       {confirmReq ? (
         <ConfirmDialog
