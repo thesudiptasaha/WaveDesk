@@ -5,6 +5,16 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Production page as a day table (N189, branch prodpage)
+
+- The Production page is now one table, like the Publish page. At the top a day picker (previous/next day, a date box, a Today button) chooses the day; the page shows the shoots planned (or shot) on that day, in the order of the planned start time.
+- Columns: Time (planned start - finish; the actual start/finish and duration under it), Slug Name (channel, type, ID, episode tag, location), then the credits Presenter, Camera, Makeup, Producer, then Status (Waiting, Shooting, Shot, Files pending, File problem, Re-shoot, Not ready) and the action (Start Shoot, Finish Shoot, Files delivered, Mark fixed, Back to shoot queue).
+- Bands (collapsible): "No time set" (waiting shoots without a planned time; always on top, every day), "Planned earlier, not shot yet" and "Still open from earlier days" (shooting, files pending, file problems, re-shoots; only when the chosen day is today), and "Shoots on <date>".
+- Stat cards, channel chips, Only mine and the podcast "Crew to tell" box stay. On a phone the bands are shown as cards.
+- The rows of another day are loaded from the database when the day is chosen (planned start or actual start on that day, not Dropped); the live rows of the page are laid over them. After an action the day is loaded again a moment later.
+- The old six-section layout and its grouping function are no longer used on the page.
+- No SQL.
+
 ## 22 Dec 2026 — Planned shoot time for every content type (N188, branch planned-shoot)
 
 - Shoot box (Drawer > Production): new "Planned" part with Planned start and Planned finish, then the "Actual" part (Started, Finished) as before. The planned times are set before the shoot, do not start it, and are never changed by the Start / Finish buttons; the buttons fill the actual times only. Only an Owner, Manager, Producer or Production Manager can set the planned times.

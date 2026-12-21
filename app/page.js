@@ -3439,6 +3439,7 @@ function NewsroomApp({ authUser, onSignOut }) {
             rows={productionRows}
             loading={productionLoading}
             actor={actor}
+            orgId={org ? org.id : null}
             team={team}
             photoTemplates={photoTemplates}
             onBack={() => setActivePage('rundown')}

@@ -60,7 +60,7 @@ export const PRODUCTION_POST_SHOOT_STATUSES = [
 
 export const PRODUCTION_LABELS = {
   pageTitle: 'Production',
-  pageSubtitle: 'Shoot queue, active shoots, file delivery, and editing feedback',
+  pageSubtitle: 'The shoot plan of each day, in the order of the planned time',
   backToRundown: 'Back to Rundown',
   allChannels: 'All Channels',
   onlyMine: 'Only mine',
@@ -72,6 +72,16 @@ export const PRODUCTION_LABELS = {
   statShotToday: 'Shot today',
   statFilesPending: 'Files delivered pending',
   statProblems: 'Problem marks',
+  today: 'Today',
+  statTotal: 'Shoots',
+  statShot: 'Shooting / shot',
+  statFollow: 'Files to follow up',
+  bands: {
+    notime: { title: 'No time set', empty: '' },
+    overdue: { title: 'Planned earlier, not shot yet', empty: '' },
+    followup: { title: 'Still open from earlier days', empty: '' },
+    day: { title: 'Shoots', empty: 'No shoots planned for this day.' },
+  },
   sections: {
     waiting: {
       title: 'Waiting for shoot',

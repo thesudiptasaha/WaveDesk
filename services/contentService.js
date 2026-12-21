@@ -128,6 +128,31 @@ export async function fetchProductionRows(orgId) {
 }
 
 /**
+ * Production day table (N189): video-shoot contents whose planned start or actual start falls on one Dhaka day (YYYY-MM-DD).
+ * Dropped contents are left out; Published ones stay (the day may be in the past).
+ */
+export async function fetchProductionDay(orgId, dayYmd) {
+  if (!supabase) return { data: [], demo: true, error: null };
+  if (!orgId || !dayYmd) return { data: [], demo: false, error: null };
+  const start = new Date(`${dayYmd}T00:00:00+06:00`);
+  if (Number.isNaN(start.getTime())) return { data: [], demo: false, error: null };
+  const s = start.toISOString();
+  const e = new Date(start.getTime() + 24 * 60 * 60 * 1000).toISOString();
+  const res = await fetchAllPages(() =>
+    supabase
+      .from('contents')
+      .select(PRODUCTION_ROW_COLUMNS)
+      .or(`organization_id.eq.${orgId},organization_id.is.null`)
+      .in('content_type', PRODUCTION_CONTENT_TYPES)
+      .neq('status', 'Dropped')
+      .or(`and(shoot_planned_at.gte.${s},shoot_planned_at.lt.${e}),and(shoot_started_at.gte.${s},shoot_started_at.lt.${e})`)
+      .order('id', { ascending: true })
+  );
+  if (res.error) return { data: [], demo: false, error: res.error };
+  return { data: res.data || [], demo: false, error: null };
+}
+
+/**
  * Compare-and-set update to take over the Publisher role on a content item.
  * Updates publisher and audit_log only if the current publisher matches expectedPublisherName.
  */
