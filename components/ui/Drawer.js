@@ -14,6 +14,7 @@ const ScriptEditor = dynamic(() => import('./ScriptEditor'), { ssr: false });
 import { StatusBadge, TypeBadge, RoleBadge, DesignationPill } from './Badges';
 import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, PersonName, Field, SelectBox, BlurInput, ModalShell, FullScreenCard, ActionButtons, ConfirmDialog, useNow } from './Shared';
 import { PersonPicker } from './PersonPicker';
+import { episodeTag } from '../../lib/podcasts';
 import { StepBar } from './StepBar';
 import {
   DEFAULT_CHANNELS, CONTENT_TYPES, CONTENT_TYPE_HINT, typeConfig, typeHasScript, typeIsCard, PLATFORMS, PERMISSIONS, ROLE_LABEL,
@@ -3857,6 +3858,7 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
             <h2 className="truncate text-[20px] lg:text-[22px] font-black tracking-tight text-white shrink min-w-0">
               {row.slug_name || row.title || 'Untitled'}
             </h2>
+            {episodeTag(row) ? <span className="shrink-0 rounded-md bg-indigo-500/20 px-2 py-0.5 text-[12px] font-bold text-indigo-300">{episodeTag(row)}</span> : null}
             <span className="shrink-0 text-[12px] lg:text-[13px] text-zinc-500 whitespace-nowrap">
               {row.channel || 'No channel'} · {formatDay(row.scheduled_publish_time)} {formatTime(row.scheduled_publish_time)}
             </span>

@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 21 Dec 2026 — Podcast series list, season and episode (N182, branch podcast-series)
+
+- New page Setup > Podcasts (Owner, Managers, Producers can add, rename, set a default channel, stop a podcast; everyone can read the list in the New content form). Names follow the Slug rule (English, upper case, max 24) because the name becomes the Slug name.
+- New content with type PODCAST: the Slug name box becomes a drop-down of active podcasts; choosing one fills the default channel and the Season and Episode (last season/episode + 1 from the database function podcast_next_number; 1 and 1 for a new podcast). Both numbers can be changed. Tag "S2 · E5" shows on the Rundown cards, the Production page and the Drawer title.
+- SQL `sql/2026-12-21_podcast_series.sql`: table podcasts with row security (read: active members; write: Manager/Owner/Producer), columns contents.podcast_id/season/episode, unique (podcast, season, episode) ignoring Dropped contents, guard trigger (only PODCAST contents; later change needs Edit Content Details), function podcast_next_number. Tested on a local PostgreSQL stub.
+- Limits: renaming a podcast does not change the Slug name of old contents; two people creating the next episode at the same moment get the same number and the second save is refused (change the number and save again).
+- Not built yet: guest data, crew reminders (set, Light Designer, Makeup Artist, graphic designer 7 days before a new podcast), editing season/episode in the Drawer.
+
 ## 21 Dec 2026 — PODCAST content type, step 1 (N181, branch podcast-type)
 
 - New type PODCAST (video podcast). Owner decisions: no script approval and no "Skip script" button; the script box is the place for discussion topics (label "Discussion topics"). The content goes Draft -> Ready for Shoot with one button "Ready for Shoot" (Managers/Owner and people with the Write & Edit Scripts permission), then Shooting, Assign Editor, Editing, Video Review, Ready to Publish, Published like an Explainer.

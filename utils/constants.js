@@ -150,3 +150,18 @@ export const WORK_REPORT_LABELS = {
     { id: 'custom', label: 'Pick dates' },
   ],
 };
+
+/* Labels for the Podcasts setup page (screen text is English). */
+export const PODCAST_LABELS = {
+  title: 'Podcasts',
+  subtitle: 'The list of podcast names. Choosing one for a new PODCAST fills the Slug name, and the next season and episode come with it.',
+  nameLabel: 'Podcast name',
+  channelLabel: 'Default channel',
+  active: 'Active',
+  add: 'Add podcast',
+  empty: 'No podcast yet. Add the first one above.',
+  nameNeeded: 'Write the podcast name (English letters and numbers only)',
+  nameTaken: 'A podcast with this name already exists',
+  nameHelp: 'The name becomes the Slug name, so it follows the Slug rule: English, upper case, up to 24 characters. Stopping a podcast hides it from new episodes; old contents stay as they are.',
+  readOnly: 'Only the Owner, Managers and Producers can change this list.',
+};

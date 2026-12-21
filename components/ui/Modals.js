@@ -20,8 +20,10 @@ import { downloadUserReport } from '../../services/exportService';
 import { supabase } from '../../services/supabase';
 import { resizeToJpeg } from '../../utils/helpers';
 import { fetchAllPages } from '../../utils/fetchAll';
+import { fetchNextNumber } from '../../services/podcastService';
+import { sortPodcasts, parseSeasonEpisode } from '../../lib/podcasts';
 
-function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate, photoTemplates = [], platforms = PLATFORMS, onRunAction, notify, initialType = '' }) {
+function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate, photoTemplates = [], platforms = PLATFORMS, onRunAction, notify, initialType = '', podcasts = [] }) {
   const conceptMembers = eligibleMembers(team, 'role_concept_creator');
   const writerMembers = eligibleMembers(team, 'role_research_script_writer');
   const multimediaMembers = eligibleMembers(team, 'role_multimedia_journalist');
@@ -51,6 +53,9 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
     post_caption: '',
     designer_instructions: '',
     target_platforms: ['facebook'],
+    podcast_id: '',
+    season: '',
+    episode: '',
   });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -60,17 +65,22 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
   const [cardMissingText, setCardMissingText] = useState('');
 
   const isCard = typeIsCard(f.content_type);
+  const isPodcast = f.content_type === 'PODCAST';
+  const podcastRef = useRef('');
+  const podcastOptions = useMemo(() => sortPodcasts(podcasts).filter((p) => p.active !== false).map((p) => ({ value: p.id, label: p.name })), [podcasts]);
   const currentTemplate = isCard ? (photoTemplates || []).find((t) => String(t.id) === String(f.template_id)) : null;
 
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
-  const onTitle = (v) => setF((p) => ({ ...p, title: v, slug_name: slugTouched ? p.slug_name : normalizeSlugInput(v).slice(0, SLUG_MAX) }));
+  const onTitle = (v) => setF((p) => ({ ...p, title: v, slug_name: (slugTouched || p.content_type === 'PODCAST') ? p.slug_name : normalizeSlugInput(v).slice(0, SLUG_MAX) }));
 
   const onContentTypeChange = (t) => {
     setF((p) => {
       const nextIsCard = typeIsCard(t);
+      const wasPodcast = p.content_type === 'PODCAST';
       return {
         ...p,
         content_type: t,
+        ...((t === 'PODCAST') !== wasPodcast ? { podcast_id: '', season: '', episode: '', slug_name: '' } : {}),
         ...(nextIsCard ? {
           template_id: '',
           card_fields: {},
@@ -78,6 +88,24 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
         } : {}),
       };
     });
+  };
+
+  /* Choosing a podcast fills the Slug name, its default channel, and the next season and episode (all can be changed). */
+  const onPodcastChange = async (id) => {
+    const pod = (podcasts || []).find((x) => x.id === id);
+    podcastRef.current = id;
+    setF((p) => ({
+      ...p,
+      podcast_id: id,
+      season: '',
+      episode: '',
+      slug_name: pod ? pod.name : '',
+      channel: pod && pod.default_channel && channels.includes(pod.default_channel) ? pod.default_channel : p.channel,
+    }));
+    if (!id) return;
+    const { data } = await fetchNextNumber(id);
+    if (podcastRef.current !== id) return;
+    setF((p) => (p.podcast_id === id && p.season === '' && p.episode === '' ? { ...p, season: String(data.season), episode: String(data.episode) } : p));
   };
 
   const onChannelChange = (ch) => {
@@ -132,6 +160,9 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
     slug_name: f.slug_name.trim() ? '' : 'Slug name is required',
     title: isCard ? '' : (f.title.trim() ? '' : 'Title is required'),
     template_id: isCard && !f.template_id ? 'Choose a template' : '',
+    podcast_id: isPodcast && !f.podcast_id ? 'Choose the podcast' : '',
+    season: isPodcast && !parseSeasonEpisode(f.season) ? 'Season must be a number, 1 or more' : '',
+    episode: isPodcast && !parseSeasonEpisode(f.episode) ? 'Episode must be a number, 1 or more' : '',
   };
   const valid = Object.values(errors).every((e) => !e);
   const showErr = (k) => (tried && errors[k] ? <p className="mt-1.5 text-[12px] text-red-400">{errors[k]}</p> : null);
@@ -153,6 +184,7 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
       presenter_name: hasScript ? f.presenter_name : '',
       multimedia_journalist: f.content_type === 'UNCUT' ? (f.multimedia_journalist || '') : '',
       script: hasScript ? f.script : '',
+      ...(isPodcast ? { podcast_id: f.podcast_id, season: parseSeasonEpisode(f.season), episode: parseSeasonEpisode(f.episode) } : {}),
     });
     setBusy(false);
     if (ok) onClose();
@@ -402,6 +434,32 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
           <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 lg:hidden">
             {isCard ? 'Card Details' : 'Story'}
           </div>
+          {isPodcast ? (
+            <>
+              <Field label="Podcast *" hint="the name becomes the Slug name" className="[&>span]:!text-sky-300 [&>span]:!font-bold">
+                <SelectBox
+                  value={f.podcast_id}
+                  onChange={onPodcastChange}
+                  options={podcastOptions}
+                  placeholder={podcastOptions.length === 0 ? 'No podcast yet - add one in Setup > Podcasts' : 'Select podcast'}
+                  disabled={podcastOptions.length === 0}
+                />
+                {showErr('podcast_id')}
+              </Field>
+              {f.podcast_id ? (
+                <div className="grid grid-cols-2 gap-4">
+                  <Field label="Season *" hint="filled for you, can be changed">
+                    <input value={f.season} onChange={(e) => set('season', e.target.value.replace(/[^0-9]/g, '').slice(0, 4))} inputMode="numeric" className={inputBase} />
+                    {showErr('season')}
+                  </Field>
+                  <Field label="Episode *" hint="filled for you, can be changed">
+                    <input value={f.episode} onChange={(e) => set('episode', e.target.value.replace(/[^0-9]/g, '').slice(0, 4))} inputMode="numeric" className={inputBase} />
+                    {showErr('episode')}
+                  </Field>
+                </div>
+              ) : null}
+            </>
+          ) : (
           <Field label="Slug name *" hint={isCard ? "filled from template, you can edit it" : "filled from the title, you can edit it"} className="[&>span]:!text-sky-300 [&>span]:!font-bold">
             <div className="relative">
               <input
@@ -422,6 +480,7 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
             </div>
             {showErr('slug_name')}
           </Field>
+          )}
 
           {isCard ? (
             <>

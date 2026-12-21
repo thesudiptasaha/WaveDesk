@@ -45,6 +45,9 @@ import { isProductionRowIncluded, upsertProductionRow } from '../lib/production'
 import { isPublishRowIncluded, upsertPublishRow } from '../lib/publish';
 import { PublishPage } from '../components/ui/PublishPage';
 import { WorkReportPage } from '../components/ui/WorkReportPage';
+import { PodcastsPage } from '../components/ui/PodcastsPage';
+import { fetchPodcasts, createPodcast, updatePodcast } from '../services/podcastService';
+import { canManagePodcasts } from '../lib/podcasts';
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                           */
@@ -519,6 +522,8 @@ const errText = (e) => {
   if (msg.includes('team_members_nickname_one_word')) return 'Nickname must be one English word (letters only, up to 20)';
   if (msg.includes('team_members_name_unique')) return 'Someone with this name already exists. Add a small difference to the name.';
   if (msg.includes('team_members_external_rules')) return 'External people need a nickname and a valid phone number, and cannot have a login or access permissions';
+  if (msg.includes('podcasts_org_name_uq')) return 'A podcast with this name already exists';
+  if (msg.includes('contents_podcast_episode_uq')) return 'This podcast already has this season and episode number. Change the number and try again';
   if (msg.includes('advertisers_org_name_uq')) return 'An advertiser with this name already exists';
   if (msg.includes('photo_card_templates_current_file_name_uq') || (msg.includes('photo_card_templates') && msg.includes('current_file_name'))) return 'This current file name is already used by another template';
   if (msg.includes('photo_card_templates_org_chan_num_uq') || msg.includes('photo_card_templates_organization_id_channel_number_key') || (msg.includes('photo_card_templates') && (msg.includes('unique') || msg.includes('duplicate')))) return 'A template with this number already exists in this channel';
@@ -652,6 +657,7 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [advertisers, setAdvertisers] = useState([]);
   const [contentAds, setContentAds] = useState([]);
   const [photoTemplates, setPhotoTemplates] = useState([]);
+  const [podcasts, setPodcasts] = useState([]);
   const [rows, setRows] = useState([]);
   const [actorId, setActorId] = useState(null);
   const [range, setRange] = useState({ start: today, end: today });
@@ -928,6 +934,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       setAdvertisers([]);
       setContentAds([]);
       setPhotoTemplates([]);
+      setPodcasts([]);
       setRows(d.rows);
       setActorId(d.team[0].id);
       setBoot({ phase: 'ready', message: '' });
@@ -947,13 +954,14 @@ function NewsroomApp({ authUser, onSignOut }) {
       return;
     }
     const o = orgs[0];
-    const [t, c, p, adv, adsRes, ptRes] = await Promise.all([
+    const [t, c, p, adv, adsRes, ptRes, pcRes] = await Promise.all([
       supabase.from('team_members').select('*').eq('organization_id', o.id).order('created_at', { ascending: true }),
       supabase.from('channels').select('name').or(`organization_id.eq.${o.id},organization_id.is.null`),
       supabase.from('platforms').select('*').or(`organization_id.eq.${o.id},organization_id.is.null`),
       supabase.from('advertisers').select('*').eq('organization_id', o.id).order('name', { ascending: true }),
       fetchAllPages(() => supabase.from('content_ads').select('*').eq('organization_id', o.id).order('created_at', { ascending: true })),
       supabase.from('photo_card_templates').select('*').eq('organization_id', o.id).order('channel', { ascending: true }).order('number', { ascending: true }),
+      isFeatureEnabled('podcast_series') ? fetchPodcasts(o.id) : Promise.resolve({ data: [], error: null }),
     ]);
     if (t.error) {
       setBoot({ phase: 'error', message: `${errText(t.error)} — did you run the SQL migration in Supabase?` });
@@ -967,6 +975,7 @@ function NewsroomApp({ authUser, onSignOut }) {
     setAdvertisers(adv?.error ? [] : (adv?.data || []));
     setContentAds(adsRes?.error ? [] : (adsRes?.data || []));
     setPhotoTemplates(ptRes?.error ? [] : (ptRes?.data || []));
+    setPodcasts(pcRes?.error ? [] : (pcRes?.data || []));
         const owner = members.find((m) => m.role === 'owner') || members[0];
     const auth = authRef.current;
     if (auth.id) {
@@ -1559,6 +1568,12 @@ function NewsroomApp({ authUser, onSignOut }) {
   }, [activePage, actor]);
 
   useEffect(() => {
+    if (activePage === 'podcasts' && actor && !(isFeatureEnabled('podcast_series') && (isManager(actor) || canManagePodcasts(actor)))) {
+      setActivePage('rundown');
+    }
+  }, [activePage, actor]);
+
+  useEffect(() => {
     if (activePage === 'workreport' && actor && !(isManager(actor) && isFeatureEnabled('work_report'))) {
       setActivePage('rundown');
     }
@@ -2087,6 +2102,33 @@ function NewsroomApp({ authUser, onSignOut }) {
     const newP = { id: cleanCode, label: name.trim() };
     setPlatforms((list) => [...list, newP]);
     notify(`Platform “${name}” added`, 'success');
+    return true;
+  };
+  const addPodcast = async ({ name, default_channel }) => {
+    if (!canManagePodcasts(actor)) {
+      notify('Only the Owner, Managers and Producers can add podcasts', 'error');
+      return false;
+    }
+    const { data, error } = await createPodcast(org.id, { name, default_channel });
+    if (error) {
+      notify(`Could not add: ${errText(error)}`, 'error');
+      return false;
+    }
+    setPodcasts((list) => [...list, data]);
+    notify(`Podcast “${name}” added`, 'success');
+    return true;
+  };
+  const changePodcast = async (id, patch) => {
+    if (!canManagePodcasts(actor)) {
+      notify('Only the Owner, Managers and Producers can change podcasts', 'error');
+      return false;
+    }
+    const { data, error } = await updatePodcast(id, patch);
+    if (error) {
+      notify(`Could not save: ${errText(error)}`, 'error');
+      return false;
+    }
+    setPodcasts((list) => list.map((p) => (p.id === id ? data : p)));
     return true;
   };
   const addAdvertiser = async ({ name, phone, logo_url, note }) => {
@@ -3111,6 +3153,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       { icon: 'plus', label: 'Add channel', onClick: () => setShowAddChannel(true) },
       { icon: 'plus', label: 'Add publish platform', onClick: () => setShowAddPlatform(true) },
       { icon: 'megaphone', label: 'Advertisers', onClick: () => setShowAdvertisers(true) },
+      ...(isFeatureEnabled('podcast_series') ? [{ icon: 'board', label: 'Podcasts', active: activePage === 'podcasts', onClick: () => setActivePage('podcasts') }] : []),
       { icon: 'board', label: 'Photo Card Templates', onClick: () => setShowPhotoTemplates(true) },
       { icon: 'board', label: 'Photo Card Desk', onClick: () => setShowCardDesk(true) },
       ...(canSeeProductionPage(actor) ? [{ icon: 'board', label: 'Production', onClick: () => setActivePage('production') }] : []),
@@ -3126,6 +3169,9 @@ function NewsroomApp({ authUser, onSignOut }) {
     menuSections.push({ title: 'Reports & data', items: dataItems });
   } else {
     const nonManagerManageItems = [];
+    if (isFeatureEnabled('podcast_series') && canManagePodcasts(actor)) {
+      nonManagerManageItems.push({ icon: 'board', label: 'Podcasts', active: activePage === 'podcasts', onClick: () => setActivePage('podcasts') });
+    }
     if (canManageExternals(actor)) {
       nonManagerManageItems.push({ icon: 'users', label: 'External people', onClick: () => setShowExternals(true) });
     }
@@ -3406,6 +3452,8 @@ function NewsroomApp({ authUser, onSignOut }) {
       <main className="mx-auto max-w-[1500px] px-5 py-6 pb-24 sm:pb-24">
         {activePage === 'workreport' ? (
           <WorkReportPage onBack={() => setActivePage('rundown')} />
+        ) : activePage === 'podcasts' ? (
+          <PodcastsPage podcasts={podcasts} channels={channels} canEdit={canManagePodcasts(actor)} onBack={() => setActivePage('rundown')} onAdd={addPodcast} onUpdate={changePodcast} />
         ) : activePage === 'publish' ? (
           <PublishPage
             rows={publishRows}
@@ -4021,7 +4069,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         <Icon name="plus" className="h-6 w-6 sm:h-4 sm:w-4" />
         <span className="hidden sm:inline">New Content</span>
       </button>
-      {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); }} onCreate={createContent} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} /> : null}
+      {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); }} onCreate={createContent} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} podcasts={podcasts} /> : null}
       {showNotices ? (
         <NoticeModal
           notices={notices}

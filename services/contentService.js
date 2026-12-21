@@ -10,6 +10,9 @@ import {
 } from '../utils/constants';
 
 const PRODUCTION_ROW_COLUMNS = [
+  'podcast_id',
+  'season',
+  'episode',
   'id',
   'organization_id',
   'content_uid',

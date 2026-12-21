@@ -14,6 +14,7 @@ import {
 import { groupProductionRows, formatShootDuration } from '../../lib/production';
 import { PRODUCTION_LABELS } from '../../utils/constants';
 import { Icon } from './Icons';
+import { episodeTag } from '../../lib/podcasts';
 import { StatusBadge, TypeBadge, IdBox } from './Badges';
 import { btnPrimary, btnGhost, Avatar, PersonName, ActionButtons } from './Shared';
 
@@ -163,6 +164,7 @@ function ProductionRowCard({
 
         <div className="text-[15px] font-bold uppercase tracking-wide text-white transition group-hover:text-sky-300 line-clamp-2 break-words">
           {row.slug_name || row.title || 'UNTITLED'}
+          {episodeTag(row) ? <span className="ml-2 align-middle rounded-md bg-indigo-500/20 px-1.5 py-0.5 text-[11px] font-bold tracking-normal text-indigo-300">{episodeTag(row)}</span> : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-zinc-400">
