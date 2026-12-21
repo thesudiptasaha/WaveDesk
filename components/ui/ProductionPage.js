@@ -11,7 +11,7 @@ import {
   formatTime,
   formatStamp,
 } from '../../lib/core';
-import { groupProductionRows, formatShootDuration } from '../../lib/production';
+import { groupProductionRows, formatShootDuration, plannedShootText } from '../../lib/production';
 import { PRODUCTION_LABELS } from '../../utils/constants';
 import { Icon } from './Icons';
 import { episodeTag } from '../../lib/podcasts';
@@ -173,6 +173,13 @@ function ProductionRowCard({
             <span className="inline-flex items-center gap-1 text-zinc-300">
               <span className="text-zinc-500">Location:</span>
               <span className="font-medium">{row.shoot_location}</span>
+            </span>
+          ) : null}
+
+          {sectionKey === 'waiting' && row.shoot_planned_at ? (
+            <span className="font-medium text-sky-300">
+              <span className="text-zinc-500">Planned shoot: </span>
+              {plannedShootText(row, formatStamp, formatTime)}
             </span>
           ) : null}
 

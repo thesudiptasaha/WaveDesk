@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { plannedShootText } from '../lib/production.js';
+let passed = 0;
+const test = (n, f) => { f(); passed += 1; };
+const st = (iso) => `S(${iso.slice(5, 16)})`;
+const tm = (iso) => `T(${iso.slice(11, 16)})`;
+test('start only', () => assert.equal(plannedShootText({ shoot_planned_at: '2026-12-23T10:00:00' }, st, tm), 'S(12-23T10:00)'));
+test('same day range', () => assert.equal(plannedShootText({ shoot_planned_at: '2026-12-23T10:00:00', shoot_planned_end_at: '2026-12-23T12:00:00' }, st, tm), 'S(12-23T10:00) – T(12:00)'));
+test('next day range', () => assert.equal(plannedShootText({ shoot_planned_at: '2026-12-23T22:00:00', shoot_planned_end_at: '2026-12-24T01:00:00' }, st, tm), 'S(12-23T22:00) – S(12-24T01:00)'));
+test('none', () => assert.equal(plannedShootText({}, st, tm), ''));
+console.log(`n188-planned-shoot: ${passed} tests passed`);

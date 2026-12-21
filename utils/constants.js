@@ -177,6 +177,7 @@ export const REPORTS_LABELS = {
 export const CREW_NOTICE_LABELS = {
   title: 'Crew notice',
   plannedShoot: 'Planned shoot',
+  setIn: 'Set the planned time in the Shoot box below.',
   help: 'Setting the time (or the crew) sends an in-app message to Set, Light, Makeup and, for a new podcast, Graphic.',
   lock: 'Only a Manager, Producer or Production Manager can set the planned shoot time',
   nobody: 'Nobody assigned',

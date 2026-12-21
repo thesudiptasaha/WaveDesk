@@ -5,6 +5,13 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — Planned shoot time for every content type (N188, branch planned-shoot)
+
+- Shoot box (Drawer > Production): new "Planned" part with Planned start and Planned finish, then the "Actual" part (Started, Finished) as before. The planned times are set before the shoot, do not start it, and are never changed by the Start / Finish buttons; the buttons fill the actual times only. Only an Owner, Manager, Producer or Production Manager can set the planned times.
+- The planned times were only for PODCAST before (field shoot_planned_at). Now every content type has them. The podcast crew notice messages work as before (podcast only, triggered by the planned start); the Crew notice card now shows the planned time and points to the Shoot box.
+- Production page: a shoot that is waiting shows "Planned shoot: date, time – time", and planned shoots are listed first, earliest first.
+- SQL `sql/2026-12-22_planned_shoot.sql`: new column shoot_planned_end_at; the guard function no longer limits the planned time to PODCAST.
+
 ## 22 Dec 2026 — Drawer tab rule: steps first, credits last (N187, branch tabs-principle)
 
 - Rule for every Drawer tab (video types): (1) the tab's main action buttons in one row at the top, green when done, blue when it is the viewer's turn and they may press it, grey otherwise (hover shows why), with "x of y done"; (2) the information the person needs for the work; (3) the credits of the people who belong to this tab.

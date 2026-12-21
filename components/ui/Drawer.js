@@ -1128,6 +1128,8 @@ function ShootCard({ row, actor, patch, locationOptions = [] }) {
   const lockMsg = row?.content_type === 'UNCUT'
     ? 'Only the Multimedia Journalist, Camera Operator, Producer, Production Manager or a Manager can change shoot times'
     : 'Only the Camera Operator, Producer, Production Manager or a Manager can change shoot times';
+  const canPlan = !!actor && actor.active !== false && (isManager(actor) || actor.role_producer === true || actor.role_production_manager === true);
+  const planLockMsg = 'Only a Manager, Producer or Production Manager can set the planned shoot time';
   const durationText = formatShootDuration(row.shoot_started_at, row.shoot_finished_at);
   const showDuration = !row.shoot_started_at || !!durationText;
 
@@ -1152,6 +1154,27 @@ function ShootCard({ row, actor, patch, locationOptions = [] }) {
         </div>
       </div>
       <div className="space-y-4">
+        <div>
+          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-300/80">Planned</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <ShootDateTimeInput
+              label="Planned start"
+              value={row.shoot_planned_at}
+              disabled={!canPlan}
+              lockMessage={planLockMsg}
+              onCommit={(v) => patch({ shoot_planned_at: v })}
+            />
+            <ShootDateTimeInput
+              label="Planned finish"
+              value={row.shoot_planned_end_at}
+              disabled={!canPlan}
+              lockMessage={planLockMsg}
+              onCommit={(v) => patch({ shoot_planned_end_at: v })}
+            />
+          </div>
+          <p className="mt-1.5 text-[12px] text-zinc-500">The crew sees this on the Production page. It does not start the shoot.</p>
+        </div>
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Actual</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <ShootDateTimeInput
             label="Started"

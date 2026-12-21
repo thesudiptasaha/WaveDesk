@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { formatStamp, toLocalInput, fromLocalInput, isManager } from '../../lib/core';
+import { formatStamp, isManager } from '../../lib/core';
 import { crewNoticeStatus, crewToTell } from '../../lib/crewNotice';
 import { fetchCrewNotices, markTold } from '../../services/crewNoticeService';
 import { CREW_NOTICE_LABELS as L } from '../../utils/constants';
-import { inputBase, inputLocked, Field } from './Shared';
 
 const STATE_STYLE = {
   told: 'bg-emerald-500/15 text-emerald-300',
@@ -47,26 +46,16 @@ function StateChip({ s }) {
 /* Drawer > Production tab, PODCAST only: planned shoot time + who has been told. */
 export function CrewNoticeCard({ row, actor, team, patch }) {
   const canEdit = canPlanShoot(actor);
-  const [local, setLocal] = useState(toLocalInput(row.shoot_planned_at));
   const [busyKey, setBusyKey] = useState('');
   const refreshKey = [row.shoot_planned_at, row.set_designer, row.light_designer, row.makeup_artist, row.graphic_designer].join('|');
   const [notices, reload] = useCrewNotices([String(row.id)], refreshKey);
   const statuses = useMemo(() => crewNoticeStatus(row, notices, team), [row, notices, team]);
-
-  useEffect(() => {
-    setLocal(toLocalInput(row.shoot_planned_at));
-  }, [row.shoot_planned_at]);
 
   /* The database sends the notices in the same save, so reload a moment after the save lands. */
   useEffect(() => {
     const t = setTimeout(reload, 1200);
     return () => clearTimeout(t);
   }, [refreshKey, reload]);
-
-  const commit = (v) => {
-    const iso = v ? fromLocalInput(v) : null;
-    if (iso !== (row.shoot_planned_at || null)) patch({ shoot_planned_at: iso });
-  };
 
   const told = async (s) => {
     setBusyKey(s.key);
@@ -81,19 +70,11 @@ export function CrewNoticeCard({ row, actor, team, patch }) {
       <div className="mb-3">
         <span className="rounded-full bg-indigo-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-200">{L.title}</span>
       </div>
-      <Field label={L.plannedShoot} locked={!canEdit} lockMessage={L.lock}>
-        <input
-          type="datetime-local"
-          disabled={!canEdit}
-          value={local}
-          onChange={(e) => {
-            setLocal(e.target.value);
-            commit(e.target.value);
-          }}
-          className={`${canEdit ? inputBase : inputLocked} [color-scheme:dark]`}
-        />
-      </Field>
-      <p className="mt-1.5 text-[12px] text-zinc-500">{canEdit ? L.help : L.lock}</p>
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-3 py-2 text-[13px]">
+        <span className="text-zinc-500">{L.plannedShoot}</span>
+        <span className="font-medium text-zinc-200">{row.shoot_planned_at ? formatStamp(row.shoot_planned_at) : L.noDate}</span>
+      </div>
+      <p className="mt-1.5 text-[12px] text-zinc-500">{L.help} {L.setIn}</p>
       <ul className="mt-3 space-y-2">
         {statuses.map((s) => (
           <li key={s.key} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-3 py-2">
