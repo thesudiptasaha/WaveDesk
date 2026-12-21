@@ -129,3 +129,24 @@ export const PUBLISH_LABELS = {
     today: { title: 'Published today', empty: 'Nothing has been published yet today.' },
   },
 };
+
+/* Work report (N180) */
+export const WORK_REPORT_LABELS = {
+  pageTitle: 'Work Report',
+  pageSubtitle: 'Who did how much work, by day. Print it as an A4 paper.',
+  backToRundown: 'Rundown',
+  writers: 'Writers',
+  editors: 'Video Editors',
+  everybody: 'Everybody',
+  print: 'Print report',
+  loading: 'Loading the report...',
+  empty: 'No work found in this range.',
+  presets: [
+    { id: 'today', label: 'Today' },
+    { id: 'yesterday', label: 'Yesterday' },
+    { id: 'last7', label: 'Last 7 days' },
+    { id: 'thisMonth', label: 'This month' },
+    { id: 'lastMonth', label: 'Last month' },
+    { id: 'custom', label: 'Pick dates' },
+  ],
+};

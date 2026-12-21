@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 21 Dec 2026 — Work Report (N180, branch work-report)
+
+- New page "Work Report" in the sidebar Reports group (Manager/Owner only; feature flag `work_report`). Writer report and Video Editor report, quick ranges (Today, Yesterday, Last 7 days, This month, Last month) or own dates (Dhaka days), person chips (none picked = everybody), live paper preview and a Print button (A4, same look as the script print).
+- Source of the numbers: the status log (`audit_log`) of every content. Script submitted = first "Script Submitted" step; approval = first step after it that leaves Script Submitted for a real status; editor work = first "Editing -> Video Review" step. Writer / editor name = the content's Writer / Video Editor field (falls back to who pressed the button).
+- Reel = number of short clips on the content, credited to the content's editor (short clips have no editor of their own). Other types go in "Other".
+- SQL `sql/2026-12-21_work_report.sql`: one read-only function `work_report(p_from, p_to)`, Manager/Owner only (is_manager()), row security still applies. Read-only check before: 661 of 661 script contents have a submit entry; 582 of 601 contents at/after Video Review have an Editing -> Video Review entry (the 19 others never show in the editor report).
+- Code: `lib/workReport.js` (pure, tests/n180-work-report.mjs), `services/reportService.js`, `components/ui/WorkReportPage.js`, print CSS `.wr-*` in app/layout.js.
+
 ## 20 Dec 2026 — Publish page v1 (N179, branch publish-page)
 
 Layout changed after the owner's feedback: the Publish page is now one table like the Rundown (columns Time, Slug Name, Platforms, Publisher, Action) with a collapsible band per section; phones still get cards.

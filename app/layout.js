@@ -630,6 +630,41 @@ const lightCss = `
     text-underline-offset: 3px;
   }
 
+  /* Work report paper (N180): same look as the script print, used on screen (.wr-paper) and for printing */
+  .wr-paper {
+    background: #ffffff;
+    color: #111111;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 14mm 12mm;
+    border-radius: 6px;
+    box-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  }
+  .wr-doc {
+    font-family: 'Noto Serif Bengali', Georgia, serif;
+    font-size: 10pt;
+    line-height: 1.45;
+    color: #111111;
+  }
+  .wr-doc * { box-sizing: border-box; }
+  .wr-top { display: flex; align-items: center; justify-content: space-between; gap: 12pt; border-bottom: 3px double #111111; padding-bottom: 6pt; margin-bottom: 14pt; }
+  .wr-top-label { font-size: 9pt; font-weight: 600; color: #111111; }
+  .wr-logo { height: 8.5mm; width: auto; aspect-ratio: 287.82 / 77.17; min-width: 31.7mm; object-fit: contain; }
+  .wr-title { font-size: 22pt; font-weight: 700; line-height: 1.35; margin: 0 0 12pt 0; color: #111111; }
+  .wr-by { display: flex; justify-content: space-between; gap: 12pt; padding: 6pt 0; border-top: 1px solid #111111; border-bottom: 1px solid #999999; margin-bottom: 14pt; font-size: 9pt; color: #555555; }
+  .wr-by b { color: #111111; font-weight: 600; margin-left: 4pt; }
+  .wr-h2 { font-size: 12.5pt; font-weight: 700; margin: 16pt 0 6pt 0; color: #111111; break-after: avoid; }
+  .wr-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; color: #111111; }
+  .wr-table th { text-align: left; font-weight: 600; font-size: 8.5pt; color: #555555; border-bottom: 1px solid #111111; padding: 3pt 4pt; }
+  .wr-table td { border-bottom: 1px solid #cccccc; padding: 3pt 4pt; vertical-align: top; }
+  .wr-table thead { display: table-header-group; }
+  .wr-table tr { break-inside: avoid; }
+  .wr-num { text-align: right !important; white-space: nowrap; }
+  .wr-day td { font-weight: 600; background: #f0f0f0; border-bottom: 1px solid #999999; }
+  .wr-sum td { font-weight: 700; border-top: 1px solid #111111; }
+  .wr-small { font-size: 8pt; color: #666666; font-weight: 400; }
+  .wr-block { display: block; }
+
   @media screen {
     #script-print-root {
       display: none !important;

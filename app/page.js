@@ -44,6 +44,7 @@ import {
 import { isProductionRowIncluded, upsertProductionRow } from '../lib/production';
 import { isPublishRowIncluded, upsertPublishRow } from '../lib/publish';
 import { PublishPage } from '../components/ui/PublishPage';
+import { WorkReportPage } from '../components/ui/WorkReportPage';
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                           */
@@ -1553,6 +1554,12 @@ function NewsroomApp({ authUser, onSignOut }) {
 
   useEffect(() => {
     if (activePage === 'publish' && actor && !canSeePublishPage(actor)) {
+      setActivePage('rundown');
+    }
+  }, [activePage, actor]);
+
+  useEffect(() => {
+    if (activePage === 'workreport' && actor && !(isManager(actor) && isFeatureEnabled('work_report'))) {
       setActivePage('rundown');
     }
   }, [activePage, actor]);
@@ -3113,6 +3120,7 @@ function NewsroomApp({ authUser, onSignOut }) {
     const dataItems = [];
     if (isManager(actor)) dataItems.push({ icon: 'chart', label: 'KPI', onClick: () => setShowKpi(true) });
     dataItems.push({ icon: 'chart', label: 'Employee Report', onClick: () => setShowEmpReport(true) });
+    if (isManager(actor) && isFeatureEnabled('work_report')) dataItems.push({ icon: 'chart', label: 'Work Report', active: activePage === 'workreport', onClick: () => setActivePage('workreport') });
     dataItems.push({ icon: 'download', label: 'Rundown Export', onClick: () => exportXlsx() });
     dataItems.push({ icon: 'download', label: 'Database Backup', onClick: () => setShowBackup(true) });
     menuSections.push({ title: 'Reports & data', items: dataItems });
@@ -3396,7 +3404,9 @@ function NewsroomApp({ authUser, onSignOut }) {
       </header>
 
       <main className="mx-auto max-w-[1500px] px-5 py-6 pb-24 sm:pb-24">
-        {activePage === 'publish' ? (
+        {activePage === 'workreport' ? (
+          <WorkReportPage onBack={() => setActivePage('rundown')} />
+        ) : activePage === 'publish' ? (
           <PublishPage
             rows={publishRows}
             loading={publishLoading}
