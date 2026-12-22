@@ -29,6 +29,7 @@ EXPLAINER, LIVE, RECORDED LIVE, SOT, PACKAGE (= STORY), SHOW, PODCAST (N181–N1
 ## Features by area
 
 * **Rundown type tabs** (N197): All, Explainer, Live, Package, Short (UNCUT + SOT + short clips due), Show / Podcast, Photo Card, with counts; `lib/rundownTabs.js`.
+* **Notices in the sidebar** (N198): item under Rundown with a red unread count; the header button shows only when the sidebar is off.
 * **Scripts**: TipTap editor (bold, underline, highlight, headings none; italic OFF), paste keeps bold/highlight; auto line-spacing fit for A4 print; page-end markers; script conflict warning; duration = words/130.
 * **Crew & credits**: 22 roles, PersonPicker (type to find anyone, even outside the role list), default editing crew, external crew without login (invite by WhatsApp message, public confirm/decline page), crew notices for podcasts.
 * **Production**: planned vs actual shoot times, shoot location suggestions, Files delivered/Problem/Problem fixed/Files received, production notes.

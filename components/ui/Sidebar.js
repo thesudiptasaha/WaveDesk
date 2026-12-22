@@ -8,7 +8,7 @@ import { Avatar } from './Shared';
    Entries are plain buttons or groups. A group is one button that expands in place (open sidebar and drawer)
    or opens a small flyout beside the rail. */
 const rowCls = (active, collapsed) =>
-  `group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition ${
+  `group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition ${
     active ? 'bg-white/[0.1] font-semibold text-white' : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'
   } ${collapsed ? 'justify-center px-0' : ''}`;
 
@@ -26,6 +26,14 @@ function NavItem({ item, collapsed, onPick, sub }) {
       {sub ? null : <Icon name={item.icon} className="h-[18px] w-[18px] shrink-0" />}
       {collapsed ? null : <span className="min-w-0 flex-1 truncate">{item.label}</span>}
       {!collapsed && active ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" /> : null}
+      {item.badge > 0 ? (
+        <span
+          className={`flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ${collapsed ? 'absolute right-1 top-0.5' : ''}`}
+          aria-label={`${item.badge} unread`}
+        >
+          {item.badge}
+        </span>
+      ) : null}
     </button>
   );
 }

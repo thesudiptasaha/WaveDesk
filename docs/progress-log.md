@@ -5,6 +5,9 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 - N198 Notices in the sidebar
+- The Notices button is now a sidebar item under Rundown with a red unread count (also on the slim rail); the header button shows only when the sidebar is off. Code: `components/ui/Sidebar.js` (badge), `app/page.js` (openNotices). No SQL.
+
 ## 22 Dec 2026 - N197b Documentation consolidation
 - Every decision note that lived only in the Claude Project is now in `docs/notes/` (Photo Cards, Today's work panel, publisher cover, sidebar and team pages, UI style, Work Report, Podcast, N185-N196), plus `WORKING-METHOD-AND-CONTEXT.md` (rules, flow, environment, current state) and `plan-2026-12-22-next-steps.md` (type tabs, notice in sidebar, task assign, notification rules, Android APK). HANDOVER.md has a new top box and first message for any AI; START-HERE and `docs/notes/README.md` have the index. Private business and security notes stay out of the public repo. No code, no SQL.
 

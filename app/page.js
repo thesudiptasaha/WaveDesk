@@ -3296,6 +3296,13 @@ function NewsroomApp({ authUser, onSignOut }) {
   }
 
   const useSidebar = isFeatureEnabled('sidebar');
+  function openNotices() {
+    setShowNotices(true);
+    try {
+      window.localStorage.setItem('wd-notices-read-at', String(Date.now()));
+      setUnreadNoticesCount(0);
+    } catch (e) {}
+  }
   const homeItems = [{ icon: 'home', label: 'Rundown', active: activePage === 'rundown', onClick: () => setActivePage('rundown') }];
   if (canSeeProductionPage(actor)) {
     homeItems.push({ icon: 'camera', label: 'Production', active: activePage === 'production', onClick: () => setActivePage('production') });
@@ -3308,6 +3315,9 @@ function NewsroomApp({ authUser, onSignOut }) {
   }
   if (canSeePublishPage(actor)) {
     homeItems.push({ icon: 'send', label: 'Publish', active: activePage === 'publish', onClick: () => setActivePage('publish') });
+  }
+  if (useSidebar && isFeatureEnabled('notices')) {
+    homeItems.splice(1, 0, { icon: 'board', label: 'Notices', badge: unreadNoticesCount, active: false, onClick: openNotices });
   }
   const sidebarEntries = buildSidebarEntries({
     homeItems,
@@ -3413,16 +3423,10 @@ function NewsroomApp({ authUser, onSignOut }) {
               </span>
             </div>
             
-            {isFeatureEnabled('notices') ? (
+            {isFeatureEnabled('notices') && !useSidebar ? (
               <button
                 className={btnGhost + ' relative flex items-center gap-1.5'}
-                onClick={() => {
-                  setShowNotices(true);
-                  try {
-                    window.localStorage.setItem('wd-notices-read-at', String(Date.now()));
-                    setUnreadNoticesCount(0);
-                  } catch (e) {}
-                }}
+                onClick={openNotices}
                 title="Station notice board"
                 aria-label="Station notice board"
               >
