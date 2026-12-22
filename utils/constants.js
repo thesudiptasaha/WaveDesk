@@ -115,6 +115,31 @@ export const PUBLISH_STATUSES = ['Ready to Publish', 'Scheduled'];
 /* Contents shown on the Post-Production page: waiting for an editor, being edited, waiting for review. */
 export const POST_STATUSES = ['Assign Editor', 'Editing', 'Video Review'];
 
+/* Writers page (N196): scripts still being written or waiting for approval, and scripts approved in the last PRODUCTION_LOOKBACK_DAYS days. */
+export const WRITER_OPEN_STATUSES = ['Draft', 'Script Submitted'];
+export const WRITER_APPROVED_STATUSES = ['Ready for Shoot', 'Shooting', 'Assign Editor', 'Editing', 'Video Review', 'Ready to Publish', 'Scheduled', 'Published', 'Re-Shoot'];
+export const WRITER_NO_SCRIPT_TYPES = ['UNCUT', 'PHOTO CARD'];
+export const WRITERS_LABELS = {
+  pageTitle: 'Writers',
+  pageSubtitle: 'Your scripts, scripts waiting for approval and scripts approved in the last 14 days',
+  backToRundown: 'Back to Rundown',
+  newContent: 'New Content',
+  tabMine: 'My scripts',
+  tabAll: "All writers' scripts",
+  allChannels: 'All Channels',
+  loading: 'Loading scripts...',
+  empty: 'No scripts here right now.',
+  noTime: 'No publish time',
+  stages: { all: 'All', returned: 'Returned', draft: 'Draft', waiting: 'Waiting for approval', approved: 'Approved' },
+  stageChip: { returned: 'Returned', draft: 'Draft', waiting: 'Waiting for approval', approved: 'Approved' },
+  cols: { stage: 'Stage / Publish time', slug: 'Slug Name', script: 'Script', action: 'Action' },
+  words: 'words',
+  savedAt: 'Saved',
+  noScript: 'No script yet',
+  returnedBy: 'Returned by',
+  approvedBy: 'Approved by',
+};
+
 export const POST_LABELS = {
   pageTitle: 'Post-Production',
   pageSubtitle: 'Videos waiting for an editor, in editing or in review, in the order of the publish time',

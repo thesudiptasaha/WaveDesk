@@ -8,6 +8,8 @@ import {
   PRODUCTION_LOOKBACK_DAYS,
   PUBLISH_STATUSES,
   POST_STATUSES,
+  WRITER_OPEN_STATUSES,
+  WRITER_APPROVED_STATUSES,
 } from '../utils/constants';
 
 const PRODUCTION_ROW_COLUMNS = [
@@ -213,6 +215,37 @@ export async function fetchPostRows(orgId) {
   );
   if (res.error) return { data: [], demo: false, error: res.error };
   return { data: res.data || [], demo: false, error: null };
+}
+
+/**
+ * Fetch rows for the Writers page (N196): every Draft and Script Submitted row (any date),
+ * plus rows whose script was approved and that changed in the last PRODUCTION_LOOKBACK_DAYS days.
+ * Types without a script (UNCUT, PHOTO CARD) are left out by the page logic.
+ */
+export async function fetchWriterRows(orgId) {
+  if (!supabase) {
+    return { data: [], demo: true, error: null };
+  }
+  if (!orgId) {
+    return { data: [], demo: false, error: null };
+  }
+  const sinceIso = new Date(Date.now() - PRODUCTION_LOOKBACK_DAYS * 24 * 3600 * 1000).toISOString();
+  const baseQuery = () => supabase.from('contents').select('*').or(`organization_id.eq.${orgId},organization_id.is.null`);
+  const [openRes, doneRes] = await Promise.all([
+    fetchAllPages(() => baseQuery().in('status', WRITER_OPEN_STATUSES).order('id', { ascending: true })),
+    fetchAllPages(() => baseQuery().in('status', WRITER_APPROVED_STATUSES).gte('updated_at', sinceIso).order('id', { ascending: true })),
+  ]);
+  const firstError = openRes.error || doneRes.error;
+  if (firstError) return { data: [], demo: false, error: firstError };
+  const seen = new Set();
+  const merged = [];
+  [...(openRes.data || []), ...(doneRes.data || [])].forEach((r) => {
+    if (!seen.has(r.id)) {
+      seen.add(r.id);
+      merged.push(r);
+    }
+  });
+  return { data: merged, demo: false, error: null };
 }
 
 /**

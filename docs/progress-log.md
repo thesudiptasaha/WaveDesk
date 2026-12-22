@@ -5,6 +5,11 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — N196 Writers page
+- New sidebar page "Writers", visible only to active members with the Research & Script Writer role tick (Owner and Managers too only with the tick). Tabs: My scripts (writer = me) and All writers' scripts. Stages: Returned (sent back by an approver, with reason), Draft, Waiting for approval, Approved (last 14 days). Table: stage + publish time, Slug Name + ID, script (words, estimated length, last save, writer, return reason or approver), action buttons (Submit Script, Ready for Shoot for podcasts, and Approve/Send Back for people who may approve). A New Content button opens the New Content drawer. UNCUT and PHOTO CARD are left out (no script).
+- Code: `lib/writers.js`, `components/ui/WritersPage.js`, `fetchWriterRows` in `services/contentService.js`, `WRITERS_LABELS` and status lists in `utils/constants.js`, wiring in `app/page.js` (state, sync, delete, lookups, sidebar), `tests/n196-writers.mjs`. `scriptWordCount` in `lib/post.js` now ignores HTML tags (scripts are stored as HTML).
+- No SQL, no new package.
+
 ## 22 Dec 2026 — N195 Documentation pack for the Rust/Django conversion
 - New folder `docs/migration/`: `README.md` (index), `business-rules.md` (statuses, action table, permissions, roles, field rules, audit, production/post/publish/photo card/podcast/crew notice/booking rules, reports, realtime, fixed numbers), `api-contract.md` (every Supabase call mapped to proposed endpoints, migration risks and order, direct calls still in app/page.js), `feature-catalog.md`, `decisions-log.md`, `tools/export-live-schema.sql` (read-only export of the live structure; the owner runs it and returns two JSON files so `data-model.md` can be generated exactly).
 - `docs/schema-reference.md` and `schema-snapshot.md`: 22 Dec update (platforms, podcasts, crew_notices, new contents columns, new functions).

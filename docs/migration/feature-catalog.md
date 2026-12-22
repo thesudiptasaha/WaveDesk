@@ -15,6 +15,7 @@ N-numbers refer to `docs/notes/task-number-tracker.md` (one-line description + c
 | Production page (day table by planned shoot time) | crew, Owner, Manager | `ProductionPage.js`, `lib/productionTable.js` | N172, N189 |
 | Post-Production page | Owner, Manager, post roles, can assign/review video | `PostProductionPage.js`, `lib/post.js` | N190–N191 |
 | Publish page (next 2 h, "Did it go out?", ready not scheduled, published today) | Publishers, Managers, Owner | `PublishPage.js`, `lib/publishPage.js` | N179 |
+| Writers page (My scripts / All writers' scripts; stages Returned, Draft, Waiting, Approved) | members with the Research & Script Writer role tick | `WritersPage.js`, `lib/writers.js` | N196 |
 | Photo Card Desk | Owner, Managers, people with card ticks | `PhotoCardDesk.js` | N155–N157 |
 | Reports (tabs: Production Report, Work Report, Export & Backup) | Manager, Owner | `ReportsPage.js`, `ProductionReportPage.js`, `WorkReportPage.js`, `services/reportService.js` | N180, N184, N185, N191 |
 | Setup (tabs: Channels, Templates, Shows, Platforms, Sponsors, Team & permissions, External people) | by tab permission | `SetupPage.js`, `lib/setup.js`, `PodcastsPage.js` (embedded) | N192 |
