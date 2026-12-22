@@ -5,6 +5,9 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 23 Dec 2026 - N199 Tasks given to another member
+- Today's work panel: a new task can be given to one active team member ("Give to"). Both people see it; the receiver ticks it done (giver gets a bell message) or returns it with a reason; the giver edits, reassigns or cancels it until it is done. New section "Given to others". Code: `lib/givenTasks.js`, `services/personalTaskService.js` (4 RPC calls), `components/ui/TodayPanel.js`, `tests/n199-given-tasks.mjs`. SQL: `sql/2026-12-23_given_tasks.sql` (tested on a local PostgreSQL stub; the owner must run it in Supabase before using the feature).
+
 ## 22 Dec 2026 - N198 Notices in the sidebar
 - The Notices button is now a sidebar item under Rundown with a red unread count (also on the slim rail); the header button shows only when the sidebar is off. Code: `components/ui/Sidebar.js` (badge), `app/page.js` (openNotices). No SQL.
 

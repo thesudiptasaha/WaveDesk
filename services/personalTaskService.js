@@ -108,3 +108,43 @@ export async function cleanupMyTaskHistory() {
     return { error: err };
   }
 }
+
+/* N199: tasks given to another member. All four go through database functions (see sql/2026-12-23_given_tasks.sql). */
+export async function giveTask({ receiverId, title, note, dueDate, dueTime, contentId }) {
+  if (!supabase) return { data: null, error: new Error('Supabase client not initialized') };
+  const { data, error } = await supabase.rpc('give_task', {
+    p_receiver: receiverId,
+    p_title: title,
+    p_note: note || null,
+    p_due_date: dueDate || null,
+    p_due_time: dueTime || null,
+    p_content_id: contentId || null,
+  });
+  return { data, error };
+}
+
+export async function updateGivenTask(id, { receiverId, title, note, dueDate, dueTime, contentId }) {
+  if (!supabase) return { data: null, error: new Error('Supabase client not initialized') };
+  const { data, error } = await supabase.rpc('update_given_task', {
+    p_id: id,
+    p_receiver: receiverId,
+    p_title: title,
+    p_note: note || null,
+    p_due_date: dueDate || null,
+    p_due_time: dueTime || null,
+    p_content_id: contentId || null,
+  });
+  return { data, error };
+}
+
+export async function cancelGivenTask(id) {
+  if (!supabase) return { error: null };
+  const { error } = await supabase.rpc('cancel_given_task', { p_id: id });
+  return { error };
+}
+
+export async function returnGivenTask(id, reason) {
+  if (!supabase) return { data: null, error: new Error('Supabase client not initialized') };
+  const { data, error } = await supabase.rpc('return_given_task', { p_id: id, p_reason: reason });
+  return { data, error };
+}

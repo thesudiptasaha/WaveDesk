@@ -3624,6 +3624,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           <div className="mb-6 2xl:hidden">
             <TodayPanel
               actor={actor}
+              team={team}
               onOpenContentId={handleOpenContentUid}
               collapsible
               defaultCollapsed={typeof window !== 'undefined' ? window.innerWidth < 768 : true}
@@ -4141,6 +4142,7 @@ function NewsroomApp({ authUser, onSignOut }) {
             <aside className="hidden 2xl:block w-[340px] shrink-0 sticky top-20 self-start">
               <TodayPanel
                 actor={actor}
+                team={team}
                 onOpenContentId={handleOpenContentUid}
               />
             </aside>

@@ -50,6 +50,7 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | podcast_next_number (RPC) | rpc | `GET /podcasts/{id}/next-number` → `{season, episode}` | members |
 | crew_notices | select by content ids; insert (manual) | `GET /crew-notices?content_ids=`, `POST /crew-notices` | M, Producer, Production Manager |
 | personal_tasks, personal_task_done | CRUD + tick + stop | `/me/tasks` (GET/POST), `/me/tasks/{id}` (PATCH/DELETE), `/me/tasks/{id}/done/{date}` (PUT/DELETE), `/me/tasks/{id}/stop` | self only (RLS owner) |
+| personal_tasks (given tasks, N199) | RPC `give_task`, `update_given_task`, `cancel_given_task`, `return_given_task` | `/me/tasks/give` (POST), `/me/tasks/{id}/given` (PATCH/DELETE), `/me/tasks/{id}/return` (POST) | giver reads rows with `given_by` = me; receiver only ticks done (database trigger locks the other fields) |
 | cleanup_my_task_history (RPC) | rpc | `POST /me/tasks/cleanup` | self |
 | bookings | select by content (members); create/revoke via RPC | `GET /contents/{id}/bookings`, `POST /contents/{id}/bookings`, `DELETE /bookings/{id}` | can_manage_externals |
 | get_booking_by_token / answer_booking (RPC, **anonymous**) | public page `/b/<token>` | `GET /public/bookings/{token}`, `POST /public/bookings/{token}/answer {answer}` | no login; rate-limit |

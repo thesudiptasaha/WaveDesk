@@ -214,3 +214,10 @@ Tabs and who sees them (`lib/setup.js setupTabsFor`): Channels, Templates, Shows
 ## 17. Fixed numbers and time zone
 
 `SLUG_MAX 24`, `SCRIPT_WORDS_PER_MINUTE 130`, `PUBLISH_NEXT_WINDOW_MS 2 h`, `PUBLISH_CHECK_GRACE_MS 10 min`, `PRODUCTION_LOOKBACK_DAYS 14`, crew notice leads 48/24/0/168 h. **All business days and IDs use Asia/Dhaka (UTC+6, "BST" in the app)**; the browser shows times in Dhaka time regardless of the computer's zone. Friday is the weekly closed day for production and editing (contents are still published on Friday) in the planning notes `docs/notes/tasks-system-notes.md`; not enforced in code yet.
+
+## Tasks given to another member (N199)
+- Any active internal member can give a one-time task to ONE other active internal member (not himself, not external). Title, note, date, time and an optional content ID are as in personal tasks. Max 200 tasks per receiver.
+- Visible only to the giver and the receiver (not to Managers/Owner unless they are one of the two).
+- Receiver: can only mark it done or open (database trigger locks all other fields), cannot delete it; can RETURN it with a required reason (max 500). A returned task leaves his list and shows to the giver as "Returned" with the reason.
+- Giver: can edit, reassign (also after a return) or cancel until it is done; a done task cannot be changed or cancelled and stays in both lists (cleaned after 30 days like other done tasks).
+- Notifications (existing notifications table): receiver on new/updated/cancelled; giver on done and on return; the previous receiver when the task is reassigned.

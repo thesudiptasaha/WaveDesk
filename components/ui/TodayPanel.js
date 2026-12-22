@@ -11,12 +11,17 @@ import {
   untickOccurrence,
   stopTask,
   cleanupMyTaskHistory,
+  giveTask,
+  updateGivenTask,
+  cancelGivenTask,
+  returnGivenTask,
 } from '../../services/personalTaskService';
 import {
   todayDhaka,
   buildTodayPanel,
   describeRepeat,
 } from '../../lib/core';
+import { splitTasks, givenState, giveTargets, sortGiven, GIVEN_REASON_MAX } from '../../lib/givenTasks';
 import { inputBase, btnPrimary, btnGhost, btnDanger, ConfirmDialog } from './Shared';
 
 // Helper for date subtraction (pure UTC string math)
@@ -58,6 +63,7 @@ export default function TodayPanel({
   collapsible = false,
   defaultCollapsed = false,
   onPendingCountChange,
+  team = [],
   className = '',
 }) {
   const [todayDate, setTodayDate] = useState(() => todayDhaka());
@@ -100,6 +106,16 @@ export default function TodayPanel({
   const [formSkipFriday, setFormSkipFriday] = useState(false);
   const [formError, setFormError] = useState('');
   const [formBusy, setFormBusy] = useState(false);
+  // N199: give a task to someone / return a given task
+  const [formGiveTo, setFormGiveTo] = useState('');
+  const [returnTarget, setReturnTarget] = useState(null);
+  const [returnReason, setReturnReason] = useState('');
+  const [returnBusy, setReturnBusy] = useState(false);
+  const [cancelGivenTarget, setCancelGivenTarget] = useState(null);
+  const nameOf = (id) => {
+    const m = (team || []).find((x) => x.id === id);
+    return m ? (m.nickname || m.full_name || m.name) : 'Someone';
+  };
 
   // Row delete confirmation dialog
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -213,8 +229,11 @@ export default function TodayPanel({
   }, [loadData]);
 
   // Compute panel buckets
+  const { mine, given } = splitTasks(tasks, actor?.id);
+  const givenSorted = sortGiven(given);
+  const targets = giveTargets(team, actor?.id);
   const panelData = buildTodayPanel({
-    tasks,
+    tasks: mine,
     doneRows,
     today: todayDate,
   });
@@ -248,6 +267,7 @@ export default function TodayPanel({
     setFormWeekdays([1]); // default Mon
     setFormMonthDay(1);
     setFormSkipFriday(false);
+    setFormGiveTo('');
     setFormError('');
     setShowForm(true);
   };
@@ -264,6 +284,7 @@ export default function TodayPanel({
     setFormWeekdays(Array.isArray(task.repeat_weekdays) ? task.repeat_weekdays : []);
     setFormMonthDay(task.repeat_month_day || 1);
     setFormSkipFriday(!!task.skip_friday);
+    setFormGiveTo(task.given_by === actor?.id ? task.member_id : '');
     setFormError('');
     setShowForm(true);
     setMenuTaskId(null);
@@ -305,6 +326,40 @@ export default function TodayPanel({
     }
     if (formContentId && formContentId.length > 60) {
       setFormError('Content ID must be at most 60 characters');
+      return;
+    }
+
+    // N199: give a task to someone (one time only) or change a task I gave
+    if (formGiveTo) {
+      if (!formDueDate && formDueTime) {
+        setFormError('Pick a date for the time');
+        return;
+      }
+      const args = {
+        receiverId: formGiveTo,
+        title: titleTrimmed,
+        note: formNote ? formNote.trim() : null,
+        dueDate: formDueDate || null,
+        dueTime: formDueDate && formDueTime ? formDueTime : null,
+        contentId: formContentId ? formContentId.trim() : null,
+      };
+      setFormBusy(true);
+      try {
+        const { data, error } =
+          editingTask && editingTask.given_by === actor?.id
+            ? await updateGivenTask(editingTask.id, args)
+            : await giveTask(args);
+        if (error) {
+          setFormError(error.message || 'Failed to save task');
+        } else {
+          setTasks((prev) => (editingTask ? prev.map((t) => (t.id === data.id ? data : t)) : [data, ...prev]));
+          closeForm();
+        }
+      } catch (err) {
+        setFormError(err.message || 'Unexpected error occurred');
+      } finally {
+        setFormBusy(false);
+      }
       return;
     }
 
@@ -350,6 +405,7 @@ export default function TodayPanel({
       } else {
         const newTask = {
           id: `demo-${Date.now()}`,
+          member_id: actor?.id,
           status: 'open',
           stopped: false,
           created_at: new Date().toISOString(),
@@ -491,6 +547,39 @@ export default function TodayPanel({
     }
   };
 
+  // N199: return a given task with a reason
+  const handleReturnTask = async () => {
+    if (!returnTarget) return;
+    const why = returnReason.trim();
+    if (!why) {
+      showActionError('Please write why you are returning it');
+      return;
+    }
+    setReturnBusy(true);
+    const { data, error } = await returnGivenTask(returnTarget.id, why.slice(0, GIVEN_REASON_MAX));
+    setReturnBusy(false);
+    if (error) {
+      showActionError(error.message || 'Failed to return task');
+      return;
+    }
+    setTasks((prev) => prev.map((t) => (t.id === data.id ? data : t)));
+    setReturnTarget(null);
+    setReturnReason('');
+  };
+
+  // N199: cancel a task I gave
+  const handleCancelGiven = async () => {
+    if (!cancelGivenTarget) return;
+    const id = cancelGivenTarget.id;
+    setCancelGivenTarget(null);
+    const { error } = await cancelGivenTask(id);
+    if (error) {
+      showActionError(error.message || 'Failed to cancel task');
+      return;
+    }
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+  };
+
   // Render a task row
   const renderRow = (item, isDoneSection = false) => {
     const { task } = item;
@@ -538,6 +627,12 @@ export default function TodayPanel({
             {item.time && (
               <span className="rounded bg-white/[0.06] px-1.5 py-0.2 text-[10px] font-mono text-zinc-400">
                 {item.time.slice(0, 5)}
+              </span>
+            )}
+
+            {task.given_by && (
+              <span className="rounded border border-violet-500/25 bg-violet-500/10 px-1.5 text-[10px] font-medium text-violet-300" title="This task was given to you">
+                From {nameOf(task.given_by)}
               </span>
             )}
 
@@ -595,6 +690,20 @@ export default function TodayPanel({
 
             {menuTaskId === task.id && (
               <div className="absolute right-0 top-7 z-20 w-36 rounded-xl border border-white/[0.1] bg-panel2 py-1 shadow-2xl backdrop-blur-md">
+                {task.given_by ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuTaskId(null);
+                      setReturnReason('');
+                      setReturnTarget(task);
+                    }}
+                    className="flex w-full items-center px-3 py-1.5 text-left text-[12px] text-amber-300 hover:bg-white/[0.08]"
+                  >
+                    Return task
+                  </button>
+                ) : (
+                <>
                 <button
                   type="button"
                   onClick={() => openEditForm(task)}
@@ -621,6 +730,8 @@ export default function TodayPanel({
                 >
                   Delete
                 </button>
+                </>
+                )}
               </div>
             )}
           </div>
@@ -709,6 +820,33 @@ export default function TodayPanel({
             />
           </div>
 
+          {/* Give to (N199) */}
+          {(!editingTask || editingTask.given_by === actor?.id) && (
+            <div>
+              <label className="block text-[11px] text-zinc-400 mb-1">
+                Give to {editingTask ? '*' : '(optional)'}
+              </label>
+              <select
+                value={formGiveTo}
+                onChange={(e) => {
+                  setFormGiveTo(e.target.value);
+                  if (e.target.value) setFormRepeatKind('none');
+                }}
+                className={inputBase}
+              >
+                {!editingTask && <option value="">- Myself -</option>}
+                {targets.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nickname ? `${m.full_name} (${m.nickname})` : m.full_name}
+                  </option>
+                ))}
+              </select>
+              {formGiveTo && (
+                <div className="mt-1 text-[10px] text-zinc-500">One-time task. It shows in both lists and {nameOf(formGiveTo)} is notified.</div>
+              )}
+            </div>
+          )}
+
           {/* Note */}
           <div>
             <div className="flex justify-between text-[11px] text-zinc-400 mb-1">
@@ -769,6 +907,7 @@ export default function TodayPanel({
           </div>
 
           {/* Repeat Kind */}
+          {!formGiveTo && (
           <div>
             <label className="block text-[11px] text-zinc-400 mb-1">Repeat</label>
             <select
@@ -782,6 +921,7 @@ export default function TodayPanel({
               <option value="monthly">Every month</option>
             </select>
           </div>
+          )}
 
           {/* Repeat Kind options */}
           {formRepeatKind === 'daily' && (
@@ -908,6 +1048,53 @@ export default function TodayPanel({
             </div>
           )}
 
+          {/* Given to others (N199) */}
+          {givenSorted.length > 0 && (
+            <div>
+              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                Given to others ({givenSorted.length})
+              </div>
+              <div className="space-y-1.5">
+                {givenSorted.slice(0, 15).map((t) => {
+                  const st = givenState(t);
+                  return (
+                    <div key={t.id} className="rounded-xl border border-white/[0.04] p-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className={`text-[13px] ${st === 'done' ? 'text-zinc-500 line-through' : 'text-zinc-100'}`}>{t.title}</div>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
+                            <span>To {nameOf(t.member_id)}</span>
+                            {t.due_date && <span>· {t.due_date}{t.due_time ? ` ${t.due_time.slice(0, 5)}` : ''}</span>}
+                            {st === 'open' && <span className="rounded bg-sky-500/10 px-1.5 text-sky-300">Open</span>}
+                            {st === 'done' && (
+                              <span className="rounded bg-emerald-500/10 px-1.5 text-emerald-300">
+                                Done{t.done_at ? ` ${new Date(t.done_at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}
+                              </span>
+                            )}
+                            {st === 'returned' && <span className="rounded bg-amber-500/10 px-1.5 text-amber-300">Returned</span>}
+                          </div>
+                          {st === 'returned' && t.return_reason && (
+                            <div className="mt-1 text-[11px] text-amber-200/80">Reason: {t.return_reason}</div>
+                          )}
+                        </div>
+                        {st !== 'done' && (
+                          <div className="flex shrink-0 gap-2 text-[11px]">
+                            <button type="button" onClick={() => openEditForm(t)} className="text-sky-400 hover:underline">
+                              {st === 'returned' ? 'Reassign' : 'Edit'}
+                            </button>
+                            <button type="button" onClick={() => setCancelGivenTarget(t)} className="text-rose-400 hover:underline">
+                              Cancel
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Section 3: Done today */}
           {panelData.doneToday.length > 0 && (
             <div>
@@ -984,6 +1171,44 @@ export default function TodayPanel({
             </span>
           </div>
           {panelBody}
+        </div>
+      )}
+
+      {cancelGivenTarget && (
+        <ConfirmDialog
+          title="Cancel given task"
+          message={`Cancel "${cancelGivenTarget.title}"? ${nameOf(cancelGivenTarget.member_id)} will be told.`}
+          confirmLabel="Cancel task"
+          danger
+          onConfirm={handleCancelGiven}
+          onCancel={() => setCancelGivenTarget(null)}
+        />
+      )}
+      {returnTarget && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4" onClick={() => !returnBusy && setReturnTarget(null)}>
+          <div className="w-full max-w-sm rounded-2xl border border-white/[0.1] bg-panel p-4" onClick={(e) => e.stopPropagation()}>
+            <div className="text-[14px] font-semibold text-zinc-100">Return task</div>
+            <div className="mt-1 text-[12px] text-zinc-400">
+              &quot;{returnTarget.title}&quot; goes back to {nameOf(returnTarget.given_by)} with your reason.
+            </div>
+            <textarea
+              value={returnReason}
+              onChange={(e) => setReturnReason(e.target.value)}
+              rows={3}
+              maxLength={GIVEN_REASON_MAX}
+              placeholder="Why are you returning it?"
+              className={`${inputBase} mt-3`}
+              autoFocus
+            />
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" className={`${btnGhost} text-[12px] py-1.5 px-3`} onClick={() => setReturnTarget(null)} disabled={returnBusy}>
+                Back
+              </button>
+              <button type="button" className={`${btnPrimary} text-[12px] py-1.5 px-4`} onClick={handleReturnTask} disabled={returnBusy}>
+                {returnBusy ? 'Returning...' : 'Return task'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
