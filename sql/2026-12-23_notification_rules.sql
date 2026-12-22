@@ -1,5 +1,5 @@
+-- already run live (confirmed by the owner on 2026-12-23)
 -- N200: notification rules (replaces notify_content_update; notify_content_insert is NOT changed)
--- NOT RUN YET (written 23 Dec 2026). Run in Supabase SQL Editor. After running, change this line to "-- already run live on <date>".
 -- Before: every status move told every credited person (and Owner/Managers at some steps).
 -- Now only: (1) YOUR TURN (the person who must act next), (2) WORK RETURNED to you, (3) PROBLEMS (On Hold, Dropped,
 -- Re-Shoot, and coming back from On Hold / Dropped) to all crew credited on the content, (4) PUBLISH TIME changed to the crew,
