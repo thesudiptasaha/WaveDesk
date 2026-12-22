@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WaveDesk</string>
+    <!-- The ONLY place that holds the website address. If the site moves to a new domain, change it here and build a new APK. -->
+    <string name="app_url">https://wavedesk-manager.vercel.app</string>
+</resources>

@@ -1,0 +1,10 @@
+# Android build output and private files. NEVER commit a keystore (signing key).
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+captures/

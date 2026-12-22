@@ -5,6 +5,9 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 23 Dec 2026 - N201 Android app project
+- New folder `android/`: a small Android project (plain Java, no extra libraries) whose only screen is a WebView on the live site. Sign-in is kept, file upload works, other sites open in the phone browser, an offline message shows. Icon is the sidebar logo (`app/icon.svg`). `android/README.md` explains build (Android Studio), the signing key (never in the repo), install and limits (no push notifications, printing may not work). Not build-tested here: Android tools could not be downloaded in the workspace. No SQL, no web code change.
+
 ## 23 Dec 2026 - N200 Notification rules
 - Database only: `notify_content_update` now tells only the person whose turn it is, the person work came back to, the crew on problems (On Hold, Dropped, Re-Shoot) and the crew when the publish time changes. Rules are in `docs/migration/business-rules.md`. SQL `sql/2026-12-23_notification_rules.sql` tested on a local PostgreSQL stub; the owner must run it in Supabase. No app code change.
 
