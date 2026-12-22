@@ -7,7 +7,7 @@ Written 22 Dec 2026. WaveDesk today = Next.js frontend + Supabase (Postgres, RLS
 2. `feature-catalog.md` — every page and feature, who sees it, where the code is. This is the acceptance checklist.
 3. `business-rules.md` — statuses, who may do what, permissions, roles, calculations, DB-trigger rules, reports, time zone. **The most important file.**
 4. `api-contract.md` — every call the browser makes today and the proposed REST/WebSocket endpoint; migration order and risks.
-5. `data-model.md` — exact database structure (generated from the live export; see "Pending" below). Until it exists use `docs/schema-reference.md` (with its 22 Dec update) and the files in `sql/`.
+5. `data-model.md` — exact database structure, GENERATED from the live export of 22 Dec 2026 (`live/live-schema-public.json`): 20 tables with columns, constraints, indexes, row rules, triggers, all function names and the realtime tables. Function source text is in the JSON. Storage buckets/policies are still pending (QUERY 2 result not received).
 6. `docs/architecture-django-transition.md` — Django/Rust architecture reasoning.
 7. Source of truth in code: `lib/core.js` (rules), `utils/constants.js`, `utils/features.js`, `services/*` (all data access), `sql/*.sql` (every database change, each marked "already run live").
 
