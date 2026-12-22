@@ -221,3 +221,12 @@ Tabs and who sees them (`lib/setup.js setupTabsFor`): Channels, Templates, Shows
 - Receiver: can only mark it done or open (database trigger locks all other fields), cannot delete it; can RETURN it with a required reason (max 500). A returned task leaves his list and shows to the giver as "Returned" with the reason.
 - Giver: can edit, reassign (also after a return) or cancel until it is done; a done task cannot be changed or cancelled and stays in both lists (cleaned after 30 days like other done tasks).
 - Notifications (existing notifications table): receiver on new/updated/cancelled; giver on done and on return; the previous receiver when the task is reassigned.
+
+## Notification rules (N200, replaces "everyone credited hears every status move")
+Database trigger `notify_content_update` (the person who made the change is never notified):
+1. Your turn, by the NEW status: Script Submitted -> script approvers and Owner/Managers; Ready for Shoot -> camera operator, producer, production manager, presenter; Assign Editor -> holders of "Assign Video Editor"; Editing -> the video editor; Video Review -> video reviewers and Owner/Managers; Ready to Publish -> the assigned publisher (all Publisher-role holders if none is assigned) and Owner/Managers; Photo Card Requested -> graphic designers; Photo Card In Review -> card approvers and the requester.
+2. Work returned: Script Submitted -> Draft tells the writer; Video Review -> Editing tells the video editor (with the revision note); Photo Card In Review -> Designing tells the designer (with the correction note).
+3. Problems: moves to On Hold, Dropped, Re-Shoot, and coming back from On Hold or Dropped tell every person credited on the content (with the reason when there is one).
+4. Publish time changed (not Draft, Published, Dropped, not Photo Cards) tells every credited person.
+5. "You were assigned as ..." is unchanged. Tasks given to you (N199) and new notices (the Notices badge) are separate.
+Nobody is notified for Shooting, Scheduled, Published and the other moves.

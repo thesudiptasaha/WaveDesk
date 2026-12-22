@@ -1,5 +1,5 @@
+-- already run live (confirmed by the owner on 2026-12-23)
 -- N199: tasks given by one member to another (extends personal_tasks)
--- NOT RUN YET (written 23 Dec 2026). Run in Supabase SQL Editor. After running, change this line to "-- already run live on <date>".
 -- What it does: adds given_by / returned_at / return_reason to personal_tasks; the receiver stays the owner row (member_id),
 -- the giver can read it; four functions do the giving, editing, cancelling and returning; notifications go through the existing
 -- notifications table. Own tasks and repeating tasks are not changed. Check results are printed at the end.

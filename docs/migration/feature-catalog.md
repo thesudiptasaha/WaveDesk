@@ -31,6 +31,7 @@ EXPLAINER, LIVE, RECORDED LIVE, SOT, PACKAGE (= STORY), SHOW, PODCAST (N181–N1
 * **Rundown type tabs** (N197): All, Explainer, Live, Package, Short (UNCUT + SOT + short clips due), Show / Podcast, Photo Card, with counts; `lib/rundownTabs.js`.
 * **Notices in the sidebar** (N198): item under Rundown with a red unread count; the header button shows only when the sidebar is off.
 * **Give a task to someone** (N199): in the Today's work panel "Give to" on a new task; one person, one time only; shows in both lists; the receiver ticks it done (the giver is notified) or returns it with a reason; the giver edits, reassigns or cancels until it is done; a done task stays visible to both. SQL `sql/2026-12-23_given_tasks.sql`, `lib/givenTasks.js`.
+* **Notification rules** (N200): only your turn, work returned to you, problems (On Hold, Dropped, Re-Shoot) and publish time changes reach the crew; see business-rules.md. SQL `sql/2026-12-23_notification_rules.sql`.
 * **Scripts**: TipTap editor (bold, underline, highlight, headings none; italic OFF), paste keeps bold/highlight; auto line-spacing fit for A4 print; page-end markers; script conflict warning; duration = words/130.
 * **Crew & credits**: 22 roles, PersonPicker (type to find anyone, even outside the role list), default editing crew, external crew without login (invite by WhatsApp message, public confirm/decline page), crew notices for podcasts.
 * **Production**: planned vs actual shoot times, shoot location suggestions, Files delivered/Problem/Problem fixed/Files received, production notes.
