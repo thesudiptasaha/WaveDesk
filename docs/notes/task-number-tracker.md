@@ -120,4 +120,4 @@ N132–N135 পরীক্ষা পাস ("everything okay", ৮ নভেম
 - Bulk schedule দিয়ে নতুন কনটেন্ট বানালে (INSERT) এডিটিং ক্রুর ডিফল্ট ফিল হয় না। ব্যবহারকারী: "পরে ভেবে করব"।
 - On Hold কনটেন্টে `shoot_finished_at` না থাকলে Production ট্যাবের সবুজ গ্লো থাকে না (ছোট ফাঁক)।
 - নতুন Owner/Manager তৈরির পর তার রোল টিক Team মডালে হাতে দিতে হবে।
-| N195 | Documentation catch-up for the Rust/Django conversion: docs/migration/ (README, business-rules, api-contract, feature-catalog, decisions-log, live-schema export tool), schema-reference update, run-live marks on 16 SQL files, open-tasks and START-HERE refreshed. No code, no SQL | (pending) |
+| N195 | Documentation catch-up for the Rust/Django conversion: docs/migration/ (README, business-rules, api-contract, feature-catalog, decisions-log, live-schema export tool), schema-reference update, run-live marks on 16 SQL files, open-tasks and START-HERE refreshed. No code, no SQL | 9e43533 |
