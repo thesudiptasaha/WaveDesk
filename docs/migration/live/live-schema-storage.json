@@ -1,0 +1,76 @@
+{
+    "buckets": [
+        {
+            "id": "avatars",
+            "public": true,
+            "file_size_limit": 1048576,
+            "allowed_mime_types": [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ]
+        },
+        {
+            "id": "documents",
+            "public": true,
+            "file_size_limit": 52428800,
+            "allowed_mime_types": null
+        }
+    ],
+    "storage_policies": [
+        {
+            "name": "Anyone can read reference documents",
+            "roles": [
+                "public"
+            ],
+            "using": "(bucket_id = 'documents'::text)",
+            "command": "SELECT",
+            "with_check": null
+        },
+        {
+            "name": "nw_avatar_delete",
+            "roles": [
+                "authenticated"
+            ],
+            "using": "((bucket_id = 'avatars'::text) AND (name = ((((my_org_id())::text || '/'::text) || (my_member_id())::text) || '.jpg'::text)))",
+            "command": "DELETE",
+            "with_check": null
+        },
+        {
+            "name": "nw_avatar_insert",
+            "roles": [
+                "authenticated"
+            ],
+            "using": null,
+            "command": "INSERT",
+            "with_check": "((bucket_id = 'avatars'::text) AND (name = ((((my_org_id())::text || '/'::text) || (my_member_id())::text) || '.jpg'::text)))"
+        },
+        {
+            "name": "nw_avatar_select",
+            "roles": [
+                "authenticated"
+            ],
+            "using": "(bucket_id = 'avatars'::text)",
+            "command": "SELECT",
+            "with_check": null
+        },
+        {
+            "name": "nw_avatar_update",
+            "roles": [
+                "authenticated"
+            ],
+            "using": "((bucket_id = 'avatars'::text) AND (name = ((((my_org_id())::text || '/'::text) || (my_member_id())::text) || '.jpg'::text)))",
+            "command": "UPDATE",
+            "with_check": "((bucket_id = 'avatars'::text) AND (name = ((((my_org_id())::text || '/'::text) || (my_member_id())::text) || '.jpg'::text)))"
+        },
+        {
+            "name": "nw_documents_insert_active",
+            "roles": [
+                "authenticated"
+            ],
+            "using": null,
+            "command": "INSERT",
+            "with_check": "((bucket_id = 'documents'::text) AND i_am_active())"
+        }
+    ]
+}

@@ -813,3 +813,18 @@ Full source text is in `docs/migration/live/live-schema-public.json` (key `funct
 | work_report | p_from timestamp with time zone, p_to timestamp with time zone | TABLE(kind text, person text, content_id text, content_uid text, slug_name text, channel text, content_type text, event_at timestamp with time zone, event_by text, approved_at timestamp with time zone, approved_by text, shorts_count integer, script_words integer) | yes |
 
 Sequences: channels_id_seq, contents_id_seq, notifications_id_seq, photo_card_template_history_id_seq, photo_card_templates_id_seq, platforms_id_seq, team_members_id_seq
+
+## Storage (from `live/live-schema-storage.json`)
+
+| Bucket | Public | Size limit | Allowed types |
+|---|---|---|---|
+| avatars | True | 1048576 | image/jpeg, image/png, image/webp |
+| documents | True | 52428800 | any |
+
+Policies on `storage.objects`:
+- **Anyone can read reference documents** SELECT (public): (bucket_id = 'documents'::text)
+- **nw_avatar_delete** DELETE (authenticated): ((bucket_id = 'avatars'::text) AND (name = ((((my_org_id())::text || '/'::text) || (my_member_id())::text) || '.jpg'::text)))
+- **nw_avatar_insert** INSERT (authenticated): ((bucket_id = 'avatars'::text) AND (name = ((((my_org_id())::text || '/'::text) || (my_member_id())::text) || '.jpg'::text)))
+- **nw_avatar_select** SELECT (authenticated): (bucket_id = 'avatars'::text)
+- **nw_avatar_update** UPDATE (authenticated): ((bucket_id = 'avatars'::text) AND (name = ((((my_org_id())::text || '/'::text) || (my_member_id())::text) || '.jpg'::text)))
+- **nw_documents_insert_active** INSERT (authenticated): ((bucket_id = 'documents'::text) AND i_am_active())
