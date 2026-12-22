@@ -46,6 +46,7 @@ import { isPublishRowIncluded, upsertPublishRow } from '../lib/publish';
 import { isPostRowIncluded, upsertPostRow } from '../lib/post';
 import { PublishPage } from '../components/ui/PublishPage';
 import { SetupPage } from '../components/ui/SetupPage';
+import { RundownClock } from '../components/ui/RundownClock';
 import { setupTabsFor } from '../lib/setup';
 import { ReportsPage } from '../components/ui/ReportsPage';
 import { fetchPodcasts, createPodcast, updatePodcast } from '../services/podcastService';
@@ -3561,6 +3562,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           <div className="flex-1 min-w-0">
             <div className="mb-4 relative flex flex-col items-center">
           <h1 className="text-[22px] font-semibold tracking-tight text-white text-center">RUNDOWN</h1>
+          <RundownClock />
           <div className="w-full flex justify-end mt-2 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2">
           <span className="text-[13px] text-zinc-500">
             {visible.length} item{visible.length === 1 ? '' : 's'} · {formatRangeLabel(range)}

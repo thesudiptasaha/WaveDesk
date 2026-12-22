@@ -139,7 +139,7 @@ export function BlurInput({ value, onCommit, disabled = false, placeholder, type
    The Setup page wraps the old pop-up forms in it. Children get false again, so a pop-up opened from inside stays a pop-up. */
 export const ModalInlineContext = createContext(false);
 
-export function ModalShell({ title, subtitle, onClose, children, footer, wide = false, full = false }) {
+export function ModalShell({ title, subtitle, onClose, children, footer, wide = false, full = false, drawer = false }) {
   const inline = useContext(ModalInlineContext);
   if (inline) {
     return (
@@ -153,6 +153,32 @@ export function ModalShell({ title, subtitle, onClose, children, footer, wide = 
           {footer ? <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] bg-black/20 px-5 py-4">{footer}</div> : null}
         </div>
       </ModalInlineContext.Provider>
+    );
+  }
+  if (drawer) {
+    /* A side drawer from the right, with the same look as the content drawer. */
+    return (
+      <div className="fixed inset-0 z-[60]">
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+        <aside className="absolute right-0 top-0 flex h-full w-full max-w-[580px] flex-col border-l border-white/[0.08] bg-black/60 shadow-2xl shadow-black backdrop-blur-xl lg:w-[94vw] lg:max-w-[1600px]">
+          <header className="flex items-start justify-between gap-3 border-b border-white/[0.06] px-4 pb-3 pt-3 sm:px-5 lg:px-6">
+            <div className="min-w-0">
+              <h2 className="truncate text-[20px] font-black tracking-tight text-white lg:text-[22px]">{title}</h2>
+              {subtitle ? <p className="mt-0.5 text-[12.5px] text-zinc-500">{subtitle}</p> : null}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="drawer-close-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-300 ring-1 ring-red-400/30 transition hover:bg-red-500 hover:text-white"
+              aria-label="Close"
+            >
+              <Icon name="x" className="h-4 w-4" />
+            </button>
+          </header>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-5 lg:p-0">{children}</div>
+          {footer ? <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] bg-black/30 px-4 py-3 sm:px-5 lg:px-6">{footer}</div> : null}
+        </aside>
+      </div>
     );
   }
   return (

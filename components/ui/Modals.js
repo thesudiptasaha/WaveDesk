@@ -1,10 +1,14 @@
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { Icon, LockIcon } from './Icons';
 import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, Field, SelectBox, ModalShell, Toggle, FullScreenCard, BlurInput, ConfirmDialog } from './Shared';
 import { RoleBadge, DesignationPill } from './Badges';
 import { PersonSelect } from './PersonPicker';
+import { ScriptPaperHeader } from './ScriptPaperHeader';
+import { isFeatureEnabled } from '../../utils/features';
+import { scriptToPlainText, normalizeEditorHtml } from '../../utils/scriptRich';
 import {
   DEFAULT_CHANNELS, CONTENT_TYPES, CONTENT_TYPE_HINT, PLATFORMS, PERMISSIONS, ROLE_LIST, ACCESS_LIST, ROLE_LABEL,
   isManager, isOwner, can, toLocalInput, fromLocalInput, formatDay, formatTime, 
@@ -22,6 +26,27 @@ import { resizeToJpeg } from '../../utils/helpers';
 import { fetchAllPages } from '../../utils/fetchAll';
 import { fetchNextNumber } from '../../services/podcastService';
 import { sortPodcasts, parseSeasonEpisode } from '../../lib/podcasts';
+
+const ScriptEditor = dynamic(() => import('./ScriptEditor'), { ssr: false });
+
+/* The script area of the New Content form: the same script paper and editor as the content drawer.
+   Pasting from Word or the web keeps bold, underline and highlights. */
+function NewScriptPaper({ f, set, team, actor }) {
+  const rich = isFeatureEnabled('rich_editor');
+  const previewRow = { channel: f.channel, title: f.title, slug_name: f.slug_name, writer: f.writer || (actor ? actor.full_name : ''), content_uid: '', script_saved_at: new Date().toISOString(), content_type: f.content_type, script: f.script };
+  return (
+    <div className="script-paper">
+      <ScriptPaperHeader row={previewRow} team={team} />
+      <div className="script-paper-body">
+        {rich ? (
+          <ScriptEditor placeholder="Paste or write the script…" value={f.script} onChange={(v) => set('script', v)} printRow={previewRow} team={team} />
+        ) : (
+          <textarea value={scriptToPlainText(f.script)} onChange={(e) => set('script', e.target.value)} className="script-paper-textarea" placeholder="Paste or write the script…" />
+        )}
+      </div>
+    </div>
+  );
+}
 
 function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate, photoTemplates = [], platforms = PLATFORMS, onRunAction, notify, initialType = '', podcasts = [] }) {
   const conceptMembers = eligibleMembers(team, 'role_concept_creator');
@@ -61,7 +86,6 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
   const [busy, setBusy] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [conceptTouched, setConceptTouched] = useState(false);
-  const [showScript, setShowScript] = useState(false);
   const [cardMissingText, setCardMissingText] = useState('');
 
   const isCard = typeIsCard(f.content_type);
@@ -183,7 +207,7 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
       writer: hasScript ? f.writer : '',
       presenter_name: hasScript ? f.presenter_name : '',
       multimedia_journalist: f.content_type === 'UNCUT' ? (f.multimedia_journalist || '') : '',
-      script: hasScript ? f.script : '',
+      script: hasScript ? normalizeEditorHtml(f.script) : '',
       ...(isPodcast ? { podcast_id: f.podcast_id, season: parseSeasonEpisode(f.season), episode: parseSeasonEpisode(f.episode) } : {}),
     });
     setBusy(false);
@@ -276,7 +300,7 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
       title="New Content"
       subtitle="Fill in the basics. You can add the rest later."
       onClose={onClose}
-      full
+      drawer
       footer={
         isCard ? (
           <div className="flex flex-col items-end gap-1.5 w-full sm:w-auto">
@@ -601,26 +625,8 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
 
               {(!f.content_type || typeHasScript(f.content_type)) ? (
                 <>
-                  <div className="lg:hidden">
-                    {showScript || f.script ? (
-                      <Field label="Script">
-                        <textarea value={f.script} onChange={(e) => set('script', e.target.value)} rows={6} placeholder="Paste or write the script…" className={`${inputBase} resize-y leading-relaxed`} />
-                      </Field>
-                    ) : (
-                      <button type="button" onClick={() => setShowScript(true)} className="text-[13px] font-medium text-sky-400 transition hover:text-sky-300">
-                        + Add script (optional)
-                      </button>
-                    )}
-                  </div>
-
-                  <Field label="Script" hint="Paste or write the script here. You can also add it later." className="hidden lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
-                    <textarea
-                      value={f.script}
-                      onChange={(e) => set('script', e.target.value)}
-                      placeholder="Paste or write the script…"
-                      className={`${inputBase} w-full leading-relaxed lg:min-h-[160px] lg:flex-1 lg:resize-none`}
-                    />
-                  </Field>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Script <span className="font-normal normal-case tracking-normal text-zinc-600">optional, you can add it later</span></div>
+                  <NewScriptPaper f={f} set={set} team={team} actor={actor} />
                 </>
               ) : null}
             </>

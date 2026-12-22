@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — New Content as a side drawer, Rundown clock (N193, N194, branch richform)
+
+- The New Content form now opens as a side drawer from the right, with the same look and width as the content drawer (ModalShell has a `drawer` option).
+- Its script area is the same script paper and editor as the Editorial tab (header, page breaks, page summary). The script is saved as the editor's text with its formatting, exactly as when it is edited in the drawer. When the rich editor feature is off, a plain box is shown as before.
+- Pasting from Word, Google Docs or a web page keeps bold, underline and highlights. A pasted text with a background colour becomes a highlight (white and transparent are ignored). This also applies to the drawer editor. Italic is not part of the script editor (it was switched off earlier), so pasted italic becomes normal text.
+- Rundown page: under the RUNDOWN heading the page shows today's date and the live time with seconds, in Bangladesh Standard Time (BST, Asia/Dhaka), whatever the time zone of the computer. Only the small clock part redraws each second.
+- No SQL.
+
 ## 22 Dec 2026 — Slim Post-Production table, Export & Backup in Reports, Setup page (N191, N192, branch postpage2)
 
 - Post-Production table now has four columns: Publish time with Status and Duration (the duration is the estimate from the script), Slug Name with the channel, type and ID like the Rundown, Credits (Writer, Presenter, Voice Artist, Video Editor), and Action. The files, notes, revision reason, title and thumbnail text are in the drawer (click the row).

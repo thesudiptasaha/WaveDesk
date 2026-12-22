@@ -109,6 +109,25 @@ const PageBreaksExtension = Extension.create({
   },
 });
 
+/* True when a pasted element has a real background colour (Word and web pages mark highlights this way), not white or transparent.
+   Examples: 'yellow' -> true; 'rgb(255, 255, 0)' -> true; '' -> false; 'transparent' -> false; '#fff' -> false; 'white' -> false */
+function hasHighlightBackground(el) {
+  const bg = String((el && el.style && (el.style.backgroundColor || el.style.background)) || '').trim().toLowerCase();
+  if (!bg || bg === 'transparent' || bg === 'inherit' || bg === 'initial' || bg === 'none' || bg === 'window') return false;
+  if (['white', '#fff', '#ffffff', 'rgb(255, 255, 255)', 'rgb(255,255,255)'].includes(bg)) return false;
+  return true;
+}
+
+/* Highlight that also reads pasted text with a background colour (Word, Google Docs, web pages) as a highlight. */
+const ScriptHighlight = Highlight.extend({
+  parseHTML() {
+    return [
+      { tag: 'mark' },
+      { tag: 'span', getAttrs: (el) => (hasHighlightBackground(el) ? {} : false) },
+    ];
+  },
+});
+
 export default function ScriptEditor({ value, onChange, onBlur, autoFocus, printRow, team, placeholder = 'Write the script…' }) {
   const isInitialRender = useRef(true);
   const onChangeRef = useRef(onChange);
@@ -230,7 +249,7 @@ export default function ScriptEditor({ value, onChange, onBlur, autoFocus, print
         trailingNode: false,
         listKeymap: false,
       }),
-      Highlight.configure({ multicolor: false }),
+      ScriptHighlight.configure({ multicolor: false }),
       PageBreaksExtension,
     ],
     content: scriptToHtml(value),
