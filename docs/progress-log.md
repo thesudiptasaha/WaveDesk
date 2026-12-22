@@ -5,6 +5,9 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 - N197b Documentation consolidation
+- Every decision note that lived only in the Claude Project is now in `docs/notes/` (Photo Cards, Today's work panel, publisher cover, sidebar and team pages, UI style, Work Report, Podcast, N185-N196), plus `WORKING-METHOD-AND-CONTEXT.md` (rules, flow, environment, current state) and `plan-2026-12-22-next-steps.md` (type tabs, notice in sidebar, task assign, notification rules, Android APK). HANDOVER.md has a new top box and first message for any AI; START-HERE and `docs/notes/README.md` have the index. Private business and security notes stay out of the public repo. No code, no SQL.
+
 ## 22 Dec 2026 — N197 Rundown type tabs
 - The Videos | Photo Cards | All switch above the rundown is replaced by type tabs: All, Explainer, Live (Live + Recorded Live), Package, Short (UNCUT + SOT, and any content that has a short clip due on the chosen days), Show / Podcast (Show + Podcast), Photo Card. Each tab shows how many contents the chosen days have (channel, status and search filters apply to the numbers). The choice is saved per user in the browser (`wavedesk.typeTab.<id>`; old saved values videos/cards/all are mapped).
 - A row that is on the rundown only because of short clips (its main video is on another day) shows the clips' On Video Text instead of the slug.

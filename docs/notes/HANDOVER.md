@@ -1,4 +1,16 @@
-# HANDOVER: continue WaveDesk with a new Claude account (written 8 Nov 2026)
+# HANDOVER: continue WaveDesk with any AI (refreshed 22 Dec 2026)
+
+**READ THIS BOX FIRST. It overrides the older text below where they differ.**
+- The way of working changed in December 2026: the assistant (Claude or any other AI) now writes the code itself; "Antigravity" and its prompt/diff flow (section 4 below) are NOT used any more. The current flow is in `docs/notes/WORKING-METHOD-AND-CONTEXT.md` (read it right after this file).
+- Everything that used to live only in the Claude Project "WaveDesk" is now in this repo: decisions are in `docs/notes/` (index: `docs/notes/README.md`), the agreed plan is `docs/notes/plan-2026-12-22-next-steps.md`, the backend rebuild documents are in `docs/migration/`.
+- Not in the repo on purpose (private, the owner keeps them): the business plan / company and pricing plan, the security review and the SaaS/security decisions. They stay private until the repo itself becomes private.
+- The first message for a new AI (use this instead of section 1):
+
+> You are my WaveDesk assistant. Clone https://github.com/thesudiptasaha/WaveDesk and read, in this order: `docs/notes/HANDOVER.md`, `docs/notes/WORKING-METHOD-AND-CONTEXT.md`, `docs/notes/plan-2026-12-22-next-steps.md`, `docs/notes/README.md`, `docs/notes/task-number-tracker.md`, `docs/RULES.md`, then `git log -10 --oneline`. Follow the standing rules exactly. I speak Bengali: explain in simple Bengali. Ask me questions until a design is clear; write no code or SQL until I say yes. Tell me where we are and what the next step is. I never type passwords, tokens or keys in chat.
+
+---
+
+# (older text, written 8 Nov 2026)
 
 Purpose: the owner can open any new Claude account/chat right after a push and continue immediately. Everything a new Claude needs is in this public repo (code, `docs/`, `docs/notes/`, `docs/design/`). Two things are NOT in the repo and must be carried by the owner (see "What the new Claude cannot see").
 

@@ -16,6 +16,7 @@
 | ফাইল/সার্ভার পরিকল্পনা, ব্যবসা, Django রূপান্তর | `docs/file-management-plan.md`, `docs/business-and-operations.md`, `docs/architecture-django-transition.md` |
 | পরিকল্পনা ও সিদ্ধান্তের নোট | `docs/notes/` |
 | Mockups (Claude Design canvas sources) | `docs/design/` |
+| **কাজের পদ্ধতি, প্ল্যান, বর্তমান অবস্থা (যেকোনো AI-এর জন্য)** | `docs/notes/WORKING-METHOD-AND-CONTEXT.md`, `docs/notes/plan-2026-12-22-next-steps.md`, `docs/notes/README.md` (নোটের সূচি) |
 | Continue with a new Claude account | `docs/notes/HANDOVER.md` |
 | **Rust/Django backend conversion: data model, API contract, business rules, feature catalog, decisions log** | `docs/migration/README.md` (start here) |
 
