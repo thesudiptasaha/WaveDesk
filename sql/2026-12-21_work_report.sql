@@ -1,3 +1,5 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
+-- SUPERSEDED by sql/2026-12-22_work_report_v3.sql (the function was replaced; keep this file only as history)
 -- Work report (21 Dec 2026): run once in the Supabase SQL Editor. Adds ONE read-only function; no table or row is changed.
 -- public.work_report(p_from, p_to) returns, for the given time range, two kinds of rows:
 --   kind 'script': one row per script whose FIRST "Script Submitted" step falls in the range.

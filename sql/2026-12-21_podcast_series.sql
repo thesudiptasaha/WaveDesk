@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- Podcast series list, season and episode (21 Dec 2026): run once in the Supabase SQL Editor.
 -- (1) Table podcasts: the list of podcast names (name = what goes into Slug name, default channel, active).
 --     Everyone active in the organization can read it; only the Owner, Managers and Producers can add or change it.

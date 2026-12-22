@@ -1,4 +1,4 @@
-# WaveDesk — মূল ডকুমেন্ট কোথায় ও কাজের ধরন (হালনাগাদ: ২২ নভেম্বর ২০২৬)
+# WaveDesk — মূল ডকুমেন্ট কোথায় ও কাজের ধরন (হালনাগাদ: ২২ ডিসেম্বর ২০২৬)
 
 **মূল ডকুমেন্ট GitHub রিপোর `docs/` ফোল্ডারে** (github.com/thesudiptasaha/wavedesk, ব্রাঞ্চ main; রিপো Public)। ডকুমেন্ট একাধিক জায়গায় রাখা হবে না; বিরোধ হলে GitHub-ই সঠিক। পরিকল্পনার নোট (সিদ্ধান্ত ও ধারণা) `docs/notes/`-এ। শেষ যাচাই-করা কমিট: **630aec2** (N164); N164 pushed (630aec2, tested OK 24 Nov 2026); N165 (ফেজ ২) প্রত্যাহার ও N166-এ রিভার্ট (প্যানেল শুধু ব্যক্তিগত টাস্কের); N167 = favicon (app/icon.svg); N168 = rundown layout tidy (done); N169 = rundown list density (done; ডেপ্লয়ের পর ১৯২০x১০৮০ ও ১৩৬৬x৭৬৮ দুই স্ক্রিনেই চোখে দেখে টেস্ট করতে হবে); N170 = drawer layout (done; ডেপ্লয়ের পর ১৯২০x১০৮০ ও ১৩৬৬x৭৬৮ দুই স্ক্রিনেই চোখে দেখে টেস্ট করতে হবে); N171 = Publisher cover (done; `services/contentService.js` ও `sql/2026-12-12_publisher_cover.sql`, ডেপ্লয়ের পর টেস্ট বাকি); পরবর্তী ব্যবহারযোগ্য নম্বর **N172**। লাইভ: https://wavedesk-manager.vercel.app
 
@@ -17,6 +17,7 @@
 | পরিকল্পনা ও সিদ্ধান্তের নোট | `docs/notes/` |
 | Mockups (Claude Design canvas sources) | `docs/design/` |
 | Continue with a new Claude account | `docs/notes/HANDOVER.md` |
+| **Rust/Django backend conversion: data model, API contract, business rules, feature catalog, decisions log** | `docs/migration/README.md` (start here) |
 
 ## প্রজেক্ট
 Next.js 16.4.6 (App Router) + React 19 + Supabase (RLS, ট্রিগার, Realtime) + Vercel। Vercel প্রজেক্ট `wavedesk`, Supabase প্রজেক্ট `wavedesk`, GitHub `thesudiptasaha/wavedesk`। প্যাকেজ বদল শুধু মালিকের অনুমতিতে, আলাদা কমিটে।
@@ -54,3 +55,9 @@ Draft → Script Submitted → Ready for Shoot → Shooting → Assign Editor �
 
 ## এখন বাকি
 `docs/notes/roadmap.md` দেখুন। সংক্ষেপে: বাইরের ক্রু আমন্ত্রণ ফিচার সম্পন্ন (পাবলিক পেজসহ) → স্ক্রিপ্ট প্রিন্ট ও এডিটর সম্পন্ন (N142, N145, N143, N144; টেস্ট বাকি) → Content type decisions recorded (N146) → content type table refactor (`CONTENT_TYPE_CONFIG`, N147 সম্পন্ন) → DB groundwork records (14 Nov) & Manage Sponsors tick + Sponsors section in drawer left column (N148/N148b সম্পন্ন ও টেস্ট পাস) → Uncut app side (N149/N149b/N149b2 সম্পন্ন ও টেস্ট পাস) → shoot_location field (N150 সম্পন্ন ও টেস্ট পাস) → Photo Card database (✅ সম্পন্ন, ১৬ নভেম্বর) → Photo Card step 1: 3 ticks & Templates page (N151 সম্পন্ন) → Photo Card step 2: PHOTO CARD type, 2-button form & drawer tabs (N152 সম্পন্ন) → Photo Card step 3: step buttons (N153 সম্পন্ন) → Photo Card step 4: rundown switch (N154 সম্পন্ন) → Photo Card step 5: Photo Card Desk page (N155 সম্পন্ন) → Photo Card step 6: Breaking সরানো ও পাবলিশ চেক বন্ধ (N156 সম্পন্ন) → Photo Card step 7: রিকোয়েস্ট ফর্ম (তারিখ/সময় ছাড়া), আসল পাবলিশ সময় ও ওপেন কার্ড চ্যানেলের শীর্ষে পিন্ড (N157 সম্পন্ন) → Photo Card template tracking SQL (N158 সম্পন্ন) → Real-time auto-refresh for all users (N159 সম্পন্ন) → Templates page (N160 সম্পন্ন) → card drawer tidy (N161 সম্পন্ন) → পরবর্তী কাজ মালিকের সাথে আলোচনা করে ঠিক করা হবে (Report page, card preview for approval, in-app card editor, 7 channels folder structure, Next.js security upgrade, notifications for cards)। ব্যবহারকারীর স্থগিত: Bulk schedule পুনর্ভাবনা। ব্যাকআপ রিস্টোর পরীক্ষা মালিকের পরে করার কাজ।
+
+## হালনাগাদ ২২ ডিসেম্বর ২০২৬ (N164–N194 সংক্ষেপ)
+- সর্বশেষ কাজ: N194 (পরবর্তী ফাঁকা নম্বর tracker-এ)। main-এ মার্জ: N189 Production পেজ টেবিল, N190–N191 Post-Production পেজ (৪ কলাম), N192 Setup পেজ (৭ ট্যাব, সাইডবারে একটাই Setup বাটন), N193 নতুন কনটেন্ট ফর্ম ড্রয়ারে (স্ক্রিপ্ট পেপার + এডিটর), N194 রানডাউনে বাংলাদেশ সময়ের তারিখ ও ঘড়ি।
+- Reports একটাই পেজ (ট্যাব: Production Report, Work Report, Export & Backup)। Podcast ধরন, সিরিজ ও ক্রু নোটিশ (N181–N183)। Planned shoot সময় আলাদা (N188)। Publish ট্যাব ফর্ম (N186), ট্যাব নীতি (N187)।
+- Next.js 16.4.6। ২২টা role টিক। SQL ফাইলের "already run live" চিহ্ন এখন সব ফাইলে আছে।
+- Rust/Django রূপান্তরের জন্য সব ডকুমেন্ট `docs/migration/`-এ (ইংরেজিতে)। লাইভ ডেটাবেসের নিখুঁত কাঠামো পেতে মালিককে `docs/migration/tools/export-live-schema.sql` চালিয়ে দুটি JSON ফাইল দিতে হবে।

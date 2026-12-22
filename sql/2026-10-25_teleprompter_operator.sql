@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- ============================================================
 -- 2026-10-25  Teleprompter Operator: new credit for each content + new Role tick
 -- STATUS: run in the Supabase SQL Editor BEFORE the app code is pushed. This file is the record.

@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- N164: personal tasks, Home "Today's work" panel, phase 1
 -- SQL run live on 22 Nov 2026. Checks: tables_with_rls=2, policies=7, triggers=3, cleanup_fn=1.
 -- New tables only. Nothing existing is changed.

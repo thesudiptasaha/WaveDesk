@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- WaveDesk Database Migration: Notice UID & Daily Counter
 -- Date: 2026-10-12
 -- Description:

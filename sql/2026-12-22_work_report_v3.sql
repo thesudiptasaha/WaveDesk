@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- Work report v3 (22 Dec 2026): run once in the Supabase SQL Editor. Same as v2 plus one new result column, script_words (the number of words in the script, used for the estimated duration).
 -- Because the result columns change, the old function is dropped first (nothing else depends on it).
 -- Rollback: run sql/2026-12-21_work_report_v2.sql after 'drop function if exists public.work_report(timestamptz, timestamptz);'.

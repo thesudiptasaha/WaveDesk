@@ -5,6 +5,13 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 22 Dec 2026 — N195 Documentation pack for the Rust/Django conversion
+- New folder `docs/migration/`: `README.md` (index), `business-rules.md` (statuses, action table, permissions, roles, field rules, audit, production/post/publish/photo card/podcast/crew notice/booking rules, reports, realtime, fixed numbers), `api-contract.md` (every Supabase call mapped to proposed endpoints, migration risks and order, direct calls still in app/page.js), `feature-catalog.md`, `decisions-log.md`, `tools/export-live-schema.sql` (read-only export of the live structure; the owner runs it and returns two JSON files so `data-model.md` can be generated exactly).
+- `docs/schema-reference.md` and `schema-snapshot.md`: 22 Dec update (platforms, podcasts, crew_notices, new contents columns, new functions).
+- 16 SQL files without a mark now start with "already run live (confirmed by the owner on 2026-12-22; run date not recorded)"; work_report v1/v2 marked as superseded by v3.
+- `docs/open-tasks.md` status note, `docs/notes/START-HERE-docs-on-github.md` refreshed, `docs/architecture-django-transition.md` addendum for Rust.
+- No application code or database change.
+
 ## 22 Dec 2026 — New Content as a side drawer, Rundown clock (N193, N194, branch richform)
 
 - The New Content form now opens as a side drawer from the right, with the same look and width as the content drawer (ModalShell has a `drawer` option).

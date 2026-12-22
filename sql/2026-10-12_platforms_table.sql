@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- 2026-10-12_platforms_table.sql
 -- Dynamic publish platforms table for team & owner management
 

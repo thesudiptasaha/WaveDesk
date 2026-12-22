@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- Publish tab fields (22 Dec 2026): run once in the Supabase SQL Editor. Adds four plain columns to public.contents.
 --   uploader        text   : who uploads the content (a team member's full name, like publisher/writer)
 --   collaborator    text   : free text (outside guest, channel, partner)

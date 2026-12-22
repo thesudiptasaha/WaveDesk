@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- Production report (22 Dec 2026): run once in the Supabase SQL Editor. Read-only: no table or row is changed.
 -- One function production_report(p_from, p_to) that lists, for the chosen time range, three kinds of events:
 --   'shot'   : the first time a content left Shooting for a later step (shoot finished). If a content has no such step in its

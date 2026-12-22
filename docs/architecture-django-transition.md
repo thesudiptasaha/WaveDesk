@@ -167,3 +167,16 @@ def list_contents(request):
 2. **Phase 2 (Django Core API):** Create the Django backend container. Run `inspectdb` against the Supabase PostgreSQL database to auto-generate exact Django models.
 3. **Phase 3 (Parallel Verification):** Mirror writes and run automated test suites comparing Next.js API outputs with Django Ninja API outputs.
 4. **Phase 4 (Full Switchover):** Point the Next.js frontend to the Django API. Deploy as a unified Docker Compose stack on the office enterprise server.
+
+
+---
+
+## Addendum 22 Dec 2026: Rust as a second backend option
+
+The owner now wants the backend in **Rust and/or Django**. Both fit the same plan because the React frontend and the Postgres database stay; only the layer between them is replaced.
+
+* **Django** (this document): fastest to build, admin panel, ORM migrations, Channels for realtime. Best first target.
+* **Rust** (axum or actix-web + sqlx, tokio, tower-http, jsonwebtoken): speed, small memory, strong typing of the business rules (status and permission enums). More code to write; no admin panel. Good for the real-time and report endpoints once the contract is stable.
+* **Shared contract**: both implement `docs/migration/api-contract.md`; both must enforce `docs/migration/business-rules.md`; data shape comes from `docs/migration/data-model.md` (generated from the live export). A practical path is Django first for everything, Rust later for hot paths behind the same API.
+* Keep Postgres as is (RLS can stay as a second line of defence if the backend connects with the user's JWT claims; otherwise the backend becomes the only gate and RLS is replaced by service-layer checks).
+* Start with `docs/migration/README.md`.

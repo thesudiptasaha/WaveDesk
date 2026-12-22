@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- ============================================================================
 -- WaveDesk Database Migration: Notices Table (N12)
 -- Date: 2026-10-11

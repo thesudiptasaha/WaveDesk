@@ -1,0 +1,43 @@
+# WaveDesk feature catalog (what exists, who sees it, where the code is)
+
+Written 22 Dec 2026 (state after N194). Use it as the acceptance checklist when the backend is rebuilt: every row must still work.
+N-numbers refer to `docs/notes/task-number-tracker.md` (one-line description + commit hash) and `docs/progress-log.md` (details).
+
+## Pages (sidebar order is defined in `lib/sidebar.js` / `components/ui/Sidebar.js`)
+
+| Page | Who sees it | Main code | N |
+|---|---|---|---|
+| Home / Rundown (day list, filter bar, channel pinned rows, publisher blink, live Bangladesh clock) | everyone | `app/page.js`, `components/ui/RundownCards.js`, `RundownClock.js`, `lib/dhakaClock.js` | N135, N168–N169, N194 |
+| Today's work panel (personal tasks, repeating tasks; personal only) | everyone (own data) | `TodayPanel.js`, `services/personalTaskService.js`, `lib/personalTasks*.js` | N164–N166 |
+| Content drawer (5 tabs: Editorial, Production, Post-production, Publish, QC & Audit, Credits) | everyone, buttons by permission | `Drawer.js`, `StepBar.js`, `TabSteps.js` | N112–N132, N170, N186–N188 |
+| New Content (side drawer with script paper + TipTap editor) | can write scripts / request cards | `Modals.js` (`NewContentModal`, `NewScriptPaper`), `ScriptEditor.js`, `ScriptPaperHeader.js` | N193 |
+| Script print A4, Teleprompter | script holders, teleprompter operator | `ScriptPrint.js`, `Teleprompter.js` | N117, N142–N145 |
+| Production page (day table by planned shoot time) | crew, Owner, Manager | `ProductionPage.js`, `lib/productionTable.js` | N172, N189 |
+| Post-Production page | Owner, Manager, post roles, can assign/review video | `PostProductionPage.js`, `lib/post.js` | N190–N191 |
+| Publish page (next 2 h, "Did it go out?", ready not scheduled, published today) | Publishers, Managers, Owner | `PublishPage.js`, `lib/publishPage.js` | N179 |
+| Photo Card Desk | Owner, Managers, people with card ticks | `PhotoCardDesk.js` | N155–N157 |
+| Reports (tabs: Production Report, Work Report, Export & Backup) | Manager, Owner | `ReportsPage.js`, `ProductionReportPage.js`, `WorkReportPage.js`, `services/reportService.js` | N180, N184, N185, N191 |
+| Setup (tabs: Channels, Templates, Shows, Platforms, Sponsors, Team & permissions, External people) | by tab permission | `SetupPage.js`, `lib/setup.js`, `PodcastsPage.js` (embedded) | N192 |
+| Directory (people list) | everyone | `app/page.js` | — |
+| Notices (announcements) + notifications bell | everyone read; Manager write | `NoticeModal.js`, `services/noticeService.js` | N119 etc. |
+| Public booking page `/b/<token>` | anyone with the link | `app/b/`, `BookingInvite.js` | N141–N143 |
+
+## Content types
+EXPLAINER, LIVE, RECORDED LIVE, SOT, PACKAGE (= STORY), SHOW, PODCAST (N181–N183), UNCUT (N149), PHOTO CARD (N151–N162). Rules: `business-rules.md` §2, §9, §10.
+
+## Features by area
+
+* **Scripts**: TipTap editor (bold, underline, highlight, headings none; italic OFF), paste keeps bold/highlight; auto line-spacing fit for A4 print; page-end markers; script conflict warning; duration = words/130.
+* **Crew & credits**: 22 roles, PersonPicker (type to find anyone, even outside the role list), default editing crew, external crew without login (invite by WhatsApp message, public confirm/decline page), crew notices for podcasts.
+* **Production**: planned vs actual shoot times, shoot location suggestions, Files delivered/Problem/Problem fixed/Files received, production notes.
+* **Publish**: publisher cover and take-over, "Did it go out?" question + manager decision, published links per platform, scheduled time, Publish tab form (uploader, collaborator, connections, hashtags, SEO).
+* **Sponsors**: advertisers list, ad placements per content, badges in the rundown, Editorial "Sponsors" section.
+* **Photo cards**: templates per channel with required fields + version history, request → design → review → publish, emergency flag, Photo Card Desk.
+* **Realtime**: auto-refresh for all users, typing protection, catch-up on reconnect.
+* **Themes**: DESIGN STYLE 1 and 2 (2 is default), dark/light each; theme tokens in `utils/theme.js`, `utils/themeStyle1.js`.
+* **Feature flags**: `utils/features.js` (per-customer plans later).
+* **Backup/export**: Excel rundown export, nightly DB backup (GitHub Action).
+* **Demo mode**: runs without Supabase (in-memory), used for local testing.
+
+## Not built yet (decided but waiting)
+See `docs/open-tasks.md` and the roadmap: Graphic Design page, QC & Audit and Credits tab insides, photo-card tabs on the new flow, Photo Card editor (E1, paused), tasks system, Telegram bot plan, YouTube/Facebook views, SaaS/security plan, people-by-id change, italic in the script editor.

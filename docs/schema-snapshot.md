@@ -104,3 +104,8 @@
 | `team_members_legacy` | ১ | ৩২ kB |
 | `content_counters` | ০ | ৮ kB |
 | **মোট** | — | **~৯৪৪ kB** (৫০০ MB ফ্রি সীমার ০.২% মাত্র) |
+
+
+---
+## Update 22 Dec 2026
+This snapshot is historical (22 Nov 2026). The newer tables, columns and functions are listed at the end of `docs/schema-reference.md` ("Update 22 Dec 2026"). The exact current structure comes from the live export in `docs/migration/live/`.

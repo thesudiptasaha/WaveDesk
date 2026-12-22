@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- Planned shoot time for every content type (22 Dec 2026): run once in the Supabase SQL Editor.
 -- Before: shoot_planned_at (planned start) existed only for PODCAST. Now:
 --   * every content type may have a planned start (shoot_planned_at) and a planned finish (shoot_planned_end_at, new column);

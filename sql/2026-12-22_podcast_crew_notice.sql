@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- Podcast crew notices (22 Dec 2026): run once in the Supabase SQL Editor.
 -- (1) contents.shoot_planned_at: the planned shoot date and time (PODCAST only; changing it needs a Manager/Owner,
 --     Producer or Production Manager).

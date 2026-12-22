@@ -1,3 +1,5 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
+-- SUPERSEDED by sql/2026-12-22_work_report_v3.sql (the function was replaced; keep this file only as history)
 -- Work report v2 (21 Dec 2026): run once in the Supabase SQL Editor. Replaces public.work_report (same name, same result columns).
 -- Why: v1 timed out ("canceling statement due to statement timeout") because every content row went through row security
 -- and every status log was opened in full. v2 (a) runs as the function owner, after the Manager/Owner check, so row security

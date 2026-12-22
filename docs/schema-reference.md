@@ -355,3 +355,24 @@ The following public tables are published in the Supabase Realtime publication (
 * `content_ads` (added 19 Nov 2026, record: `sql/2026-11-19_realtime_content_ads.sql`)
 
 *(Note: `personal_tasks` and `personal_task_done` are deliberately NOT in the realtime publication).*
+
+
+---
+
+## Update 22 Dec 2026 (catch-up after N164–N194)
+
+Added since the 22 Nov 2026 text above. The exact current structure is exported from the live database into `docs/migration/live/` (see `docs/migration/tools/export-live-schema.sql`); where this text and the export differ, the export wins.
+
+### New tables
+* **`platforms`** (`sql/2026-10-12_platforms_table.sql`): `id` bigint identity PK, `organization_id` uuid FK organizations (cascade), `name` text NOT NULL, `code` text NOT NULL, `created_at`. Index `idx_platforms_org`. RLS on (org members read; Owner/Manager write).
+* **`podcasts`** (`sql/2026-12-21_podcast_series.sql`): `id` uuid PK, `organization_id` uuid NOT NULL FK, `name` text NOT NULL (1–24 chars), `default_channel` text, `active` boolean default true, `created_at`. Unique `(organization_id, lower(name))`. RLS: read org; write Owner/Manager/Producer.
+* **`crew_notices`** (`sql/2026-12-22_podcast_crew_notice.sql`): `id` uuid PK, `organization_id` FK, `content_id` text NOT NULL, `role_key` text (set_designer | light_designer | makeup_artist | graphic_designer), `person_name` text, `shoot_planned_at` timestamptz, `late` boolean, `source` ('auto'|'manual'), `created_by` text, `created_at`. Index `(content_id, role_key)`.
+
+### New columns on `contents`
+`podcast_id` (uuid FK podcasts, restrict), `season` int ≥1, `episode` int ≥1 (unique per podcast+season+episode except Dropped); `shoot_planned_at`, `shoot_planned_end_at` (timestamptz, planned shoot); `uploader`, `collaborator`, `publisher_note` (text), `connected_uids` (jsonb array, default `[]`). The `content_type` check constraint `contents_content_type_valid` now also allows PODCAST.
+
+### New or replaced functions and triggers
+`podcast_next_number(podcast_id)`; `work_report(p_from, p_to)` version 3 (adds `script_words`; the v1/v2 files are history); `production_report(p_from, p_to)`; trigger functions `contents_podcast_guard`, `contents_crew_plan_guard` (who may set planned shoot times), `contents_crew_notice` (creates crew notices and notifications). Earlier additions not listed in the 22 Nov text: `personal_tasks`/`personal_task_done` (listed above), publisher cover rules (`sql/2026-12-12_publisher_cover.sql`).
+
+### Honest limits of these documents
+The base tables (organizations, team_members, contents, channels, notifications...) were created before the `sql/` folder existed, so the database cannot be rebuilt by replaying `sql/` files alone. Only the live export is a complete and exact description. See `docs/migration/README.md`.

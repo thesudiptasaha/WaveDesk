@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-22; the exact run date was not recorded)
 -- Podcast content type (21 Dec 2026): run once in the Supabase SQL Editor.
 -- (1) The content type rule now allows 'PODCAST'.
 -- (2) A PODCAST has no script approval: it may go straight from Draft to Ready for Shoot, done by a Manager/Owner or by a person

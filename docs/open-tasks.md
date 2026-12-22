@@ -2,6 +2,8 @@
 
 Master documents live in docs/ in this repo. The Claude Project holds only a pointer.
 
+> **Status note, 22 Dec 2026:** the list below grew over many weeks and some items are old. Current state: N189–N194 are merged to main (Production page table, Post-Production page, Setup page, New Content drawer, Bangladesh clock). The current ordered backlog is: (1) owner runs `docs/migration/tools/export-live-schema.sql` and returns the two JSON files; (2) Preview tests of N189–N194; (3) QC & Audit and Credits tab insides (tab principle N187); (4) photo-card tabs on the new flow; (5) Graphic Design page; (6) move every direct Supabase call out of `app/page.js` into `services/` (migration step 1 in `docs/migration/api-contract.md`); (7) people-by-id change; (8) italic in the script editor (only if asked). Older items below stay as history until each is re-checked.
+
 ## ০. এখন প্রথমে (সুপারিশকৃত ক্রম — ৬ মাস Supabase/Vercel ফ্রি চালানোর শর্তে)
 0. ~~🚨 Real-time auto-refresh for everyone~~ ✅ **N159 সম্পন্ন ও লাইভে পরীক্ষিত (২১ নভেম্বর):** একটি স্থিতিশীল চ্যানেল `newsroom-<org.id>`, ব্যাচড রো রিফেচ (২৫০ms), ৩০ সেকেন্ড `updated_at` ক্যাচ-আপ, টাইপিং প্রটেকশন, স্ক্রিপ্ট কনফ্লিক্ট রেজোলিউশন, `contents.updated_at` ট্রিগার ও পাবলিকেশনে `content_ads` (মালিক কর্তৃক পরীক্ষিত OK)।
 1. ~~ডেটাবেসের আকার মাপা~~ ✅ **সম্পন্ন (১১ অক্টোবর):** মোট আকার মাত্র ~৯৪৪ kB (৫০০ MB সীমার ০.২% মাত্র); ২০ জন টিম সদস্য, ২৯টি কনটেন্ট, ৭৫৬টি নোটিফিকেশন। ৫ মাস+ নির্বিঘ্নে ফ্রি চলবে।
