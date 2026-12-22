@@ -45,6 +45,7 @@ import {
 import { isProductionRowIncluded, upsertProductionRow } from '../lib/production';
 import { isPublishRowIncluded, upsertPublishRow } from '../lib/publish';
 import { isPostRowIncluded, upsertPostRow } from '../lib/post';
+import { RUNDOWN_TABS, normalizeTabKey, rundownHeadline, typeInTab, rowInTab, tabCounts } from '../lib/rundownTabs';
 import { canSeeWritersPage, isWriterRowIncluded, upsertWriterRow } from '../lib/writers';
 import { PublishPage } from '../components/ui/PublishPage';
 import { SetupPage } from '../components/ui/SetupPage';
@@ -664,7 +665,7 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [rows, setRows] = useState([]);
   const [actorId, setActorId] = useState(null);
   const [range, setRange] = useState({ start: today, end: today });
-  const [cardView, setCardView] = useState('videos');
+  const [typeTab, setTypeTab] = useState('all');
   const [channelFilter, setChannelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -859,17 +860,15 @@ function NewsroomApp({ authUser, onSignOut }) {
   useEffect(() => {
     if (!actor?.id) return;
     try {
-      const stored = window.localStorage.getItem(`wavedesk.cardView.${actor.id}`);
-      if (stored === 'videos' || stored === 'cards' || stored === 'all') {
-        setCardView(stored);
-      }
+      const stored = window.localStorage.getItem(`wavedesk.typeTab.${actor.id}`);
+      if (stored) setTypeTab(normalizeTabKey(stored));
     } catch (e) {}
   }, [actor?.id]);
-  const changeCardView = (nextView) => {
-    setCardView(nextView);
+  const changeTypeTab = (nextTab) => {
+    setTypeTab(nextTab);
     if (!actor?.id) return;
     try {
-      window.localStorage.setItem(`wavedesk.cardView.${actor.id}`, nextView);
+      window.localStorage.setItem(`wavedesk.typeTab.${actor.id}`, nextTab);
     } catch (e) {}
   };
 
@@ -2802,13 +2801,12 @@ function NewsroomApp({ authUser, onSignOut }) {
   }, [staffTeam, actorId]);
 
   /* ---------------- derived rows ---------------- */
-  const visible = useMemo(() => {
+  /* Rows of the chosen days, channel, status and search, before the type tab is applied (the tab counts come from here). */
+  const rangeRows = useMemo(() => {
     const q = search.trim().toLowerCase();
     const endExclusive = addDays(range.end, 1);
     return rows
       .filter((r) => {
-        if (cardView === 'videos' && typeIsCard(r.content_type)) return false;
-        if (cardView === 'cards' && !typeIsCard(r.content_type)) return false;
         if (!isComplete(r)) return false;
         const d = new Date(cardEffectiveTime(r));
         if (d >= range.start && d < endExclusive) return true;
@@ -2831,17 +2829,17 @@ function NewsroomApp({ authUser, onSignOut }) {
         }
       return new Date(rowTimeIn(a, range.start, endExclusive) || 0) - new Date(rowTimeIn(b, range.start, endExclusive) || 0);
       });
-  }, [rows, range, channelFilter, statusFilter, search, channels, cardView]);
+  }, [rows, range, channelFilter, statusFilter, search, channels]);
+  const visible = useMemo(() => {
+    const endExclusive = addDays(range.end, 1);
+    return rangeRows.filter((r) => rowInTab(r, typeTab, range.start, endExclusive));
+  }, [rangeRows, range, typeTab]);
   /* Parking Zone: On Hold content + incomplete content. */
   const parked = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows
       .filter(isParked)
-      .filter((r) => {
-        if (cardView === 'videos' && typeIsCard(r.content_type)) return false;
-        if (cardView === 'cards' && !typeIsCard(r.content_type)) return false;
-        return true;
-      })
+      .filter((r) => typeInTab(r, typeTab))
       .filter((r) => channelFilter === 'all' || r.channel === channelFilter)
       .filter((r) => statusFilter === 'all' || r.status === statusFilter)
       .filter((r) => !q || [r.slug_name, r.title, ...ROLE_LIST.map((rl) => r[rl.field]), r.content_uid, r.channel, r.thumbnail_text, r.shoot_location, r.card_source, ...(r.card_fields ? Object.values(r.card_fields).filter((v) => typeof v === 'string') : [])].some((v) => String(v || '').toLowerCase().includes(q)))
@@ -2851,7 +2849,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         if (b.scheduled_publish_time) return 1;
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       });
-    }, [rows, channelFilter, statusFilter, search, cardView]);
+    }, [rows, channelFilter, statusFilter, search, typeTab]);
 
   const bin = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -2863,20 +2861,18 @@ function NewsroomApp({ authUser, onSignOut }) {
   /* Pinned "Did it go out?" rows: publishCheckState is active. They ignore range, search and statusFilter, but obey channelFilter. */
   const pinnedRows = useMemo(() => {
     return rows.filter((r) => {
-      if (cardView === 'videos' && typeIsCard(r.content_type)) return false;
-      if (cardView === 'cards' && !typeIsCard(r.content_type)) return false;
+      if (!typeInTab(r, typeTab)) return false;
       if (!isComplete(r)) return false;
       if (publishCheckState(r, nowTick) === null) return false;
       if (channelFilter !== 'all' && r.channel !== channelFilter) return false;
       return true;
     });
-  }, [rows, nowTick, channelFilter, cardView]);
+  }, [rows, nowTick, channelFilter, typeTab]);
 
   const pinnedIds = useMemo(() => new Set(pinnedRows.map((r) => r.id)), [pinnedRows]);
 
   /* Open cards: open Photo Cards carried over from creation day through today. */
-  const openCardRows = useMemo(() => {
-    if (cardView === 'videos') return [];
+  const openCardsAll = useMemo(() => {
     const q = search.trim().toLowerCase();
     const endExclusive = addDays(range.end, 1);
     return rows
@@ -2892,7 +2888,16 @@ function NewsroomApp({ authUser, onSignOut }) {
         if (!q) return true;
         return [r.slug_name, r.title, ...ROLE_LIST.map((rl) => r[rl.field]), r.content_uid, r.channel, r.thumbnail_text, r.shoot_location, r.card_source, ...(r.card_fields ? Object.values(r.card_fields).filter((v) => typeof v === 'string') : [])].some((v) => String(v || '').toLowerCase().includes(q));
       });
-  }, [rows, cardView, range, nowTick, channelFilter, statusFilter, search]);
+  }, [rows, range, nowTick, channelFilter, statusFilter, search]);
+  const openCardRows = useMemo(() => (typeTab === 'all' || typeTab === 'card' ? openCardsAll : []), [openCardsAll, typeTab]);
+
+  /* Number shown on every type tab: contents of the chosen days (plus open Photo Cards carried over). */
+  const typeTabCounts = useMemo(() => {
+    const endExclusive = addDays(range.end, 1);
+    const seen = new Set(rangeRows.map((r) => r.id));
+    const extra = openCardsAll.filter((r) => !seen.has(r.id));
+    return tabCounts([...rangeRows, ...extra], range.start, endExclusive);
+  }, [rangeRows, openCardsAll, range]);
 
   const openCardIds = useMemo(() => new Set(openCardRows.map((r) => r.id)), [openCardRows]);
 
@@ -3485,43 +3490,21 @@ function NewsroomApp({ authUser, onSignOut }) {
               </select>
               <Icon name="chevronDown" className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
             </div>
-            <div className="inline-flex rounded-full border border-white/[0.1] bg-white/[0.04] p-0.5 text-[12px] font-medium" role="group" aria-label="Content view">
-              <button
-                type="button"
-                onClick={() => changeCardView('videos')}
-                className={`rounded-full px-3 py-1 transition ${
-                  cardView === 'videos'
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-zinc-300 hover:text-white'
-                }`}
-                aria-pressed={cardView === 'videos'}
-              >
-                Videos
-              </button>
-              <button
-                type="button"
-                onClick={() => changeCardView('cards')}
-                className={`rounded-full px-3 py-1 transition ${
-                  cardView === 'cards'
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-zinc-300 hover:text-white'
-                }`}
-                aria-pressed={cardView === 'cards'}
-              >
-                Photo Cards
-              </button>
-              <button
-                type="button"
-                onClick={() => changeCardView('all')}
-                className={`rounded-full px-3 py-1 transition ${
-                  cardView === 'all'
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-zinc-300 hover:text-white'
-                }`}
-                aria-pressed={cardView === 'all'}
-              >
-                All
-              </button>
+            <div className="flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-white/[0.1] bg-white/[0.04] p-0.5 text-[12px] font-medium" role="group" aria-label="Content type">
+              {RUNDOWN_TABS.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => changeTypeTab(t.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition ${
+                    typeTab === t.key ? 'bg-white text-black font-semibold shadow-sm' : 'text-zinc-300 hover:text-white'
+                  }`}
+                  aria-pressed={typeTab === t.key}
+                >
+                  <span>{t.label}</span>
+                  <span className={`text-[10.5px] tabular-nums ${typeTab === t.key ? 'text-zinc-600' : 'text-zinc-500'}`}>{typeTabCounts[t.key] || 0}</span>
+                </button>
+              ))}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -3780,10 +3763,10 @@ function NewsroomApp({ authUser, onSignOut }) {
                             </div>
                             <div className="flex items-center gap-1.5">
                               <div
-                                title={r.slug_name || ''}
+                                title={rundownHeadline(r, range.start, addDays(range.end, 1)).text || ''}
                                 className="uppercase text-[15px] max-[1439px]:text-[14px] font-bold tracking-wide text-white px-1 -ml-1 break-words line-clamp-2 w-full min-w-[150px]"
                               >
-                                {r.slug_name || 'NO SLUG...'}
+                                {rundownHeadline(r, range.start, addDays(range.end, 1)).text || 'NO SLUG...'}
                               </div>
                               {r.is_script_locked && typeHasScript(r.content_type) ? <LockIcon message="Script locked" className="h-4 w-4 shrink-0 text-white" /> : null}
                             </div>

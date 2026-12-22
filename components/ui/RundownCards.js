@@ -18,6 +18,7 @@ import {
 import { LockIcon } from './Icons';
 import { episodeTag } from '../../lib/podcasts';
 import { StatusBadge, TypeBox, IdBox, AdBadge, OpenTag } from './Badges';
+import { rundownHeadline } from '../../lib/rundownTabs';
 import { StaffCell } from './StaffAssignSelect';
 import { ActionButtons } from './Shared';
 
@@ -91,7 +92,7 @@ export function PhoneCard({ r, range, team, actor, patchRow, notify, onOpen, onR
 
         <div className="flex items-start gap-1.5">
           <div className="break-words uppercase text-[19px] font-extrabold leading-tight tracking-wide text-white">
-            {r.slug_name || 'NO SLUG...'}
+            {rundownHeadline(r, range.start, addDays(range.end, 1)).text || 'NO SLUG...'}
             {episodeTag(r) ? <span className="ml-2 align-middle rounded-md bg-indigo-500/20 px-1.5 py-0.5 text-[11px] font-bold tracking-normal text-indigo-300">{episodeTag(r)}</span> : null}
           </div>
           {r.is_script_locked && typeHasScript(r.content_type) ? (
@@ -180,7 +181,7 @@ export function PhoneRow({ r, range, alt, onToggle, ads, checkState, flash, show
       </div>
       <div className="flex-1 min-w-0 py-1.5 pr-1 flex flex-col justify-center">
         <div className="truncate uppercase text-[14px] font-extrabold tracking-wide text-white">
-          {r.slug_name || 'NO SLUG...'}
+          {rundownHeadline(r, range.start, addDays(range.end, 1)).text || 'NO SLUG...'}
             {episodeTag(r) ? <span className="ml-1.5 align-middle rounded-md bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-bold tracking-normal text-indigo-300">{episodeTag(r)}</span> : null}
         </div>
         <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
