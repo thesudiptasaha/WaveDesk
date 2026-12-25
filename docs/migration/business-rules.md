@@ -242,3 +242,11 @@ Database trigger `notify_content_update` (the person who made the change is neve
 4. Publish time changed (not Draft, Published, Dropped, not Photo Cards) tells every credited person.
 5. "You were assigned as ..." is unchanged. Tasks given to you (N199) and new notices (the Notices badge) are separate.
 Nobody is notified for Shooting, Scheduled, Published and the other moves.
+
+## Production page (N203)
+* Day = Dhaka calendar day. **To shoot** = contents whose shoot state is waiting (Ready for Shoot), shooting (Shooting) or re-shoot (Re-Shoot) plus shoot entries with status planned/shooting; Dropped and On Hold are left out. Order: group `today` (planned or started today, by time), `older` (earlier days, earliest first), `future` (nearest first), `notime` (last).
+* **Production log** = contents with shoot state shot / files pending / file problem whose shoot start (else finish) is inside the chosen day range, plus shoot entries with status shot in the range. Sorted by shot time and numbered 1..n; a count per type (content type, or the entry kind) is shown. **Files follow-up** = files-pending / file-problem contents shot before the range start. One shoot is in one list only.
+* Time range presets: Today, Yesterday, Last 7 days (today and the 6 days before), Custom (from, to).
+* **Shoot entries** (table `shoot_entries`): kind audition / own_video / test / other; status planned -> shooting -> shot, or cancelled; crew by member id (presenter, camera operator, producer, production manager); `converted_content_id` is set when a content was made from it. Read: every active member of the organisation. Insert/update: `can_manage_shoots()` = active staff who is Owner, Manager, Producer, Production Manager or Camera Operator. Delete: Owner/Manager. "Make content" is offered to Owner, Manager, Producer, Production Manager (database rule: only they may set the planned shoot time).
+* `production_report()` may be run by `is_manager()` or `can_manage_shoots()`.
+* Default "Only mine": off for Owner, Manager, Producer, Production Manager; on for everybody else.

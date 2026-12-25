@@ -58,9 +58,17 @@ export const PRODUCTION_POST_SHOOT_STATUSES = [
   'Scheduled',
 ];
 
+/* Production page (N203): kinds of shoot that have no content (shoot_entries.kind) */
+export const SHOOT_ENTRY_KINDS = [
+  { id: 'audition', label: 'Audition' },
+  { id: 'own_video', label: 'Own video' },
+  { id: 'test', label: 'Test shoot' },
+  { id: 'other', label: 'Other' },
+];
+
 export const PRODUCTION_LABELS = {
   pageTitle: 'Production',
-  pageSubtitle: 'The shoot plan of each day, in the order of the planned time',
+  pageSubtitle: 'What to shoot, what was shot, and the files that are still to follow',
   backToRundown: 'Back to Rundown',
   allChannels: 'All Channels',
   onlyMine: 'Only mine',
@@ -81,6 +89,48 @@ export const PRODUCTION_LABELS = {
     overdue: { title: 'Planned earlier, not shot yet', empty: '' },
     followup: { title: 'Still open from earlier days', empty: '' },
     day: { title: 'Shoots', empty: 'No shoots planned for this day.' },
+  },
+  board: {
+    presets: [
+      { id: 'today', label: 'Today' },
+      { id: 'yesterday', label: 'Yesterday' },
+      { id: 'last7', label: 'Last 7 days' },
+      { id: 'custom', label: 'Custom' },
+    ],
+    toShoot: { title: 'To shoot', empty: 'Nothing is waiting to be shot.' },
+    groups: { today: 'Today', older: 'Earlier days, not shot yet', future: 'Coming up', notime: 'No time set' },
+    log: { title: 'Production log', titleToday: "Today's production", empty: 'Nothing was shot in this time range.' },
+    followup: { title: 'Files follow-up', subtitle: 'Shot before this time range, files still to come' },
+    report: { title: 'Daily Production Report', open: 'Show report', close: 'Hide report' },
+    stats: { toShoot: 'To shoot', shootingNow: 'Shooting now', shot: 'Shot in this range', followup: 'Files to follow up' },
+    cols: { no: 'No.', time: 'Time', shoot: 'Shoot', type: 'Type', crew: 'Crew', steps: 'Steps', files: 'Files', productionManager: 'Production Manager', producer: 'Producer', writer: 'Writer', presenter: 'Presenter' },
+    addEntry: 'Add shoot entry',
+    makeContent: 'Make content',
+    contentMade: 'Content made',
+    cancelShoot: 'Cancel shoot',
+    startShoot: 'Start shoot',
+    finishShoot: 'Finish shoot',
+    edit: 'Edit',
+    noPlay: 'No script to play',
+    entryTag: 'No content',
+  },
+  entry: {
+    addTitle: 'Add shoot entry',
+    editTitle: 'Edit shoot entry',
+    subtitle: 'A shoot that has no content yet: an audition, an own video or a test shoot. You can make a content from it later.',
+    kind: 'Kind',
+    title: 'Title',
+    titlePlaceholder: 'Audition: new presenters',
+    titleRequired: 'Write a title (up to 200 characters)',
+    start: 'Planned start',
+    end: 'Planned end',
+    endBeforeStart: 'The end is before the start',
+    location: 'Location',
+    locationPlaceholder: 'Studio 2',
+    note: 'Note',
+    notePlaceholder: 'Anything the crew should know',
+    add: 'Add shoot',
+    delete: 'Delete entry',
   },
   sections: {
     waiting: {

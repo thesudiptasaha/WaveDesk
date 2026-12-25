@@ -49,6 +49,9 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | podcasts | select; insert; update | `GET/POST/PATCH /podcasts` | write: M, Producer |
 | podcast_next_number (RPC) | rpc | `GET /podcasts/{id}/next-number` → `{season, episode}` | members |
 | crew_notices | select by content ids; insert (manual) | `GET /crew-notices?content_ids=`, `POST /crew-notices` | M, Producer, Production Manager |
+| shoot_entries (N203) | select (active members); insert/update (`can_manage_shoots()`); delete (Owner/Manager) | `GET/POST/PATCH/DELETE /shoot-entries` (`GET ?from=` = open ones plus those from that day) | read: members; write: M, Producer, Production Manager, Camera Operator |
+| contents (production range, N203) | select where `shoot_started_at` in a day range | `GET /production/shot?from=&to=` | members |
+| contents.script (single) | select one column | `GET /contents/{id}/script` | members |
 | personal_tasks, personal_task_done | CRUD + tick + stop | `/me/tasks` (GET/POST), `/me/tasks/{id}` (PATCH/DELETE), `/me/tasks/{id}/done/{date}` (PUT/DELETE), `/me/tasks/{id}/stop` | self only (RLS owner) |
 | personal_tasks (given tasks, N199) | RPC `give_task`, `update_given_task`, `cancel_given_task`, `return_given_task` | `/me/tasks/give` (POST), `/me/tasks/{id}/given` (PATCH/DELETE), `/me/tasks/{id}/return` (POST) | giver reads rows with `given_by` = me; receiver only ticks done (database trigger locks the other fields) |
 | cleanup_my_task_history (RPC) | rpc | `POST /me/tasks/cleanup` | self |
@@ -56,7 +59,7 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | get_booking_by_token / answer_booking (RPC, **anonymous**) | public page `/b/<token>` | `GET /public/bookings/{token}`, `POST /public/bookings/{token}/answer {answer}` | no login; rate-limit |
 | external_home / external_script / answer_my_booking (RPC, N202) | rpc; external login only | `GET /me/external/home`, `GET /me/external/contents/{id}/script`, `POST /me/external/bookings/{id}/answer {answer}` | signed-in external person (matched by login email); sees only credited contents |
 | work_report (RPC) | rpc `{p_from,p_to}` | `GET /reports/work?from=&to=` | M |
-| production_report (RPC) | rpc | `GET /reports/production?from=&to=` | M |
+| production_report (RPC) | rpc | `GET /reports/production?from=&to=` | M, Producer, Production Manager, Camera Operator (N203) |
 | storage: avatars (public bucket) | upload / public URL of own picture | `PUT /me/avatar` → URL | self |
 | storage: documents (public bucket today, insert/update/delete policies for signed-in users) | upload / public URL (services/storageService.js) | `POST /files` (multipart) , `GET /files/{id}/url` | members of the org |
 | Auth | sign in/up, sign out, update password/email, session | `/auth/login`, `/auth/logout`, `/auth/password`, `/auth/email` | — |

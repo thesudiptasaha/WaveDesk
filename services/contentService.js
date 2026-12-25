@@ -45,6 +45,7 @@ const PRODUCTION_ROW_COLUMNS = [
   'is_script_locked',
   'production_manager',
   'producer',
+  'writer',
   'presenter_name',
   'set_designer',
   'camera_operator',
@@ -130,17 +131,26 @@ export async function fetchProductionRows(orgId) {
   return { data: merged, demo: false, error: null };
 }
 
+/** The script text of one content (the Production page rows do not carry it; needed for "Play script" in the table). Returns { data: string, error }. */
+export async function fetchContentScript(contentId) {
+  if (!supabase) return { data: '', error: null };
+  const { data, error } = await supabase.from('contents').select('script').eq('id', contentId).maybeSingle();
+  return { data: (data && data.script) || '', error };
+}
+
 /**
- * Production day table (N189): video-shoot contents whose planned start or actual start falls on one Dhaka day (YYYY-MM-DD).
- * Dropped contents are left out; Published ones stay (the day may be in the past).
+ * The shoots that were really shot in a day range (Production page, "Today's production" log, N203): contents whose shoot started
+ * from the first day to the last day (both Dhaka days, YYYY-MM-DD, inclusive).
+ * Dropped contents are left out; Published ones stay (the range may be in the past).
  */
-export async function fetchProductionDay(orgId, dayYmd) {
+export async function fetchProductionRange(orgId, startYmd, endYmd) {
   if (!supabase) return { data: [], demo: true, error: null };
-  if (!orgId || !dayYmd) return { data: [], demo: false, error: null };
-  const start = new Date(`${dayYmd}T00:00:00+06:00`);
-  if (Number.isNaN(start.getTime())) return { data: [], demo: false, error: null };
+  if (!orgId || !startYmd || !endYmd) return { data: [], demo: false, error: null };
+  const start = new Date(`${startYmd}T00:00:00+06:00`);
+  const last = new Date(`${endYmd}T00:00:00+06:00`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(last.getTime()) || last < start) return { data: [], demo: false, error: null };
   const s = start.toISOString();
-  const e = new Date(start.getTime() + 24 * 60 * 60 * 1000).toISOString();
+  const e = new Date(last.getTime() + 24 * 60 * 60 * 1000).toISOString();
   const res = await fetchAllPages(() =>
     supabase
       .from('contents')
@@ -148,7 +158,8 @@ export async function fetchProductionDay(orgId, dayYmd) {
       .or(`organization_id.eq.${orgId},organization_id.is.null`)
       .in('content_type', PRODUCTION_CONTENT_TYPES)
       .neq('status', 'Dropped')
-      .or(`and(shoot_planned_at.gte.${s},shoot_planned_at.lt.${e}),and(shoot_started_at.gte.${s},shoot_started_at.lt.${e})`)
+      .gte('shoot_started_at', s)
+      .lt('shoot_started_at', e)
       .order('id', { ascending: true })
   );
   if (res.error) return { data: [], demo: false, error: res.error };

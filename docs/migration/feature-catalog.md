@@ -12,7 +12,7 @@ N-numbers refer to `docs/notes/task-number-tracker.md` (one-line description + c
 | Content drawer (5 tabs: Editorial, Production, Post-production, Publish, QC & Audit, Credits) | everyone, buttons by permission | `Drawer.js`, `StepBar.js`, `TabSteps.js` | N112–N132, N170, N186–N188 |
 | New Content (side drawer with script paper + TipTap editor) | can write scripts / request cards | `Modals.js` (`NewContentModal`, `NewScriptPaper`), `ScriptEditor.js`, `ScriptPaperHeader.js` | N193 |
 | Script print A4, Teleprompter | script holders, teleprompter operator | `ScriptPrint.js`, `Teleprompter.js` | N117, N142–N145 |
-| Production page (day table by planned shoot time) | crew, Owner, Manager | `ProductionPage.js`, `lib/productionTable.js` | N172, N189 |
+| Production page (To shoot list with the 5 step buttons, production log of a time range, files follow-up, shoot entries, daily report) | crew, Owner, Manager; entries: Owner, Manager, Producer, Production Manager, Camera Operator | `ProductionPage.js`, `ShootEntryForm.js`, `lib/productionBoard.js`, `lib/productionTable.js`, `services/shootEntryService.js` | N172, N189, N203 |
 | Post-Production page | Owner, Manager, post roles, can assign/review video | `PostProductionPage.js`, `lib/post.js` | N190–N191 |
 | Publish page (next 2 h, "Did it go out?", ready not scheduled, published today) | Publishers, Managers, Owner | `PublishPage.js`, `lib/publishPage.js` | N179 |
 | Writers page (My scripts / All writers' scripts; stages Returned, Draft, Waiting, Approved) | members with the Research & Script Writer role tick | `WritersPage.js`, `lib/writers.js` | N196 |

@@ -48,7 +48,7 @@ function NewScriptPaper({ f, set, team, actor }) {
   );
 }
 
-function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate, photoTemplates = [], platforms = PLATFORMS, onRunAction, notify, initialType = '', podcasts = [] }) {
+function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate, photoTemplates = [], platforms = PLATFORMS, onRunAction, notify, initialType = '', podcasts = [], prefill = null, extraFields = null, onCreated = null }) {
   const conceptMembers = eligibleMembers(team, 'role_concept_creator');
   const writerMembers = eligibleMembers(team, 'role_research_script_writer');
   const multimediaMembers = eligibleMembers(team, 'role_multimedia_journalist');
@@ -81,10 +81,12 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
     podcast_id: '',
     season: '',
     episode: '',
+    /* Make content from a shoot entry (N203): title, slug and presenter start filled in */
+    ...(prefill ? { title: prefill.title || '', slug_name: prefill.slug_name || '', presenter_name: prefill.presenter_name || '' } : {}),
   });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [slugTouched, setSlugTouched] = useState(false);
+  const [slugTouched, setSlugTouched] = useState(!!(prefill && prefill.slug_name));
   const [conceptTouched, setConceptTouched] = useState(false);
   const [cardMissingText, setCardMissingText] = useState('');
 
@@ -209,9 +211,13 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
       multimedia_journalist: f.content_type === 'UNCUT' ? (f.multimedia_journalist || '') : '',
       script: hasScript ? normalizeEditorHtml(f.script) : '',
       ...(isPodcast ? { podcast_id: f.podcast_id, season: parseSeasonEpisode(f.season), episode: parseSeasonEpisode(f.episode) } : {}),
+      ...(extraFields || {}),
     });
     setBusy(false);
-    if (ok) onClose();
+    if (ok) {
+      if (onCreated) await onCreated(ok);
+      onClose();
+    }
   };
 
   const handleSaveCard = async (mode) => {

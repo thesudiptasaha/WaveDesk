@@ -732,6 +732,8 @@ function NewsroomApp({ authUser, onSignOut }) {
     return (productionRowsRef.current || []).find((r) => r.id === id) || (publishRowsRef.current || []).find((r) => r.id === id) || (postRowsRef.current || []).find((r) => r.id === id) || (writerRowsRef.current || []).find((r) => r.id === id) || null;
   }, []);
   const [newContentType, setNewContentType] = useState('');
+  /* Make content from a shoot entry on the Production page (N203): { prefill, extra, onDone } */
+  const [newFrom, setNewFrom] = useState(null);
   const [showDirectory, setShowDirectory] = useState(false);
     const [theme, setTheme] = useState('dark');
   useEffect(() => {
@@ -3212,7 +3214,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       else if (publishFor) setPublishFor(null);
       else if (reasonFor) setReasonFor(null);
       else if (selectedId) setSelectedId(null);
-      else if (showNew) { setShowNew(false); setNewContentType(''); }
+      else if (showNew) { setShowNew(false); setNewContentType(''); setNewFrom(null); }
       else if (showCardDesk) setShowCardDesk(false);
       else if (showAddPlatform) setShowAddPlatform(false);
       else if (showDirectory) setShowDirectory(false);
@@ -3643,6 +3645,8 @@ function NewsroomApp({ authUser, onSignOut }) {
             onOpen={setSelectedId}
             onRun={runAction}
             onPatchRow={patchRow}
+            notify={notify}
+            onMakeContent={(prefill, extra, onDone) => { setNewFrom({ prefill, extra, onDone }); setShowNew(true); }}
           />
         ) : (
         <>
@@ -4225,7 +4229,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         <Icon name="plus" className="h-6 w-6 sm:h-4 sm:w-4" />
         <span className="hidden sm:inline">New Content</span>
       </button>
-      {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); }} onCreate={createContent} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} podcasts={podcasts} /> : null}
+      {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); setNewFrom(null); }} onCreate={createContent} prefill={newFrom ? newFrom.prefill : null} extraFields={newFrom ? newFrom.extra : null} onCreated={newFrom ? newFrom.onDone : null} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} podcasts={podcasts} /> : null}
       {showNotices ? (
         <NoticeModal
           notices={notices}
