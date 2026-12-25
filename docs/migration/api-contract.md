@@ -54,6 +54,7 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | cleanup_my_task_history (RPC) | rpc | `POST /me/tasks/cleanup` | self |
 | bookings | select by content (members); create/revoke via RPC | `GET /contents/{id}/bookings`, `POST /contents/{id}/bookings`, `DELETE /bookings/{id}` | can_manage_externals |
 | get_booking_by_token / answer_booking (RPC, **anonymous**) | public page `/b/<token>` | `GET /public/bookings/{token}`, `POST /public/bookings/{token}/answer {answer}` | no login; rate-limit |
+| external_home / external_script / answer_my_booking (RPC, N202) | rpc; external login only | `GET /me/external/home`, `GET /me/external/contents/{id}/script`, `POST /me/external/bookings/{id}/answer {answer}` | signed-in external person (matched by login email); sees only credited contents |
 | work_report (RPC) | rpc `{p_from,p_to}` | `GET /reports/work?from=&to=` | M |
 | production_report (RPC) | rpc | `GET /reports/production?from=&to=` | M |
 | storage: avatars (public bucket) | upload / public URL of own picture | `PUT /me/avatar` → URL | self |

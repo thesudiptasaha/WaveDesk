@@ -53,6 +53,8 @@ import { RundownClock } from '../components/ui/RundownClock';
 import { setupTabsFor } from '../lib/setup';
 import { ReportsPage } from '../components/ui/ReportsPage';
 import { fetchPodcasts, createPodcast, updatePodcast } from '../services/podcastService';
+import { ExternalHome } from '../components/ui/ExternalHome';
+import { fetchExternalHome } from '../services/externalService';
 import { canManagePodcasts } from '../lib/podcasts';
 
 /* What the Setup page may show to this member (see lib/setup.js). */
@@ -652,6 +654,7 @@ function ScheduleCell({ row, actor, onSchedule }) {
 function NewsroomApp({ authUser, onSignOut }) {
   const today = startOfDay(new Date());
   const [boot, setBoot] = useState({ phase: 'loading', message: '' });
+  const [externalData, setExternalData] = useState(null);
   const [setupBusy, setSetupBusy] = useState(false);
   const [setupError, setSetupError] = useState('');
   const [org, setOrg] = useState(null);
@@ -953,6 +956,17 @@ function NewsroomApp({ authUser, onSignOut }) {
     }
     if (!orgs || orgs.length === 0) {
     if (authRef.current && authRef.current.id) {
+        /* N202: an external person (login email on his external record) sees only his own home page. */
+        const ext = await fetchExternalHome();
+        if (!ext.error && ext.data && ext.data.state === 'ok') {
+          setExternalData(ext.data);
+          setBoot({ phase: 'external', message: '' });
+          return;
+        }
+        if (!ext.error && ext.data && ext.data.state === 'inactive') {
+          setBoot({ phase: 'noaccess', message: 'Your access has been switched off. Please contact your Owner or a Manager.' });
+          return;
+        }
         setBoot({ phase: 'noaccess', message: `${authRef.current.email} is not on any team yet. Ask your Owner or a Manager to add this email in Team, then sign in again.` });
         return;
       }
@@ -2749,8 +2763,16 @@ function NewsroomApp({ authUser, onSignOut }) {
     const cleanPatch = { ...patch };
     delete cleanPatch.member_type;
     delete cleanPatch.role;
-    delete cleanPatch.email;
     delete cleanPatch.auth_user_id;
+    /* Login email: only the Owner or a Manager (also enforced in the database). */
+    if (!isManager(actor)) delete cleanPatch.email;
+    if (cleanPatch.email !== undefined && cleanPatch.email !== null) {
+      cleanPatch.email = String(cleanPatch.email).trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanPatch.email)) {
+        notify('Check the email', 'error');
+        return false;
+      }
+    }
     ACCESS_LIST.forEach((a) => {
       delete cleanPatch[a.key];
     });
@@ -3250,6 +3272,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       </FullScreenCard>
     );
   }
+  if (boot.phase === 'external' && externalData) return <ExternalHome initial={externalData} onSignOut={onSignOut} />;
   if (boot.phase === 'setup') return <SetupScreen onCreate={setupOrg} busy={setupBusy} error={setupError} />;
 
   const lockedCount = actor && !isManager(actor) ? PERMISSIONS.filter((p) => !actor[p.key]).length : 0;

@@ -191,6 +191,16 @@ Table `notifications` (member_id, content_id, message, read, created_at). Create
 
 External people (no login) are invited with `create_booking(content_id, member_id, role_field, starts_at, place, note)` → returns a secret code; only its **sha256 hash** is stored. The public page `/b/<token>` calls `get_booking_by_token` and `answer_booking(token, 'confirm'|'decline')` as an anonymous user; the link is valid until 23:59 Asia/Dhaka of the booking date; the script is returned only for presenter and voice-over bookings. `revoke_booking(id)`. Create/revoke only for `can_manage_externals` (Owner, Manager, Producer, Production Manager). No direct table writes from the browser (RLS read-only for org members).
 
+### 12b. External login and own home page (N202)
+
+* An external person may have a login email (`team_members.email`, still never `auth_user_id`, never access ticks). Only the Owner or a Manager sets or changes it (`guard_team_members` + insert policy `team_members_insert_external`). The login itself is made in the auth system (Supabase Authentication) like for staff.
+* `my_member_row()` returns **staff only** (`member_type = 'staff'`). Therefore `my_org_id()`, `my_member_id()`, `i_am_active()`, `is_manager()` are empty/false for an external login and every row rule stays closed: he cannot read contents, team, notices, channels, notifications.
+* The external person is matched by the verified email of his login (`my_external_row()`), never by a stored link.
+* `external_home()` returns: the person, the organisation name and the contents of his organisation where his full name (case/space-insensitive) is in any of the 22 crew slots: id, uid, slug, title, channel, status, type, planned shoot start/end, place, publish time, his roles, `show_script`, his latest open booking (status sent/confirmed/declined, can_answer = not expired). `is_past` = status Published or Dropped. Max 300 items.
+* `external_script(content_id)`: the script only if he is the presenter or the voice-over artist on that content (same rule as the public booking page).
+* `answer_my_booking(booking_id, 'confirmed'|'declined')`: only his own booking, not revoked/superseded/expired; sets status, notifies the inviter (same text as `answer_booking`).
+* Inactive external -> "access switched off". Unknown email -> the normal "not on the team" message.
+
 ## 13. Sponsors / advertisers
 
 `advertisers` (org-level list) and `content_ads` (placements on a content: ad type, status, etc.). Ad types: spoken, intro_clip, outro_clip, logo_dog, l_shape, caption, other. Ad statuses start at agreed → added … (`AD_STATUSES`). Writes need `i_can_manage_sponsors()` (Owner/Manager or the can_manage_sponsors tick) — helper `i_am_producer`, trigger `content_ads_touch`. Sponsor and Sponsor type shown on the Publish tab are read from `content_ads`. `content_ads` is in the realtime publication.

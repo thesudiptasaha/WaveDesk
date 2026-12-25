@@ -60,3 +60,7 @@ PersonPicker (hide Owner/Manager from dropdowns unless role ticked, search with 
   - No buttons, cards, title, slug, or other metadata are printed.
   - The content name/title/slug is NEVER shown anywhere on the page or in print.
 - **Completion:** External crew invite feature is fully built across database (`24baef6`), drawer app (`5493d46`), and public page (`app/b/[token]/`).
+
+## N202 (25 Dec 2026): external people can sign in
+Owner decisions: an external person gets his own login (email added by the Owner/Manager by hand). His home page shows basic facts only (title, his role, shoot date/time/place, status, who invited him and the contact; the script only for presenter / voice-over), he may answer "can come / cannot come" and nothing else, and it lists every content where his name is in a crew slot (current and upcoming first, finished ones under "Finished"). Rules and functions: `docs/migration/business-rules.md` section 12b, SQL `sql/2026-12-25_external_login.sql`. The public WhatsApp link (`/b/<token>`) stays and works as before. Not built (possible later): bell messages for external people, a Bangla version of the page.
+

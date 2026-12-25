@@ -1942,6 +1942,7 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
   const [editDesignation, setEditDesignation] = useState('');
   const [editAvatarUrl, setEditAvatarUrl] = useState('');
   const [editNote, setEditNote] = useState('');
+  const [editEmail, setEditEmail] = useState('');
   const [editRoles, setEditRoles] = useState([]);
   const [editBusy, setEditBusy] = useState(false);
 
@@ -1991,6 +1992,7 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
     setEditDesignation(m.designation || '');
     setEditAvatarUrl(m.avatar_url || '');
     setEditNote(m.external_note || '');
+    setEditEmail(m.email || '');
     const activeR = ROLE_LIST.filter((r) => m[r.key] === true).map((r) => r.key);
     setEditRoles(activeR);
   };
@@ -2003,12 +2005,15 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
     setEditDesignation('');
     setEditAvatarUrl('');
     setEditNote('');
+    setEditEmail('');
     setEditRoles([]);
   };
 
   const normalizedEditPhone = normalizePhone(editPhone);
   const isEditNickValid = /^[A-Za-z]{1,20}$/.test(editNickname.trim());
-  const canSaveEdit = !!(editFullName.trim() && isEditNickValid && normalizedEditPhone && editRoles.length > 0 && !editBusy);
+  const canEditEmail = isManager(actor);
+  const isEditEmailValid = !editEmail.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(editEmail.trim());
+  const canSaveEdit = !!(editFullName.trim() && isEditNickValid && normalizedEditPhone && editRoles.length > 0 && isEditEmailValid && !editBusy);
 
   const handleSaveEdit = async (id) => {
     if (!canSaveEdit) return;
@@ -2023,6 +2028,8 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
         avatar_url: editAvatarUrl.trim() || null,
         external_note: editNote.trim() || null,
       };
+      /* Login email: only the Owner or a Manager (the database refuses everybody else). Empty = no login. */
+      if (canEditEmail) patch.email = editEmail.trim().toLowerCase() || null;
       ROLE_LIST.forEach((r) => {
         patch[r.key] = editRoles.includes(r.key);
       });
@@ -2038,7 +2045,7 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
   return (
     <ModalShell
       title="External people"
-      subtitle="People outside the team who are called for shoots. They have no login and cannot see the app."
+      subtitle="People outside the team who are called for shoots. With a login email (set by the Owner or a Manager) a person can sign in and see only his own work."
       onClose={onClose}
       wide
     >
@@ -2230,6 +2237,22 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
                       </div>
                     </div>
 
+                    {canEditEmail ? (
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Login email (optional)</label>
+                        <input
+                          type="email"
+                          className={`${inputBase} min-h-[44px]`}
+                          value={editEmail}
+                          onChange={(e) => setEditEmail(e.target.value)}
+                          placeholder="name@example.com"
+                        />
+                        <p className="mt-1 text-[11px] text-zinc-500">
+                          {isEditEmailValid ? 'With this email (and a login made in Supabase) this person can sign in and see only the contents he is credited on. Leave empty for no login.' : 'Check the email'}
+                        </p>
+                      </div>
+                    ) : null}
+
                     <div className="mt-2">
                       <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
                         Skills * (select at least one)
@@ -2303,6 +2326,7 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
                         {m.designation ? <span className="text-zinc-300">{m.designation}</span> : null}
                         {m.designation && m.phone ? <span className="text-zinc-600">•</span> : null}
                         {m.phone ? <span className="font-mono text-zinc-300">{m.phone}</span> : null}
+                        {m.email ? <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-medium text-sky-300">Login: {m.email}</span> : null}
                         {m.external_note ? (
                           <>
                             <span className="text-zinc-600">•</span>
