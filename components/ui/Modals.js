@@ -761,7 +761,7 @@ function ReasonModal({ title, subtitle, label, placeholder = 'Add a short note�
   );
 }
 
-function TeamModal({ team, actor, orgName, onClose, onAdd, onUpdate, onRemove, rows, range }) {
+function TeamModal({ team, actor, orgName, onClose, onAdd, onUpdate, onRemove, rows, range, externals = [], onAddExternal, onUpdateExternal }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [designation, setDesignation] = useState('');
@@ -772,6 +772,7 @@ function TeamModal({ team, actor, orgName, onClose, onAdd, onUpdate, onRemove, r
   const [nickname, setNickname] = useState('');
   const [role, setRole] = useState('general');
   const [open, setOpen] = useState(null);
+  const [externalMode, setExternalMode] = useState(false);
   const actorIsOwner = isOwner(actor);
   const canAdd = isManager(actor);
   const canManage = (t) => t.role !== 'owner' && (actorIsOwner || (actor && actor.role === 'manager' && t.role === 'general'));
@@ -785,7 +786,20 @@ function TeamModal({ team, actor, orgName, onClose, onAdd, onUpdate, onRemove, r
     <ModalShell title="Team & permissions" subtitle={orgName} onClose={onClose} wide>
       {canAdd ? (
         <div className="mb-6 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-          <div className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">Add a team member</div>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="text-[12px] font-semibold uppercase tracking-wider text-zinc-500">{externalMode ? 'Add external staff' : 'Add a team member'}</div>
+            <label className="flex cursor-pointer items-center gap-2 text-[12px] text-zinc-400">
+              External staff
+              <Toggle on={externalMode} onChange={setExternalMode} />
+            </label>
+          </div>
+          {externalMode ? (
+            <>
+              <p className="mb-3 text-[12px] text-zinc-500">A person outside the team who is called for shoots. No access ticks. With a login email he can sign in and see only his own work.</p>
+              <ExternalAddForm onAdd={onAddExternal} canEmail />
+            </>
+          ) : (
+          <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.2fr_1.2fr_0.8fr_auto]">
             <input className={inputBase} placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
             <input className={inputBase} placeholder="Email (optional)" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -821,6 +835,8 @@ function TeamModal({ team, actor, orgName, onClose, onAdd, onUpdate, onRemove, r
             <input className={inputBase} placeholder="WhatsApp number (optional)" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
           </div>
           {!actorIsOwner ? <p className="mt-2 text-[12px] text-zinc-500">Only the Owner can assign the Manager role.</p> : null}
+          </>
+          )}
         </div>
       ) : (
         <p className="mb-5 flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-[13px] text-zinc-400">
@@ -955,6 +971,13 @@ function TeamModal({ team, actor, orgName, onClose, onAdd, onUpdate, onRemove, r
           );
         })}
       </div>
+
+      {externals.length ? (
+        <div className="mt-6">
+          <div className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">External staff · {externals.length}</div>
+          <ExternalList team={externals} actor={actor} onUpdate={onUpdateExternal} />
+        </div>
+      ) : null}
     </ModalShell>
   );
 }
@@ -1922,10 +1945,8 @@ export { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamMo
 
 
 
-export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate }) {
-  const canManage = canManageExternals(actor);
-  const externals = useMemo(() => team.filter(isExternal), [team]);
-
+/* External staff: added in Setup > Team & permissions with the "External staff" toggle (N202). Only the Owner or a Manager adds or edits them. */
+export function ExternalAddForm({ onAdd, canEmail }) {
   const [fullName, setFullName] = useState('');
   const [nickname, setNickname] = useState('');
   const [phone, setPhone] = useState('');
@@ -1934,6 +1955,160 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
   const [note, setNote] = useState('');
   const [roles, setRoles] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState('');
+
+  const normalizedAddPhone = normalizePhone(phone);
+  const isNickValid = /^[A-Za-z]{1,20}$/.test(nickname.trim());
+  const isEmailValid = !email.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const canSubmit = !!(fullName.trim() && isNickValid && normalizedAddPhone && roles.length > 0 && isEmailValid && !busy);
+
+  const handleAdd = async (e) => {
+    if (e) e.preventDefault();
+    if (!canSubmit) return;
+    setBusy(true);
+    try {
+      const ok = await onAdd({
+        full_name: fullName.trim(),
+        nickname: nickname.trim(),
+        phone: phone.trim(),
+        designation: designation.trim(),
+        avatar_url: avatarUrl.trim(),
+        external_note: note.trim(),
+        email: canEmail ? email.trim().toLowerCase() : '',
+        roles,
+      });
+      if (ok) {
+        setFullName('');
+        setNickname('');
+        setPhone('');
+        setDesignation('');
+        setAvatarUrl('');
+        setNote('');
+        setEmail('');
+        setRoles([]);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleAdd} className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div>
+          <input
+            className={`${inputBase} min-h-[44px]`}
+            placeholder="Full name *"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+          />
+        </div>
+        <div>
+          <input
+            className={`${inputBase} min-h-[44px]`}
+            placeholder="Nickname * (One English word)"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 20))}
+          />
+        </div>
+        <div>
+          <input
+            className={`${inputBase} min-h-[44px]`}
+            placeholder="Phone * (01XXXXXXXXX or +8801XXXXXXXXX)"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <p className="mt-1 text-[11px] text-zinc-500">
+            {phone.trim() ? (normalizedAddPhone ? `Will be saved as: ${normalizedAddPhone}` : 'Check the phone number') : '01XXXXXXXXX or +8801XXXXXXXXX'}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <input
+          className={`${inputBase} min-h-[44px]`}
+          placeholder="Designation / organisation (optional)"
+          value={designation}
+          onChange={(e) => setDesignation(e.target.value)}
+        />
+        <input
+          className={`${inputBase} min-h-[44px]`}
+          placeholder="Photo link (optional)"
+          value={avatarUrl}
+          onChange={(e) => setAvatarUrl(e.target.value)}
+        />
+        <input
+          className={`${inputBase} min-h-[44px]`}
+          placeholder="Note (optional)"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </div>
+
+      {canEmail ? (
+        <div>
+          <input
+            type="email"
+            className={`${inputBase} min-h-[44px]`}
+            placeholder="Login email (optional)"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <p className="mt-1 text-[11px] text-zinc-500">
+            {isEmailValid ? 'With this email (and a login made in Supabase) the person can sign in and see only his own work. Leave empty for no login.' : 'Check the email'}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="mt-2">
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
+          Skills * (select at least one)
+        </label>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {ROLE_LIST.map((r) => {
+            const checked = roles.includes(r.key);
+            return (
+              <label
+                key={r.key}
+                className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border p-2 text-[12px] transition select-none ${
+                  checked
+                    ? 'border-sky-400/50 bg-sky-500/10 text-white font-medium'
+                    : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-sky-500 focus:ring-0"
+                  checked={checked}
+                  onChange={() => {
+                    setRoles((prev) =>
+                      checked ? prev.filter((k) => k !== r.key) : [...prev, r.key]
+                    );
+                  }}
+                />
+                <span className="truncate">{r.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex justify-end pt-1">
+        <button
+          type="submit"
+          className={`${btnPrimary} min-h-[44px] !px-5`}
+          disabled={!canSubmit}
+        >
+          <Icon name="plus" /> {busy ? 'Adding…' : 'Add external staff'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function ExternalList({ team = [], actor, onUpdate }) {
+  const canManage = isManager(actor);
+  const externals = useMemo(() => team.filter(isExternal), [team]);
 
   const [editingId, setEditingId] = useState(null);
   const [editFullName, setEditFullName] = useState('');
@@ -1951,38 +2126,6 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
     const inactive = externals.filter((m) => m.active === false).sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
     return [...active, ...inactive];
   }, [externals]);
-
-  const normalizedAddPhone = normalizePhone(phone);
-  const isNickValid = /^[A-Za-z]{1,20}$/.test(nickname.trim());
-  const canSubmit = !!(fullName.trim() && isNickValid && normalizedAddPhone && roles.length > 0 && !busy);
-
-  const handleAdd = async (e) => {
-    if (e) e.preventDefault();
-    if (!canSubmit) return;
-    setBusy(true);
-    try {
-      const ok = await onAdd({
-        full_name: fullName.trim(),
-        nickname: nickname.trim(),
-        phone: phone.trim(),
-        designation: designation.trim(),
-        avatar_url: avatarUrl.trim(),
-        external_note: note.trim(),
-        roles,
-      });
-      if (ok) {
-        setFullName('');
-        setNickname('');
-        setPhone('');
-        setDesignation('');
-        setAvatarUrl('');
-        setNote('');
-        setRoles([]);
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const startEdit = (m) => {
     setEditingId(m.id);
@@ -2043,337 +2186,223 @@ export function ExternalPeopleModal({ team = [], actor, onClose, onAdd, onUpdate
   };
 
   return (
-    <ModalShell
-      title="External people"
-      subtitle="People outside the team who are called for shoots. With a login email (set by the Owner or a Manager) a person can sign in and see only his own work."
-      onClose={onClose}
-      wide
-    >
-      {!canManage ? (
-        <div className="mb-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 text-[13px] text-zinc-400">
-          Only the Owner, Managers, Producers and Production Managers can add or edit external people.
-        </div>
-      ) : null}
-
-      {canManage ? (
-        <div className="mb-6 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-          <div className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">Add external person</div>
-          <form onSubmit={handleAdd} className="space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <input
-                  className={`${inputBase} min-h-[44px]`}
-                  placeholder="Full name *"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-              </div>
-              <div>
-                <input
-                  className={`${inputBase} min-h-[44px]`}
-                  placeholder="Nickname * (One English word)"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 20))}
-                />
-              </div>
-              <div>
-                <input
-                  className={`${inputBase} min-h-[44px]`}
-                  placeholder="Phone * (01XXXXXXXXX or +8801XXXXXXXXX)"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-                <p className="mt-1 text-[11px] text-zinc-500">
-                  {phone.trim() ? (normalizedAddPhone ? `Will be saved as: ${normalizedAddPhone}` : 'Check the phone number') : '01XXXXXXXXX or +8801XXXXXXXXX'}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <input
-                className={`${inputBase} min-h-[44px]`}
-                placeholder="Designation / organisation (optional)"
-                value={designation}
-                onChange={(e) => setDesignation(e.target.value)}
-              />
-              <input
-                className={`${inputBase} min-h-[44px]`}
-                placeholder="Photo link (optional)"
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-              />
-              <input
-                className={`${inputBase} min-h-[44px]`}
-                placeholder="Note (optional)"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </div>
-
-            <div className="mt-2">
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
-                Skills * (select at least one)
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {ROLE_LIST.map((r) => {
-                  const checked = roles.includes(r.key);
-                  return (
-                    <label
-                      key={r.key}
-                      className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border p-2 text-[12px] transition select-none ${
-                        checked
-                          ? 'border-sky-400/50 bg-sky-500/10 text-white font-medium'
-                          : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:text-zinc-200'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-sky-500 focus:ring-0"
-                        checked={checked}
-                        onChange={() => {
-                          setRoles((prev) =>
-                            checked ? prev.filter((k) => k !== r.key) : [...prev, r.key]
-                          );
-                        }}
-                      />
-                      <span className="truncate">{r.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-1">
-              <button
-                type="submit"
-                className={`${btnPrimary} min-h-[44px] !px-5`}
-                disabled={!canSubmit}
-              >
-                <Icon name="plus" /> {busy ? 'Adding…' : 'Add external person'}
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : null}
-
-      <div className="space-y-2">
-        {sorted.length === 0 ? (
-          <div className="py-12 text-center text-[13px] text-zinc-500">
-            No external people yet.
-          </div>
-        ) : (
-          sorted.map((m) => {
-            const isEditing = editingId === m.id;
-            const activeRolesList = ROLE_LIST.filter((r) => m[r.key] === true);
-
-            return (
-              <div
-                key={m.id}
-                className={`rounded-2xl border border-white/[0.08] bg-white/[0.02] transition ${m.active ? '' : 'opacity-60'}`}
-              >
-                {isEditing ? (
-                  <div className="space-y-3 p-4">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Full name *</label>
-                        <input
-                          autoFocus
-                          className={`${inputBase} min-h-[44px]`}
-                          value={editFullName}
-                          onChange={(e) => setEditFullName(e.target.value)}
-                          placeholder="Full name"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Nickname *</label>
-                        <input
-                          className={`${inputBase} min-h-[44px]`}
-                          value={editNickname}
-                          onChange={(e) => setEditNickname(e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 20))}
-                          placeholder="One English word"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Phone *</label>
-                        <input
-                          className={`${inputBase} min-h-[44px]`}
-                          value={editPhone}
-                          onChange={(e) => setEditPhone(e.target.value)}
-                          placeholder="Phone number"
-                        />
-                        <p className="mt-1 text-[11px] text-zinc-500">
-                          {editPhone.trim() ? (normalizedEditPhone ? `Will be saved as: ${normalizedEditPhone}` : 'Check the phone number') : '01XXXXXXXXX or +8801XXXXXXXXX'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Designation</label>
-                        <input
-                          className={`${inputBase} min-h-[44px]`}
-                          value={editDesignation}
-                          onChange={(e) => setEditDesignation(e.target.value)}
-                          placeholder="Designation / organisation"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Photo link</label>
-                        <input
-                          className={`${inputBase} min-h-[44px]`}
-                          value={editAvatarUrl}
-                          onChange={(e) => setEditAvatarUrl(e.target.value)}
-                          placeholder="Photo link"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Note</label>
-                        <input
-                          className={`${inputBase} min-h-[44px]`}
-                          value={editNote}
-                          onChange={(e) => setEditNote(e.target.value)}
-                          placeholder="Note"
-                        />
-                      </div>
-                    </div>
-
-                    {canEditEmail ? (
-                      <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Login email (optional)</label>
-                        <input
-                          type="email"
-                          className={`${inputBase} min-h-[44px]`}
-                          value={editEmail}
-                          onChange={(e) => setEditEmail(e.target.value)}
-                          placeholder="name@example.com"
-                        />
-                        <p className="mt-1 text-[11px] text-zinc-500">
-                          {isEditEmailValid ? 'With this email (and a login made in Supabase) this person can sign in and see only the contents he is credited on. Leave empty for no login.' : 'Check the email'}
-                        </p>
-                      </div>
-                    ) : null}
-
-                    <div className="mt-2">
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
-                        Skills * (select at least one)
-                      </label>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {ROLE_LIST.map((r) => {
-                          const checked = editRoles.includes(r.key);
-                          return (
-                            <label
-                              key={r.key}
-                              className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border p-2 text-[12px] transition select-none ${
-                                checked
-                                  ? 'border-sky-400/50 bg-sky-500/10 text-white font-medium'
-                                  : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:text-zinc-200'
-                              }`}
-                            >
-                              <input
-                                type="checkbox"
-                                className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-sky-500 focus:ring-0"
-                                checked={checked}
-                                onChange={() => {
-                                  setEditRoles((prev) =>
-                                    checked ? prev.filter((k) => k !== r.key) : [...prev, r.key]
-                                  );
-                                }}
-                              />
-                              <span className="truncate">{r.label}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-end gap-2 pt-1">
-                      <button
-                        type="button"
-                        className={`${btnGhost} min-h-[44px] !px-4`}
-                        onClick={cancelEdit}
-                        disabled={editBusy}
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        className={`${btnPrimary} min-h-[44px] !px-4`}
-                        disabled={!canSaveEdit}
-                        onClick={() => handleSaveEdit(m.id)}
-                      >
-                        {editBusy ? 'Saving…' : 'Save'}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Avatar member={m} size="h-9 w-9" text="text-[13px]" />
-                        <span className="font-bold text-[14px] text-white">{m.full_name}</span>
-                        {m.nickname ? <span className="text-zinc-400 text-[12px]">({m.nickname})</span> : null}
-                        <span className="rounded-full bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-400/25 px-2 py-0.5 text-[10px] font-bold tracking-wider">
-                          EXTERNAL
-                        </span>
-                        {!m.active ? (
-                          <span className="inline-flex items-center rounded-sm bg-zinc-500/15 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
-                            Inactive
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-zinc-400">
-                        {m.designation ? <span className="text-zinc-300">{m.designation}</span> : null}
-                        {m.designation && m.phone ? <span className="text-zinc-600">•</span> : null}
-                        {m.phone ? <span className="font-mono text-zinc-300">{m.phone}</span> : null}
-                        {m.email ? <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-medium text-sky-300">Login: {m.email}</span> : null}
-                        {m.external_note ? (
-                          <>
-                            <span className="text-zinc-600">•</span>
-                            <span className="italic text-zinc-500">{m.external_note}</span>
-                          </>
-                        ) : null}
-                      </div>
-
-                      {activeRolesList.length > 0 ? (
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {activeRolesList.map((r) => (
-                            <span
-                              key={r.key}
-                              className="rounded-full bg-white/[0.06] text-zinc-300 ring-1 ring-inset ring-white/10 px-2 py-0.5 text-[10px] font-medium"
-                            >
-                              {r.label}
-                            </span>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-
-                    {canManage ? (
-                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/[0.04]">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] text-zinc-400 select-none">{m.active ? 'Active' : 'Inactive'}</span>
-                          <div className="min-h-[44px] min-w-[44px] flex items-center justify-center">
-                            <Toggle on={m.active !== false} onChange={() => onUpdate(m.id, { active: !m.active })} />
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          className={`${btnGhost} min-h-[44px] !px-4`}
-                          onClick={() => startEdit(m)}
-                        >
-                          Edit
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
+  <div className="space-y-2">
+    {sorted.length === 0 ? (
+      <div className="py-12 text-center text-[13px] text-zinc-500">
+        No external people yet.
       </div>
-    </ModalShell>
+    ) : (
+      sorted.map((m) => {
+        const isEditing = editingId === m.id;
+        const activeRolesList = ROLE_LIST.filter((r) => m[r.key] === true);
+
+        return (
+          <div
+            key={m.id}
+            className={`rounded-2xl border border-white/[0.08] bg-white/[0.02] transition ${m.active ? '' : 'opacity-60'}`}
+          >
+            {isEditing ? (
+              <div className="space-y-3 p-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Full name *</label>
+                    <input
+                      autoFocus
+                      className={`${inputBase} min-h-[44px]`}
+                      value={editFullName}
+                      onChange={(e) => setEditFullName(e.target.value)}
+                      placeholder="Full name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Nickname *</label>
+                    <input
+                      className={`${inputBase} min-h-[44px]`}
+                      value={editNickname}
+                      onChange={(e) => setEditNickname(e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 20))}
+                      placeholder="One English word"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Phone *</label>
+                    <input
+                      className={`${inputBase} min-h-[44px]`}
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      placeholder="Phone number"
+                    />
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      {editPhone.trim() ? (normalizedEditPhone ? `Will be saved as: ${normalizedEditPhone}` : 'Check the phone number') : '01XXXXXXXXX or +8801XXXXXXXXX'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Designation</label>
+                    <input
+                      className={`${inputBase} min-h-[44px]`}
+                      value={editDesignation}
+                      onChange={(e) => setEditDesignation(e.target.value)}
+                      placeholder="Designation / organisation"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Photo link</label>
+                    <input
+                      className={`${inputBase} min-h-[44px]`}
+                      value={editAvatarUrl}
+                      onChange={(e) => setEditAvatarUrl(e.target.value)}
+                      placeholder="Photo link"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Note</label>
+                    <input
+                      className={`${inputBase} min-h-[44px]`}
+                      value={editNote}
+                      onChange={(e) => setEditNote(e.target.value)}
+                      placeholder="Note"
+                    />
+                  </div>
+                </div>
+
+                {canEditEmail ? (
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Login email (optional)</label>
+                    <input
+                      type="email"
+                      className={`${inputBase} min-h-[44px]`}
+                      value={editEmail}
+                      onChange={(e) => setEditEmail(e.target.value)}
+                      placeholder="name@example.com"
+                    />
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      {isEditEmailValid ? 'With this email (and a login made in Supabase) this person can sign in and see only the contents he is credited on. Leave empty for no login.' : 'Check the email'}
+                    </p>
+                  </div>
+                ) : null}
+
+                <div className="mt-2">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
+                    Skills * (select at least one)
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {ROLE_LIST.map((r) => {
+                      const checked = editRoles.includes(r.key);
+                      return (
+                        <label
+                          key={r.key}
+                          className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border p-2 text-[12px] transition select-none ${
+                            checked
+                              ? 'border-sky-400/50 bg-sky-500/10 text-white font-medium'
+                              : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:text-zinc-200'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-sky-500 focus:ring-0"
+                            checked={checked}
+                            onChange={() => {
+                              setEditRoles((prev) =>
+                                checked ? prev.filter((k) => k !== r.key) : [...prev, r.key]
+                              );
+                            }}
+                          />
+                          <span className="truncate">{r.label}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    className={`${btnGhost} min-h-[44px] !px-4`}
+                    onClick={cancelEdit}
+                    disabled={editBusy}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className={`${btnPrimary} min-h-[44px] !px-4`}
+                    disabled={!canSaveEdit}
+                    onClick={() => handleSaveEdit(m.id)}
+                  >
+                    {editBusy ? 'Saving…' : 'Save'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Avatar member={m} size="h-9 w-9" text="text-[13px]" />
+                    <span className="font-bold text-[14px] text-white">{m.full_name}</span>
+                    {m.nickname ? <span className="text-zinc-400 text-[12px]">({m.nickname})</span> : null}
+                    <span className="rounded-full bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-400/25 px-2 py-0.5 text-[10px] font-bold tracking-wider">
+                      EXTERNAL
+                    </span>
+                    {!m.active ? (
+                      <span className="inline-flex items-center rounded-sm bg-zinc-500/15 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
+                        Inactive
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-zinc-400">
+                    {m.designation ? <span className="text-zinc-300">{m.designation}</span> : null}
+                    {m.designation && m.phone ? <span className="text-zinc-600">•</span> : null}
+                    {m.phone ? <span className="font-mono text-zinc-300">{m.phone}</span> : null}
+                    {m.email ? <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-medium text-sky-300">Login: {m.email}</span> : null}
+                    {m.external_note ? (
+                      <>
+                        <span className="text-zinc-600">•</span>
+                        <span className="italic text-zinc-500">{m.external_note}</span>
+                      </>
+                    ) : null}
+                  </div>
+
+                  {activeRolesList.length > 0 ? (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {activeRolesList.map((r) => (
+                        <span
+                          key={r.key}
+                          className="rounded-full bg-white/[0.06] text-zinc-300 ring-1 ring-inset ring-white/10 px-2 py-0.5 text-[10px] font-medium"
+                        >
+                          {r.label}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+
+                {canManage ? (
+                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/[0.04]">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] text-zinc-400 select-none">{m.active ? 'Active' : 'Inactive'}</span>
+                      <div className="min-h-[44px] min-w-[44px] flex items-center justify-center">
+                        <Toggle on={m.active !== false} onChange={() => onUpdate(m.id, { active: !m.active })} />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`${btnGhost} min-h-[44px] !px-4`}
+                      onClick={() => startEdit(m)}
+                    >
+                      Edit
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </div>
+        );
+      })
+    )}
+  </div>
   );
 }
 

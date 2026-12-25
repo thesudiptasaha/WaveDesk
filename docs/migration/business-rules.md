@@ -193,6 +193,8 @@ External people (no login) are invited with `create_booking(content_id, member_i
 
 ### 12b. External login and own home page (N202)
 
+* **Where they are entered:** Setup > Team & permissions > "Add a team member" has a toggle **External staff**. On = the external form (full name, one-word nickname, phone, designation, photo link, note, optional login email, skills; no access ticks). The toggle exists only when adding; a staff member can never be turned into an external person or back (add a new person). External staff are listed under the staff in an "External staff" section with Edit. There is no separate External people tab since N202. Only the Owner and Managers add or edit external staff in the app (the database rules still also allow Producers and Production Managers, who keep inviting them by booking link).
+
 * An external person may have a login email (`team_members.email`, still never `auth_user_id`, never access ticks). Only the Owner or a Manager sets or changes it (`guard_team_members` + insert policy `team_members_insert_external`). The login itself is made in the auth system (Supabase Authentication) like for staff.
 * `my_member_row()` returns **staff only** (`member_type = 'staff'`). Therefore `my_org_id()`, `my_member_id()`, `i_am_active()`, `is_manager()` are empty/false for an external login and every row rule stays closed: he cannot read contents, team, notices, channels, notifications.
 * The external person is matched by the verified email of his login (`my_external_row()`), never by a stored link.
@@ -207,7 +209,7 @@ External people (no login) are invited with `create_booking(content_id, member_i
 
 ## 14. Setup page rules (N192)
 
-Tabs and who sees them (`lib/setup.js setupTabsFor`): Channels, Templates, Shows, Platforms, Sponsors, Team & permissions, External people. Owner/Manager see all (Shows only when feature `podcast_series` is on). Others: Shows if they can manage podcasts, Templates if `can_manage_photo_templates`, External people if they can manage externals. The Setup button is hidden when no tab is allowed. Channels: unique name per org (case-insensitive). Platforms: `platforms(name, code)`. Channel logos: see `docs/notes/channel-logos-notes.md`.
+Tabs and who sees them (`lib/setup.js setupTabsFor`): Channels, Templates, Shows, Platforms, Sponsors, Team & permissions. Owner/Manager see all (Shows only when feature `podcast_series` is on). Others: Shows if they can manage podcasts, Templates if `can_manage_photo_templates`. The Setup button is hidden when no tab is allowed. Channels: unique name per org (case-insensitive). Platforms: `platforms(name, code)`. Channel logos: see `docs/notes/channel-logos-notes.md`.
 
 ## 15. Reports
 

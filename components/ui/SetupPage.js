@@ -6,7 +6,7 @@ import { currentSetupTab } from '../../lib/setup';
 import { PageHeader, FilterChip } from './ProductionPage';
 import { ModalInlineContext } from './Shared';
 import { PodcastsPage } from './PodcastsPage';
-import { AddChannelModal, AddPlatformModal, AdvertisersModal, TeamModal, ExternalPeopleModal, PhotoTemplatesModal } from './Modals';
+import { AddChannelModal, AddPlatformModal, AdvertisersModal, TeamModal, PhotoTemplatesModal } from './Modals';
 
 /* The old pop-up forms are drawn as normal panels inside this page (ModalInlineContext).
    "Cancel" in a form clears it: the form is drawn again from scratch (the key changes). */
@@ -51,9 +51,8 @@ export function SetupPage({ tab, tabs, onTab, onBack, actor, org, channels, plat
         {current === 'platforms' ? <PlatformsTab platforms={platforms} onAdd={handlers.addPlatform} /> : null}
         {current === 'sponsors' ? <AdvertisersModal advertisers={advertisers} onClose={noop} onAdd={handlers.addAdvertiser} onUpdate={handlers.updateAdvertiser} /> : null}
         {current === 'team' ? (
-          <TeamModal team={staffTeam} actor={actor} orgName={org ? org.name : ''} onClose={noop} onAdd={handlers.addMember} onUpdate={handlers.updateMember} onRemove={handlers.removeMember} />
+          <TeamModal team={staffTeam} externals={(team || []).filter((m) => m.member_type === 'external')} actor={actor} orgName={org ? org.name : ''} onClose={noop} onAdd={handlers.addMember} onUpdate={handlers.updateMember} onRemove={handlers.removeMember} onAddExternal={handlers.addExternal} onUpdateExternal={handlers.updateExternal} />
         ) : null}
-        {current === 'external' ? <ExternalPeopleModal team={team} actor={actor} onClose={noop} onAdd={handlers.addExternal} onUpdate={handlers.updateExternal} /> : null}
       </ModalInlineContext.Provider>
       {current === 'shows' ? (
         <PodcastsPage embedded podcasts={podcasts} channels={channels} canEdit={canEditPodcasts} onBack={onBack} onAdd={handlers.addPodcast} onUpdate={handlers.changePodcast} />

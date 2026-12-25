@@ -15,7 +15,7 @@ import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, Person
 import { fetchAllPages } from '../utils/fetchAll';
 import { Drawer, DeleteModal } from '../components/ui/Drawer';
 import { StaffCell } from '../components/ui/StaffAssignSelect';
-import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, MyWorkModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, ExternalPeopleModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
+import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, MyWorkModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
 import { NoticeModal } from '../components/ui/NoticeModal';
 import { PhotoCardDeskModal } from '../components/ui/PhotoCardDesk';
 import { ProductionPage } from '../components/ui/ProductionPage';
@@ -33,7 +33,7 @@ import {
   formatTime, formatDay, formatStamp, SLUG_MAX, normalizeSlugInput, uid, generateUserUID,
   makeContentUid, asArray, shortsInRange, rowTimeIn, isParked, isComplete, isBin, isRemovedPublished, missingFields, normalizeRow, normalizeMember,
   FIELD_PERM, TRACKED_FIELDS, wentLiveDefault,
-  canEditAds, isExternal, canManageExternals, normalizePhone, memberOptionLabel,
+  canEditAds, isExternal, normalizePhone, memberOptionLabel,
   canRescheduleRow, publishCheckState, canAnswerPublishCheckNow,
   typeHasScript, typeIsCard, isUncutReporter, canManagePhotoTemplates,
   getPublishedLinks, canSeePhotoCardDesk, canSeeProductionPage, canSeePublishPage, canSeePostPage,
@@ -63,7 +63,6 @@ function setupAccess(actor) {
     isAdmin: isManager(actor) || isOwner(actor),
     canPodcasts: canManagePodcasts(actor),
     canTemplates: canManagePhotoTemplates(actor),
-    canExternals: canManageExternals(actor),
     podcastsEnabled: isFeatureEnabled('podcast_series'),
   };
 }
@@ -532,7 +531,7 @@ const errText = (e) => {
   if (msg.includes('team_members_nickname_unique')) return 'This nickname is already taken';
   if (msg.includes('team_members_nickname_one_word')) return 'Nickname must be one English word (letters only, up to 20)';
   if (msg.includes('team_members_name_unique')) return 'Someone with this name already exists. Add a small difference to the name.';
-  if (msg.includes('team_members_external_rules')) return 'External people need a nickname and a valid phone number, and cannot have a login or access permissions';
+  if (msg.includes('team_members_external_rules')) return 'External staff need a nickname and a valid phone number, and cannot have access permissions';
   if (msg.includes('podcasts_org_name_uq')) return 'A podcast with this name already exists';
   if (msg.includes('contents_podcast_episode_uq')) return 'This podcast already has this season and episode number. Change the number and try again';
   if (msg.includes('advertisers_org_name_uq')) return 'An advertiser with this name already exists';
@@ -2686,9 +2685,9 @@ function NewsroomApp({ authUser, onSignOut }) {
     notify(`${t.full_name} removed`, 'success');
   };
 
-  const addExternal = async ({ full_name, nickname, phone, designation, avatar_url, external_note, roles }) => {
-    if (!canManageExternals(actor)) {
-      notify('Only the Owner, Managers, Producers and Production Managers can add external people', 'error');
+  const addExternal = async ({ full_name, nickname, phone, designation, avatar_url, external_note, email, roles }) => {
+    if (!isManager(actor)) {
+      notify('Only the Owner and Managers can add external staff', 'error');
       return false;
     }
     const trimmedName = (full_name || '').trim();
@@ -2711,6 +2710,11 @@ function NewsroomApp({ authUser, onSignOut }) {
       notify('Select at least one skill', 'error');
       return false;
     }
+    const loginEmail = String(email || '').trim().toLowerCase();
+    if (loginEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(loginEmail)) {
+      notify('Check the email', 'error');
+      return false;
+    }
     const roleFlags = {};
     ROLE_LIST.forEach((r) => {
       roleFlags[r.key] = Array.isArray(roles) ? roles.includes(r.key) : !!roles?.[r.key];
@@ -2723,7 +2727,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       organization_id: org.id,
       member_type: 'external',
       role: 'general',
-      email: null,
+      email: loginEmail || null,
       auth_user_id: null,
       full_name: trimmedName,
       nickname: trimmedNick,
@@ -2746,13 +2750,13 @@ function NewsroomApp({ authUser, onSignOut }) {
       created = data;
     }
     setTeam((t) => [...t, normalizeMember(created)]);
-    notify(`${trimmedName} added`, 'success');
+    notify(`${trimmedName} added as external staff`, 'success');
     return true;
   };
 
   const updateExternal = async (id, patch) => {
-    if (!canManageExternals(actor)) {
-      notify('Only the Owner, Managers, Producers and Production Managers can edit external people', 'error');
+    if (!isManager(actor)) {
+      notify('Only the Owner and Managers can edit external staff', 'error');
       return false;
     }
     const target = teamRef.current.find((m) => m.id === id);
