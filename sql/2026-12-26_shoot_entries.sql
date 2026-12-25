@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 25 Dec 2026)
 -- N203: Production page - shoot entries (audition / own video / test shoot) without a content, and the production report for the production crew
 -- NOT run yet. Run once in the Supabase SQL Editor (one transaction).
 -- 1. can_manage_shoots(): active STAFF who is Owner, Manager, Producer, Production Manager or Camera Operator.
