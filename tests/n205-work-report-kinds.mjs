@@ -7,7 +7,7 @@ t(() => {
   const r = buildProductionWorkReport([
     { kind: 'content', content_id: '2', content_uid: 'U2', slug_name: 'B', content_type: 'SOT', started_at: at('2026-12-13', '11:00'), finished_at: at('2026-12-13', '11:30'), presenter: ' Rina ' },
     { kind: 'content', content_id: '1', content_uid: 'U1', slug_name: 'A', content_type: 'SHOW', started_at: at('2026-12-13', '09:00'), files_delivered_at: at('2026-12-13', '12:00') },
-    { kind: 'entry', content_id: 'e', slug_name: 'Aud', content_type: 'AUDITION', started_at: at('2026-12-14', '10:00') },
+    { kind: 'entry', content_id: 'e', slug_name: 'Aud', content_type: null, started_at: at('2026-12-14', '10:00') },
     { kind: 'content', content_id: '9', started_at: null },
   ]);
   assert.equal(r.days.length, 2);
@@ -15,8 +15,8 @@ t(() => {
   assert.equal(r.days[0].items[1].minutes, 30);
   assert.equal(r.days[0].items[1].presenter, 'Rina');
   assert.equal(r.days[0].items[0].filesDelivered, true);
-  assert.deepEqual(r.totals, { total: 3, entries: 1, minutes: 30, types: { SOT: 1, SHOW: 1, AUDITION: 1 } });
-  assert.deepEqual(r.typeKeys, ['AUDITION', 'SHOW', 'SOT']);
+  assert.deepEqual(r.totals, { total: 3, entries: 1, minutes: 30, types: { SOT: 1, SHOW: 1, 'NO TYPE': 1 } });
+  assert.deepEqual(r.typeKeys, ['NO TYPE', 'SHOW', 'SOT']);
 });
 t(() => {
   const r = buildPublishingWorkReport([

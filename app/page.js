@@ -3650,7 +3650,7 @@ function NewsroomApp({ authUser, onSignOut }) {
             onRun={runAction}
             onPatchRow={patchRow}
             notify={notify}
-            onMakeContent={(prefill, extra, onDone) => { setNewFrom({ prefill, extra, onDone }); setShowNew(true); }}
+            onMakeContent={(prefill, extra, onDone, allowedTypes) => { setNewFrom({ prefill, extra, onDone, allowedTypes }); setShowNew(true); }}
           />
         ) : (
         <>
@@ -4233,7 +4233,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         <Icon name="plus" className="h-6 w-6 sm:h-4 sm:w-4" />
         <span className="hidden sm:inline">New Content</span>
       </button>
-      {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); setNewFrom(null); }} onCreate={createContent} prefill={newFrom ? newFrom.prefill : null} extraFields={newFrom ? newFrom.extra : null} onCreated={newFrom ? newFrom.onDone : null} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} podcasts={podcasts} /> : null}
+      {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); setNewFrom(null); }} onCreate={createContent} prefill={newFrom ? newFrom.prefill : null} extraFields={newFrom ? newFrom.extra : null} onCreated={newFrom ? newFrom.onDone : null} allowedTypes={newFrom ? newFrom.allowedTypes : null} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} podcasts={podcasts} /> : null}
       {showNotices ? (
         <NoticeModal
           notices={notices}

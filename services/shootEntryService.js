@@ -31,3 +31,10 @@ export async function deleteShootEntry(id) {
   if (!supabase) return { error: new Error('Not connected to the database') };
   return supabase.from('shoot_entries').delete().eq('id', id);
 }
+
+/* "Make content" step 2: the content (a fresh Draft) takes the ID, shoot times, place and notes of the entry and goes to the right step
+   (sql/2026-12-26_shoot_entry_id.sql). Returns { error }. */
+export async function linkContentToShoot(entryId, contentId) {
+  if (!supabase) return { error: new Error('Not connected to the database') };
+  return supabase.rpc('link_content_to_shoot', { p_entry_id: entryId, p_content_id: contentId });
+}

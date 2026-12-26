@@ -16,10 +16,10 @@ import {
   STATUS_META,
 } from '../../lib/core';
 import { stepsFor } from '../../lib/tabSteps';
-import { buildBoard, boardRange, canManageShoots, contentPrefillFromEntry, shotAt } from '../../lib/productionBoard';
+import { buildBoard, boardRange, canManageShoots, contentPrefillFromEntry, shotAt, SHOOT_MAKE_TYPES } from '../../lib/productionBoard';
 import { formatShootDuration } from '../../lib/production';
 import { fetchProductionRange, fetchContentScript } from '../../services/contentService';
-import { fetchShootEntries, createShootEntry, updateShootEntry, deleteShootEntry } from '../../services/shootEntryService';
+import { fetchShootEntries, createShootEntry, updateShootEntry, deleteShootEntry, linkContentToShoot } from '../../services/shootEntryService';
 import { PRODUCTION_LABELS } from '../../utils/constants';
 import { isFeatureEnabled } from '../../utils/features';
 import { scriptToPlainText } from '../../utils/scriptRich';
@@ -164,7 +164,7 @@ function ShootTitle({ item }) {
         ) : (
           <>
             <span className="rounded-md bg-fuchsia-500/20 px-1.5 py-0.5 text-[11px] font-bold text-fuchsia-300">{item.typeLabel}</span>
-            <span className="text-[11px] text-zinc-500">{B.entryTag}</span>
+            {item.uid ? <IdBox uid={item.uid} small /> : null}
           </>
         )}
       </div>
@@ -246,8 +246,7 @@ function EntrySteps({ item, canManage, canMake, onEntryAction, onMake }) {
     <div className="flex flex-wrap items-center gap-1.5">
       {e.status === 'planned' ? <button type="button" className={pillReady} onClick={() => onEntryAction(e, 'start')}>{B.startShoot}</button> : null}
       {e.status === 'shooting' ? <button type="button" className={pillReady} onClick={() => onEntryAction(e, 'finish')}>{B.finishShoot}</button> : null}
-      {e.status === 'shot' && canMake && !e.converted_content_id ? <button type="button" className={pillReady} onClick={() => onMake(e)}>{B.makeContent}</button> : null}
-      {e.status === 'shot' && e.converted_content_id ? <span className="text-[11px] font-semibold text-emerald-300">{B.contentMade}</span> : null}
+      {canMake && !e.converted_content_id ? <button type="button" className={pillReady} onClick={() => onMake(e)}>{B.makeContent}</button> : null}
       {e.status !== 'shot' ? <button type="button" className={pillGhost} onClick={() => onEntryAction(e, 'cancel')}>{B.cancelShoot}</button> : null}
       <button type="button" className={pillGhost} onClick={() => onEntryAction(e, 'edit')}>{B.edit}</button>
     </div>
@@ -419,9 +418,14 @@ export function ProductionPage({
       if (pre[k]) extra[k] = pre[k];
     });
     onMakeContent(pre, extra, async (saved) => {
-      const res = await updateShootEntry(entry.id, { converted_content_id: String(saved.id) });
-      if (!res.error) replaceEntry(res.data);
-    });
+      const res = await linkContentToShoot(entry.id, saved.id);
+      if (res.error) {
+        say(`The content was created, but could not take over the shoot: ${res.error.message || 'error'}`, 'error');
+        return;
+      }
+      replaceEntry({ ...entry, converted_content_id: String(saved.id) });
+      say('Content made. It keeps the shoot ID and times.', 'success');
+    }, SHOOT_MAKE_TYPES);
   };
 
   const empty = loading && rows.length === 0 && rangeRows.length === 0 && entries.length === 0;

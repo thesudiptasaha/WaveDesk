@@ -33,7 +33,7 @@ test('to-shoot order: today, older (earliest first), future, no time', () => {
 test('log numbered, in shot order, with type counts; follow-up only before the range', () => {
   const b = buildBoard(rows, entries, { range, today: T, team });
   assert.deepEqual(b.log.map((i) => [i.no, i.key]), [[1, 'e:e2'], [2, 'c:5']]);
-  assert.deepEqual(b.typeCounts, [{ label: 'SOT', count: 1 }, { label: 'Test shoot', count: 1 }]);
+  assert.deepEqual(b.typeCounts, [{ label: 'No type yet', count: 1 }, { label: 'SOT', count: 1 }]);
   assert.deepEqual(b.followup.map((i) => i.key), ['c:6']);
 });
 test('a longer range moves content from follow-up to the log; dropped and cancelled never show', () => {

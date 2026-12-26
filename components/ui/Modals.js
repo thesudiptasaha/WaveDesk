@@ -48,7 +48,7 @@ function NewScriptPaper({ f, set, team, actor }) {
   );
 }
 
-function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate, photoTemplates = [], platforms = PLATFORMS, onRunAction, notify, initialType = '', podcasts = [], prefill = null, extraFields = null, onCreated = null }) {
+function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate, photoTemplates = [], platforms = PLATFORMS, onRunAction, notify, initialType = '', podcasts = [], prefill = null, extraFields = null, onCreated = null, allowedTypes = null }) {
   const conceptMembers = eligibleMembers(team, 'role_concept_creator');
   const writerMembers = eligibleMembers(team, 'role_research_script_writer');
   const multimediaMembers = eligibleMembers(team, 'role_multimedia_journalist');
@@ -353,7 +353,7 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
               <div>
                 <div className="mb-2 text-[12px] font-medium text-zinc-400">Content type *</div>
                 <div className="flex flex-wrap gap-2">
-                  {CONTENT_TYPES.map((t) => (
+                  {CONTENT_TYPES.filter((t) => !allowedTypes || allowedTypes.includes(t)).map((t) => (
                     <button
                       key={t}
                       type="button"

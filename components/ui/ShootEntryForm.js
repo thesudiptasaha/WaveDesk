@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { eligibleMembers, toLocalInput, fromLocalInput } from '../../lib/core';
-import { SHOOT_ENTRY_KINDS, PRODUCTION_LABELS } from '../../utils/constants';
+import { PRODUCTION_LABELS } from '../../utils/constants';
 import { ModalShell, Field, SelectBox, inputBase, btnPrimary, btnGhost, btnDanger } from './Shared';
 
 /* Add or edit a shoot entry (N203): a shoot that has no content, like an audition, an own video or a test shoot.
@@ -10,7 +10,6 @@ import { ModalShell, Field, SelectBox, inputBase, btnPrimary, btnGhost, btnDange
 export function ShootEntryForm({ entry, team, onClose, onSave, onDelete }) {
   const L = PRODUCTION_LABELS.entry;
   const [f, setF] = useState({
-    kind: entry ? entry.kind : 'test',
     title: entry ? entry.title : '',
     planned_at: entry && entry.planned_at ? toLocalInput(entry.planned_at) : '',
     planned_end_at: entry && entry.planned_end_at ? toLocalInput(entry.planned_end_at) : '',
@@ -33,7 +32,6 @@ export function ShootEntryForm({ entry, team, onClose, onSave, onDelete }) {
     if (!titleOk || endBeforeStart || busy) return;
     setBusy(true);
     const ok = await onSave({
-      kind: f.kind,
       title: f.title.trim(),
       planned_at: fromLocalInput(f.planned_at),
       planned_end_at: fromLocalInput(f.planned_end_at),
@@ -66,9 +64,11 @@ export function ShootEntryForm({ entry, team, onClose, onSave, onDelete }) {
       }
     >
       <div className="space-y-4">
-        <Field label={L.kind}>
-          <SelectBox value={f.kind} onChange={set('kind')} options={SHOOT_ENTRY_KINDS.map((k) => ({ value: k.id, label: k.label }))} placeholder={L.kind} />
-        </Field>
+        {entry && entry.content_uid ? (
+          <Field label={L.idLabel}>
+            <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[13px] font-mono text-zinc-200">{entry.content_uid}</div>
+          </Field>
+        ) : null}
         <Field label={L.title}>
           <input autoFocus className={inputBase} maxLength={200} value={f.title} onChange={(e) => set('title')(e.target.value)} placeholder={L.titlePlaceholder} />
           {tried && !titleOk ? <p className="mt-1.5 text-[12px] text-red-400">{L.titleRequired}</p> : null}

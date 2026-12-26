@@ -58,13 +58,8 @@ export const PRODUCTION_POST_SHOOT_STATUSES = [
   'Scheduled',
 ];
 
-/* Production page (N203): kinds of shoot that have no content (shoot_entries.kind) */
-export const SHOOT_ENTRY_KINDS = [
-  { id: 'audition', label: 'Audition' },
-  { id: 'own_video', label: 'Own video' },
-  { id: 'test', label: 'Test shoot' },
-  { id: 'other', label: 'Other' },
-];
+/* Production page (N206): a shoot entry has no content type; this is the label shown where the type would be */
+export const SHOOT_ENTRY_NO_TYPE = 'No type yet';
 
 export const PRODUCTION_LABELS = {
   pageTitle: 'Production',
@@ -117,8 +112,8 @@ export const PRODUCTION_LABELS = {
   entry: {
     addTitle: 'Add shoot entry',
     editTitle: 'Edit shoot entry',
-    subtitle: 'A shoot that has no content yet: an audition, an own video or a test shoot. You can make a content from it later.',
-    kind: 'Kind',
+    subtitle: 'A shoot with no content type yet. It gets its own content ID now. Use Make content when you know the type.',
+    idLabel: 'Content ID',
     title: 'Title',
     titlePlaceholder: 'Audition: new presenters',
     titleRequired: 'Write a title (up to 200 characters)',

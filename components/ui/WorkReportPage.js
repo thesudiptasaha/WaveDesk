@@ -33,7 +33,7 @@ function platformName(id) {
   const p = PLATFORMS.find((x) => x.id === id);
   return p ? p.label : id;
 }
-const TYPE_LABEL = { EXPLAINER: 'Explainer', PODCAST: 'Podcast', UNCUT: 'Uncut', 'RECORDED LIVE': 'Recorded Live', SOT: 'SOT', SHOW: 'Show', PACKAGE: 'Package', LIVE: 'Live', AUDITION: 'Audition', 'TEST SHOOT': 'Test shoot', 'OWN VIDEO': 'Own video', OTHER: 'Other', 'PHOTO CARD': 'Photo Card' };
+const TYPE_LABEL = { EXPLAINER: 'Explainer', PODCAST: 'Podcast', UNCUT: 'Uncut', 'RECORDED LIVE': 'Recorded Live', SOT: 'SOT', SHOW: 'Show', PACKAGE: 'Package', LIVE: 'Live', 'NO TYPE': 'No type yet', OTHER: 'Other', 'PHOTO CARD': 'Photo Card' };
 
 function rangeText(start, end) {
   return start === end ? formatBnDay(start) : `${formatBnDay(start)} – ${formatBnDay(end)}`;

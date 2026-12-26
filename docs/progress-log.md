@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 26 Dec 2026 - N206 Shoot entries get their own content ID (branch shoot-contents)
+- A shoot entry added on the Production page gets a content ID (WAVECON-...) at once, from the same daily counter as contents. It has no content type and no pipeline steps; Start shoot and Finish shoot are always there, with or without a script, and the times are saved.
+- "Make content" can be used at any time (not only after the shoot). It asks for the type (Explainer, Recorded Live, SOT, Show, Podcast). The new content keeps the entry's ID, shoot times, place and notes and starts at: Assign Editor (already shot), Shooting (shooting now) or Ready for Shoot (planned). The entry then disappears from the list; the content stands in for it.
+- The "Kind" field (audition / own video / test shoot) is removed. Old entries keep their data and received IDs in the order they were created.
+- Work report, Production kind: entries show their ID and "No type yet"; an entry that was made into a content is counted once.
+- Limit: the Draft that "Make content" creates uses up one number of the daily counter before it takes over the entry's ID, so one number is skipped each time.
+- Files: `sql/2026-12-26_shoot_entry_id.sql`, `lib/productionBoard.js`, `components/ui/ProductionPage.js`, `components/ui/ShootEntryForm.js`, `components/ui/Modals.js` (`allowedTypes`), `services/shootEntryService.js`, `utils/constants.js`, `tests/n206-shoot-entry-id.mjs`.
+
 ## 26 Dec 2026 - N205 Work report in four kinds (branch reports)
 - The work report now has four kinds: Writers, Video Editors, Production and Publishing. All use the same paper and range presets (Today, Yesterday, Last 7 days, This month, Last month, Pick dates) and print on Bangla A4.
 - Production: every shoot of the range, day by day, numbered 1, 2, 3 inside each day, with a summary table (shoots per day and per type). Audition, test shoot and own video entries count too. No grouping by person.
