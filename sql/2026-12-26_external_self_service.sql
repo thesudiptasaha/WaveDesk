@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 26 Dec 2026)
 -- N204: external people look after themselves
 -- NOT run yet. Run once in the Supabase SQL Editor (one transaction).
 -- 1. update_my_external_profile(nickname, phone, whatsapp, avatar_url): the signed-in EXTERNAL person changes only his own screen name, phone,
