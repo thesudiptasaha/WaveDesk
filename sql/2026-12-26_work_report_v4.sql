@@ -1,5 +1,6 @@
+-- already run live (confirmed by the owner on 26 Dec 2026)
 -- N205: work report with four kinds (writers, video editors, production, publishing), for Owner, Managers, Producers and Production Managers
--- NOT run yet. Run once in the Supabase SQL Editor (one transaction).
+-- Run once in the Supabase SQL Editor (one transaction).
 -- 1. can_view_work_reports(): Owner/Manager (is_manager()) or an active STAFF member who is a Producer or Production Manager.
 -- 2. work_report() (writers and video editors) now uses that check (before: Manager/Owner only). Nothing else in it changes.
 -- 3. work_report_production(): every shoot that started in the range: contents (shoot_started_at) and shoot entries with status shot.
