@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 26 Dec 2026 - N205 Work report in four kinds (branch reports)
+- The work report now has four kinds: Writers, Video Editors, Production and Publishing. All use the same paper and range presets (Today, Yesterday, Last 7 days, This month, Last month, Pick dates) and print on Bangla A4.
+- Production: every shoot of the range, day by day, numbered 1, 2, 3 inside each day, with a summary table (shoots per day and per type). Audition, test shoot and own video entries count too. No grouping by person.
+- Publishing: what went out, day by day, in time order, with platforms (planned target platforms), type, name, slug, ID and an estimated length (from script word count; "-" when there is no script).
+- Reports page: tabs Work Report and Export & Backup. The old Production Report tab and its code are removed. The Production, Writers, Post-Production and Publish pages each show the report of their own kind in a closed box ("Show report").
+- Who: Owner, Manager, Producer, Production Manager view and print (database function `can_view_work_reports()` and `canAssignPublisher`); Export & Backup stays Manager only. Sidebar shows Reports to the same people.
+- Files: `sql/2026-12-26_work_report_v4.sql`, `lib/workReport.js`, `components/ui/WorkReportPage.js`, `components/ui/PageReportBox.js`, `components/ui/ReportsPage.js`, `services/reportService.js`, `tests/n205-work-report-kinds.mjs`.
+
 ## 26 Dec 2026 - N204 External people look after themselves (branch external-home)
 - An external person with a login no longer needs an invite: his home page shows every content he is credited on with the shoot start-end time and place (all roles, e.g. a Light Designer), a "Time changed" mark and a message list. When the planned shoot time, end or place of a content changes, every active external person credited on it gets a message "Schedule changed: ..." (trigger `notify_shoot_schedule_change`; staff are not touched).
 - He also sees shoot entries (audition, test shoot) where he is named, and can print his script (presenter / voice-over) in the same paper layout as the public booking page.

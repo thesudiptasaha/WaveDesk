@@ -1,5 +1,6 @@
 'use client';
 
+import { PageReportBox } from './PageReportBox';
 import React, { useState, useMemo, useEffect } from 'react';
 import { getActions, formatTime, formatDay, STATUS_META } from '../../lib/core';
 import { buildWriterTable, writerStage, returnEntry, approvalEntry, writerWordCount, writerLength } from '../../lib/writers';
@@ -203,6 +204,7 @@ export function WritersPage({ rows = [], loading = false, actor, team = [], phot
           </section>
         </>
       )}
+      <PageReportBox kind="writers" actor={actor} />
     </div>
   );
 }

@@ -61,7 +61,9 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | bookings | select by content (members); create/revoke via RPC | `GET /contents/{id}/bookings`, `POST /contents/{id}/bookings`, `DELETE /bookings/{id}` | can_manage_externals |
 | get_booking_by_token / answer_booking (RPC, **anonymous**) | public page `/b/<token>` | `GET /public/bookings/{token}`, `POST /public/bookings/{token}/answer {answer}` | no login; rate-limit |
 | external_home / external_script / answer_my_booking (RPC, N202) | rpc; external login only | `GET /me/external/home`, `GET /me/external/contents/{id}/script`, `POST /me/external/bookings/{id}/answer {answer}` | signed-in external person (matched by login email); sees only credited contents |
-| work_report (RPC) | rpc `{p_from,p_to}` | `GET /reports/work?from=&to=` | M |
+| work_report (RPC) | rpc `{p_from,p_to}` | `GET /reports/work?from=&to=` | M, Producer, Production Manager |
+| work_report_production (RPC) | rpc `{p_from,p_to}` | `GET /reports/work/production?from=&to=` | M, Producer, Production Manager |
+| work_report_publishing (RPC) | rpc `{p_from,p_to}` | `GET /reports/work/publishing?from=&to=` | M, Producer, Production Manager |
 | production_report (RPC) | rpc | `GET /reports/production?from=&to=` | M, Producer, Production Manager, Camera Operator (N203) |
 | storage: avatars (public bucket) | upload / public URL of own picture | `PUT /me/avatar` → URL | self |
 | storage: documents (public bucket today, insert/update/delete policies for signed-in users) | upload / public URL (services/storageService.js) | `POST /files` (multipart) , `GET /files/{id}/url` | members of the org |

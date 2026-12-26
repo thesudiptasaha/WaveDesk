@@ -257,3 +257,8 @@ Nobody is notified for Shooting, Scheduled, Published and the other moves.
 * He may change only: screen name (nickname, 1-60 characters), phone (required, `+` and 8-15 digits), WhatsApp (optional, same format) and photo. Full name never changes by himself (credits are names). The RPC `update_my_external_profile` is the only way; the team_members guard lets only it through (`nw.ext_self`).
 * Script print: only for a presenter / voice-over credit, same layout as the public booking page (`ScriptPrintDocument mode="public"`).
 
+## Work report kinds (N205)
+* Four kinds: writers, editors (from `work_report()`), production (`work_report_production()`), publishing (`work_report_publishing()`). All three functions allow `can_view_work_reports()`: Owner, Manager, or active staff with role Producer or Production Manager.
+* Production rows: contents with `shoot_started_at` in range and status not Dropped, plus `shoot_entries` with status shot (AUDITION, OWN VIDEO, TEST SHOOT, OTHER). Day = Asia/Dhaka day of the start time; numbering restarts every day. Not grouped by person.
+* Publishing rows: contents with status Published and `published_at` in range. Platforms are the planned `target_platforms` (no per-platform publish time exists). Length is estimated from script words (`SCRIPT_WORDS_PER_MINUTE`), blank without a script.
+* The old `production_report()` function stays in the database unused.

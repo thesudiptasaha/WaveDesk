@@ -236,12 +236,17 @@ export const PUBLISH_LABELS = {
 };
 
 /* Work report (N180) */
+/* The report box on the Production, Writers, Post-Production and Publish pages (N205) */
+export const PAGE_REPORT_LABELS = { open: 'Show report', close: 'Hide report', titles: { writers: 'Writer Report', editors: 'Video Editor Report', production: 'Production Report', publishing: 'Publishing Report' } };
+
 export const WORK_REPORT_LABELS = {
   pageTitle: 'Work Report',
   pageSubtitle: 'Who did how much work, by day. Print it as an A4 paper.',
   backToRundown: 'Rundown',
   writers: 'Writers',
   editors: 'Video Editors',
+  production: 'Production',
+  publishing: 'Publishing',
   everybody: 'Everybody',
   print: 'Print report',
   loading: 'Loading the report...',
@@ -259,9 +264,9 @@ export const WORK_REPORT_LABELS = {
 /* Labels for the Reports page and the Production Report (screen text is English). */
 export const REPORTS_LABELS = {
   title: 'Reports',
-  subtitle: 'Production and work reports in one place.',
+  subtitle: 'Work reports and data export in one place.',
   backToRundown: 'Rundown',
-  tabs: { production: 'Production Report', work: 'Work Report', data: 'Export & Backup' },
+  tabs: { work: 'Work Report', data: 'Export & Backup' },
   data: {
     exportTitle: 'Rundown Export',
     exportText: 'Download the rundown as an Excel file.',
@@ -269,20 +274,6 @@ export const REPORTS_LABELS = {
     backupTitle: 'Database Backup',
     backupText: 'Save a full backup of the database.',
     backupBtn: 'Open backup',
-  },
-  production: {
-    shot: 'Shot',
-    audio: 'Audio recorded',
-    script: 'Scripts submitted',
-    byDay: 'Day by day',
-    byChannel: 'By channel',
-    byType: 'By content type',
-    day: 'Day',
-    channel: 'Channel',
-    type: 'Type',
-    empty: 'Nothing in this range.',
-    loading: 'Loading…',
-    note: 'Shot = the shoot was finished. Audio recorded = a Voice Over Artist is set and the content reached Editing. Scripts submitted = sent as Script Submitted (first time only).',
   },
 };
 

@@ -3,11 +3,10 @@
 import React from 'react';
 import { REPORTS_LABELS as L } from '../../utils/constants';
 import { FilterChip, PageHeader } from './ProductionPage';
-import { ProductionReportPage } from './ProductionReportPage';
 import { WorkReportPage } from './WorkReportPage';
 import { btnPrimary } from './Shared';
 
-/* One Reports page with tabs: Production Report, Work Report and Export & Backup (Manager/Owner only). */
+/* One Reports page with tabs: Work Report (writers, video editors, production, publishing) and Export & Backup (Manager/Owner only, N205). */
 export function ReportsPage({ tab, tabs, onTab, onBack, workEnabled, onExport, onBackup }) {
   const shown = tabs.filter((t) => t !== 'work' || workEnabled);
   const current = shown.includes(tab) ? tab : shown[0];
@@ -19,7 +18,6 @@ export function ReportsPage({ tab, tabs, onTab, onBack, workEnabled, onExport, o
           <FilterChip key={t} active={current === t} label={L.tabs[t]} onClick={() => onTab(t)} />
         ))}
       </div>
-      {current === 'production' ? <ProductionReportPage /> : null}
       {current === 'work' ? <WorkReportPage embedded onBack={onBack} /> : null}
       {current === 'data' ? (
         <div className="grid gap-4 md:grid-cols-2">

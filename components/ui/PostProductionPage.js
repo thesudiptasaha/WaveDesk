@@ -1,5 +1,6 @@
 'use client';
 
+import { PageReportBox } from './PageReportBox';
 import React, { useState, useMemo, useEffect } from 'react';
 import { isManager, getActions, canMarkFilesReceived, formatTime, formatDay, STATUS_META } from '../../lib/core';
 import { buildPostTable, postStatus, scriptLength } from '../../lib/post';
@@ -213,6 +214,7 @@ export function PostProductionPage({ rows = [], loading = false, actor, team = [
           </section>
         </>
       )}
+      <PageReportBox kind="editors" actor={actor} />
     </div>
   );
 }

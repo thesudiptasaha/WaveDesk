@@ -13,18 +13,27 @@ import {
   presetRange,
   reportPeople,
   buildWorkReport,
+  buildProductionWorkReport,
+  buildPublishingWorkReport,
   dayKey,
 } from '../../lib/workReport';
-import { fetchWorkReport } from '../../services/reportService';
-import { WORK_REPORT_LABELS as L } from '../../utils/constants';
+import { fetchWorkReport, fetchWorkReportProduction, fetchWorkReportPublishing } from '../../services/reportService';
+import { WORK_REPORT_LABELS as L, PLATFORMS } from '../../utils/constants';
 import { channelLogoSrc } from '../../utils/channelLogo';
 import { waitForPrintImages } from './ScriptPrint';
 import { Icon } from './Icons';
 import { btnPrimary } from './Shared';
 import { PageHeader, FilterChip } from './ProductionPage';
 
-const KIND_TITLE = { writers: 'রাইটার রিপোর্ট', editors: 'ভিডিও এডিটর রিপোর্ট' };
-const TYPE_LABEL = { EXPLAINER: 'Explainer', PODCAST: 'Podcast', UNCUT: 'Uncut', 'RECORDED LIVE': 'Recorded Live', SOT: 'SOT', SHOW: 'Show', PACKAGE: 'Package', LIVE: 'Live' };
+const KIND_TITLE = { writers: 'রাইটার রিপোর্ট', editors: 'ভিডিও এডিটর রিপোর্ট', production: 'প্রোডাকশন রিপোর্ট', publishing: 'পাবলিশিং রিপোর্ট' };
+const ALL_KINDS = ['writers', 'editors', 'production', 'publishing'];
+
+/* Platform id -> name. Examples: 'youtube' -> 'YouTube'; 'unknown' -> 'unknown' */
+function platformName(id) {
+  const p = PLATFORMS.find((x) => x.id === id);
+  return p ? p.label : id;
+}
+const TYPE_LABEL = { EXPLAINER: 'Explainer', PODCAST: 'Podcast', UNCUT: 'Uncut', 'RECORDED LIVE': 'Recorded Live', SOT: 'SOT', SHOW: 'Show', PACKAGE: 'Package', LIVE: 'Live', AUDITION: 'Audition', 'TEST SHOOT': 'Test shoot', 'OWN VIDEO': 'Own video', OTHER: 'Other', 'PHOTO CARD': 'Photo Card' };
 
 function rangeText(start, end) {
   return start === end ? formatBnDay(start) : `${formatBnDay(start)} – ${formatBnDay(end)}`;
@@ -39,8 +48,202 @@ function SlugCell({ item }) {
   );
 }
 
+
+function DocHead({ title, start, end, now }) {
+  const logo = channelLogoSrc('The Wave');
+  return (
+    <>
+      <div className="wr-top">
+        <span className="wr-top-label">কাজের রিপোর্ট</span>
+        {logo ? <img src={logo} alt="" className="wr-logo" loading="eager" decoding="sync" /> : null}
+      </div>
+      <h1 className="wr-title">{title}</h1>
+      <div className="wr-by">
+        <span>
+          সময়কাল <b>{rangeText(start, end)}</b>
+        </span>
+        <span>
+          তৈরি <b>{formatBnDay(dayKey(now))}, {formatBnTime(now)}</b>
+        </span>
+      </div>
+    </>
+  );
+}
+
+/* Production report: every shoot of the range, day by day (N205). */
+function ProductionDoc({ report, start, end, now }) {
+  const cols = 8;
+  return (
+    <div className="wr-doc">
+      <DocHead title={KIND_TITLE.production} start={start} end={end} now={now} />
+      <h2 className="wr-h2">সারাংশ</h2>
+      <table className="wr-table">
+        <thead>
+          <tr>
+            <th>দিন</th>
+            <th className="wr-num">মোট শ্যুট</th>
+            {report.typeKeys.map((k) => (
+              <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {report.days.map((d) => (
+            <tr key={d.day}>
+              <td>{formatBnDay(d.day)}</td>
+              <td className="wr-num">{toBnDigits(d.items.length)}</td>
+              {report.typeKeys.map((k) => (
+                <td key={k} className="wr-num">{d.types[k] ? toBnDigits(d.types[k]) : '—'}</td>
+              ))}
+            </tr>
+          ))}
+          <tr className="wr-sum">
+            <td>মোট</td>
+            <td className="wr-num">{toBnDigits(report.totals.total)}</td>
+            {report.typeKeys.map((k) => (
+              <td key={k} className="wr-num">{toBnDigits(report.totals.types[k] || 0)}</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+      <p className="wr-small">অডিশন, টেস্ট শ্যুট ও নিজস্ব ভিডিওও গণনায় আছে ({toBnDigits(report.totals.entries)}টি)।</p>
+
+      {report.days.map((d) => (
+        <section key={d.day} className="wr-person">
+          <h2 className="wr-h2">
+            {formatBnDay(d.day)} <span className="wr-small">· {toBnDigits(d.items.length)}টি শ্যুট</span>
+          </h2>
+          <table className="wr-table">
+            <thead>
+              <tr>
+                <th style={{ width: '5%' }}>ক্রম</th>
+                <th style={{ width: '14%' }}>শ্যুটের সময়</th>
+                <th>স্লাগ ও আইডি</th>
+                <th style={{ width: '11%' }}>ধরন</th>
+                <th style={{ width: '12%' }}>প্রোডাকশন ম্যানেজার</th>
+                <th style={{ width: '11%' }}>প্রডিউসার</th>
+                <th style={{ width: '11%' }}>রাইটার</th>
+                <th style={{ width: '11%' }}>প্রেজেন্টার</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.items.map((it) => (
+                <tr key={`${it.source}-${it.id}`}>
+                  <td>{toBnDigits(it.no)}</td>
+                  <td>
+                    {formatBnTime(it.startedAt)}
+                    {it.finishedAt ? ` – ${formatBnTime(it.finishedAt)}` : ''}
+                    {it.minutes > 0 ? <span className="wr-small wr-block">{toBnDigits(it.minutes)} মিনিট</span> : null}
+                  </td>
+                  <SlugCell item={{ slug: it.slug, uid: it.uid || (it.source === 'entry' ? 'কনটেন্ট ছাড়া শ্যুট' : '') }} />
+                  <td>{TYPE_LABEL[it.type] || it.type || '—'}</td>
+                  <td>{it.productionManager || '—'}</td>
+                  <td>{it.producer || '—'}</td>
+                  <td>{it.writer || '—'}</td>
+                  <td>{it.presenter || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/* Publishing report: what went out, which page (platform) and when, day by day (N205). */
+function PublishingDoc({ report, start, end, now }) {
+  return (
+    <div className="wr-doc">
+      <DocHead title={KIND_TITLE.publishing} start={start} end={end} now={now} />
+      <h2 className="wr-h2">সারাংশ</h2>
+      <table className="wr-table">
+        <thead>
+          <tr>
+            <th>দিন</th>
+            <th className="wr-num">মোট কনটেন্ট</th>
+            {report.typeKeys.map((k) => (
+              <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
+            ))}
+            <th className="wr-num">আনুমানিক সময়</th>
+          </tr>
+        </thead>
+        <tbody>
+          {report.days.map((d) => {
+            const types = {};
+            d.items.forEach((i) => { types[i.type] = (types[i.type] || 0) + 1; });
+            return (
+              <tr key={d.day}>
+                <td>{formatBnDay(d.day)}</td>
+                <td className="wr-num">{toBnDigits(d.items.length)}</td>
+                {report.typeKeys.map((k) => (
+                  <td key={k} className="wr-num">{types[k] ? toBnDigits(types[k]) : '—'}</td>
+                ))}
+                <td className="wr-num">{d.seconds > 0 ? toBnDigits(formatClock(d.seconds)) : '—'}</td>
+              </tr>
+            );
+          })}
+          <tr className="wr-sum">
+            <td>মোট</td>
+            <td className="wr-num">{toBnDigits(report.totals.total)}</td>
+            {report.typeKeys.map((k) => (
+              <td key={k} className="wr-num">{toBnDigits(report.totals.types[k] || 0)}</td>
+            ))}
+            <td className="wr-num">{report.totals.seconds > 0 ? toBnDigits(formatClock(report.totals.seconds)) : '—'}</td>
+          </tr>
+        </tbody>
+      </table>
+      {report.platformKeys.length > 0 ? (
+        <p className="wr-small">
+          প্ল্যাটফর্ম অনুযায়ী: {report.platformKeys.map((k) => `${platformName(k)} ${toBnDigits(report.totals.platforms[k])}টি`).join(' · ')}
+        </p>
+      ) : null}
+      <p className="wr-small">সময়কাল স্ক্রিপ্টের শব্দ সংখ্যা থেকে আনুমানিক হিসাব। স্ক্রিপ্ট না থাকলে "—"। প্ল্যাটফর্ম হলো কনটেন্টে ঠিক করা লক্ষ্য প্ল্যাটফর্ম।</p>
+
+      {report.days.map((d) => (
+        <section key={d.day} className="wr-person">
+          <h2 className="wr-h2">
+            {formatBnDay(d.day)} <span className="wr-small">· {toBnDigits(d.items.length)}টি{d.seconds > 0 ? ` · ${toBnDigits(formatClock(d.seconds))}` : ''}</span>
+          </h2>
+          <table className="wr-table">
+            <thead>
+              <tr>
+                <th style={{ width: '5%' }}>ক্রম</th>
+                <th style={{ width: '13%' }}>সময়</th>
+                <th>নাম, স্লাগ ও আইডি</th>
+                <th style={{ width: '12%' }}>ধরন</th>
+                <th style={{ width: '17%' }}>পেইজ / প্ল্যাটফর্ম</th>
+                <th className="wr-num" style={{ width: '9%' }}>সময়কাল</th>
+                <th style={{ width: '12%' }}>পাবলিশার</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.items.map((it) => (
+                <tr key={`${it.id}-${it.at}`}>
+                  <td>{toBnDigits(it.no)}</td>
+                  <td>{formatBnTime(it.at)}</td>
+                  <td>
+                    <b>{it.title || it.slug || '—'}</b>
+                    <span className="wr-small wr-block">{[it.slug && it.slug !== it.title ? it.slug : '', it.uid].filter(Boolean).join(' · ')}</span>
+                  </td>
+                  <td>{TYPE_LABEL[it.type] || it.type || '—'}</td>
+                  <td>{it.platforms.length ? it.platforms.map(platformName).join(', ') : '—'}{it.channel ? <span className="wr-small wr-block">{it.channel}</span> : null}</td>
+                  <td className="wr-num">{it.durationLabel ? toBnDigits(it.durationLabel) : '—'}</td>
+                  <td>{it.by || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 /* The paper. Used for the on-screen preview and for printing (same markup, so they always match). */
 export function WorkReportDocument({ kind, report, start, end, now }) {
+  if (kind === 'production') return <ProductionDoc report={report} start={start} end={end} now={now} />;
+  if (kind === 'publishing') return <PublishingDoc report={report} start={start} end={end} now={now} />;
   const logo = channelLogoSrc('The Wave');
   const isWriters = kind === 'writers';
   const cols = 6;
@@ -173,8 +376,9 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
   );
 }
 
-export function WorkReportPage({ onBack, embedded = false }) {
-  const [kind, setKind] = useState('writers');
+/* kinds = which reports this page may show (the Reports page shows all four; a page like Production shows only its own, N205). */
+export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) {
+  const [kind, setKind] = useState(kinds[0]);
   const [preset, setPreset] = useState('today');
   const today = todayDhaka();
   const [custom, setCustom] = useState({ start: today, end: today });
@@ -187,6 +391,8 @@ export function WorkReportPage({ onBack, embedded = false }) {
 
   const range = useMemo(() => (preset === 'custom' ? custom : presetRange(preset, today, addDaysYmd)), [preset, custom, today]);
   const rangeOk = range.start && range.end && range.start <= range.end;
+  /* writers and editors share one database call; production and publishing have their own */
+  const group = kind === 'production' ? 'production' : kind === 'publishing' ? 'publishing' : 'work';
 
   useEffect(() => {
     if (!rangeOk) return undefined;
@@ -194,7 +400,8 @@ export function WorkReportPage({ onBack, embedded = false }) {
     setLoading(true);
     setError('');
     const b = reportRangeBounds(range.start, range.end, addDaysYmd);
-    fetchWorkReport(b.from, b.to).then(({ data, error: err }) => {
+    const load = group === 'production' ? fetchWorkReportProduction : group === 'publishing' ? fetchWorkReportPublishing : fetchWorkReport;
+    load(b.from, b.to).then(({ data, error: err }) => {
       if (cancelled) return;
       if (err) {
         setError(err.message || 'Could not load the report');
@@ -207,14 +414,18 @@ export function WorkReportPage({ onBack, embedded = false }) {
     return () => {
       cancelled = true;
     };
-  }, [range.start, range.end, rangeOk]);
+  }, [range.start, range.end, rangeOk, group]);
 
   useEffect(() => {
     setPicked([]);
   }, [kind, range.start, range.end]);
 
-  const people = useMemo(() => reportPeople(rows, kind), [rows, kind]);
-  const report = useMemo(() => buildWorkReport(rows, kind, picked), [rows, kind, picked]);
+  const people = useMemo(() => (group === 'work' ? reportPeople(rows, kind) : []), [rows, kind, group]);
+  const report = useMemo(() => {
+    if (group === 'production') return buildProductionWorkReport(rows);
+    if (group === 'publishing') return buildPublishingWorkReport(rows);
+    return buildWorkReport(rows, kind, picked);
+  }, [rows, kind, picked, group]);
 
   const togglePerson = (name) => setPicked((p) => (p.includes(name) ? p.filter((n) => n !== name) : [...p, name]));
 
@@ -242,7 +453,7 @@ export function WorkReportPage({ onBack, embedded = false }) {
     };
   }, [printing]);
 
-  const hasData = report.people.length > 0;
+  const hasData = group === 'work' ? report.people.length > 0 : report.days.length > 0;
 
   return (
     <div className="space-y-5">
@@ -269,9 +480,14 @@ export function WorkReportPage({ onBack, embedded = false }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <FilterChip active={kind === 'writers'} label={L.writers} onClick={() => setKind('writers')} />
-        <FilterChip active={kind === 'editors'} label={L.editors} onClick={() => setKind('editors')} />
-        <span className="mx-1 h-5 w-px bg-white/10" />
+        {kinds.length > 1 ? (
+          <>
+            {kinds.map((k) => (
+              <FilterChip key={k} active={kind === k} label={L[k]} onClick={() => setKind(k)} />
+            ))}
+            <span className="mx-1 h-5 w-px bg-white/10" />
+          </>
+        ) : null}
         {L.presets.map((p) => (
           <FilterChip key={p.id} active={preset === p.id} label={p.label} onClick={() => setPreset(p.id)} />
         ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageReportBox } from './PageReportBox';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   isManager,
@@ -448,6 +449,7 @@ export function PublishPage({ rows = [], loading = false, actor, team = [], phot
           </div>
         </>
       )}
+      <PageReportBox kind="publishing" actor={actor} />
     </div>
   );
 }

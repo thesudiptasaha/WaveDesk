@@ -30,7 +30,7 @@ import { TypeBadge, IdBox } from './Badges';
 import { TabSteps } from './TabSteps';
 import { Teleprompter } from './Teleprompter';
 import { ShootEntryForm } from './ShootEntryForm';
-import { ProductionReportPage } from './ProductionReportPage';
+import { PageReportBox } from './PageReportBox';
 import { btnPrimary, btnGhost, Avatar, PersonName } from './Shared';
 
 export function PageHeader({ title, subtitle, backLabel, onBack, right }) {
@@ -295,7 +295,6 @@ export function ProductionPage({
   const [channel, setChannel] = useState('all');
   const [prompter, setPrompter] = useState(null);
   const [entryForm, setEntryForm] = useState(null);
-  const [showReport, setShowReport] = useState(false);
   const canManage = canManageShoots(actor);
   const canMake = canAssignPublisher(actor);
   const say = useCallback((m, kind) => { if (notify) notify(m, kind); }, [notify]);
@@ -692,18 +691,8 @@ export function ProductionPage({
         </>
       )}
 
-      {/* Daily Production Report (the same report is also in Reports) */}
-      {canManage ? (
-        <section className="rounded-2xl border border-white/[0.08] bg-panel/60 p-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[14px] font-bold uppercase tracking-wider text-white">{B.report.title}</h2>
-            <button type="button" className={`${btnGhost} !px-3 !py-1.5 !text-[12px]`} aria-expanded={showReport} onClick={() => setShowReport((v) => !v)}>
-              {showReport ? B.report.close : B.report.open}
-            </button>
-          </div>
-          {showReport ? <div className="mt-4"><ProductionReportPage /></div> : null}
-        </section>
-      ) : null}
+      {/* The production work report (the same report is in Reports > Work Report) */}
+      <PageReportBox kind="production" actor={actor} />
 
       {entryForm ? (
         <ShootEntryForm

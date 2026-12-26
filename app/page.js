@@ -40,7 +40,7 @@ import {
   isOpenCard, cardOpenDays, cardEffectiveTime, openCardInRange,
   rowBelongsInView, OPEN_CARD_STATUSES,
   canTakeOverPublisher, needsPublishOnBehalfConfirm, getPublishOnBehalfDialog,
-  buildPublishAuditNote, appendAuditEntry
+  buildPublishAuditNote, appendAuditEntry, canAssignPublisher
 } from '../lib/core';
 import { isProductionRowIncluded, upsertProductionRow } from '../lib/production';
 import { isPublishRowIncluded, upsertPublishRow } from '../lib/publish';
@@ -803,7 +803,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       window.localStorage.setItem('wd-pc-view', v);
     } catch (e) {}
   }
-  const [reportTab, setReportTab] = useState('production');
+  const [reportTab, setReportTab] = useState('work');
   const [setupTab, setSetupTab] = useState('channels');
   const [confirmReq, setConfirmReq] = useState(null);
   const [showAddPlatform, setShowAddPlatform] = useState(false);
@@ -1618,7 +1618,7 @@ function NewsroomApp({ authUser, onSignOut }) {
   }, [activePage, actor]);
 
   useEffect(() => {
-    if (activePage === 'reports' && actor && !isManager(actor)) {
+    if (activePage === 'reports' && actor && !canAssignPublisher(actor)) {
       setActivePage('rundown');
     }
   }, [activePage, actor]);
@@ -3322,6 +3322,10 @@ function NewsroomApp({ authUser, onSignOut }) {
     if (nonManagerManageItems.length > 0) {
       menuSections.push({ title: 'Manage', items: nonManagerManageItems });
     }
+    /* Producers and Production Managers can also open the work reports (N205) */
+    if (canAssignPublisher(actor) && isFeatureEnabled('work_report')) {
+      menuSections.push({ title: 'Reports & data', items: [{ icon: 'chart', label: 'Reports', active: activePage === 'reports', onClick: () => setActivePage('reports') }] });
+    }
   }
 
   const useSidebar = isFeatureEnabled('sidebar');
@@ -3571,7 +3575,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         {activePage === 'reports' ? (
           <ReportsPage
             tab={reportTab}
-            tabs={['production', 'work', 'data']}
+            tabs={isManager(actor) ? ['work', 'data'] : ['work']}
             onExport={() => exportXlsx()}
             onBackup={() => setShowBackup(true)}
             workEnabled={isFeatureEnabled('work_report')}

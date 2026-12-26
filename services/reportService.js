@@ -8,10 +8,15 @@ export async function fetchWorkReport(fromIso, toIso) {
   return { data: data || [], error };
 }
 
-/* Calls the database function production_report(p_from, p_to) (sql/2026-12-22_production_report.sql).
-   Only a Manager or Owner is allowed by the database. Returns { data: rows, error }. */
-export async function fetchProductionReport(fromIso, toIso) {
+/* N205: the production and publishing work reports (sql/2026-12-26_work_report_v4.sql). Allowed for the Owner, Managers, Producers and Production Managers. */
+export async function fetchWorkReportProduction(fromIso, toIso) {
   if (!supabase) return { data: [], error: new Error('Not connected to the database') };
-  const { data, error } = await supabase.rpc('production_report', { p_from: fromIso, p_to: toIso });
+  const { data, error } = await supabase.rpc('work_report_production', { p_from: fromIso, p_to: toIso });
+  return { data: data || [], error };
+}
+
+export async function fetchWorkReportPublishing(fromIso, toIso) {
+  if (!supabase) return { data: [], error: new Error('Not connected to the database') };
+  const { data, error } = await supabase.rpc('work_report_publishing', { p_from: fromIso, p_to: toIso });
   return { data: data || [], error };
 }

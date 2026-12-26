@@ -18,7 +18,7 @@ N-numbers refer to `docs/notes/task-number-tracker.md` (one-line description + c
 | Publish page (next 2 h, "Did it go out?", ready not scheduled, published today) | Publishers, Managers, Owner | `PublishPage.js`, `lib/publishPage.js` | N179 |
 | Writers page (My scripts / All writers' scripts; stages Returned, Draft, Waiting, Approved) | members with the Research & Script Writer role tick | `WritersPage.js`, `lib/writers.js` | N196 |
 | Photo Card Desk | Owner, Managers, people with card ticks | `PhotoCardDesk.js` | N155–N157 |
-| Reports (tabs: Production Report, Work Report, Export & Backup) | Manager, Owner | `ReportsPage.js`, `ProductionReportPage.js`, `WorkReportPage.js`, `services/reportService.js` | N180, N184, N185, N191 |
+| Reports (tabs: Work Report [Writers, Video Editors, Production, Publishing], Export & Backup [Manager only]) | Owner, Manager, Producer, Production Manager | `ReportsPage.js`, `ProductionReportPage.js`, `WorkReportPage.js`, `services/reportService.js` | N180, N184, N185, N191 |
 | Setup (tabs: Channels, Templates, Shows, Platforms, Sponsors, Team & permissions; external staff are added there with the "External staff" toggle) | by tab permission | `SetupPage.js`, `lib/setup.js`, `PodcastsPage.js` (embedded) | N192 |
 | Directory (people list) | everyone | `app/page.js` | — |
 | Notices (announcements) + notifications bell | everyone read; Manager write | `NoticeModal.js`, `services/noticeService.js` | N119 etc. |
