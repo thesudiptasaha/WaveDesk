@@ -250,3 +250,10 @@ Nobody is notified for Shooting, Scheduled, Published and the other moves.
 * **Shoot entries** (table `shoot_entries`): kind audition / own_video / test / other; status planned -> shooting -> shot, or cancelled; crew by member id (presenter, camera operator, producer, production manager); `converted_content_id` is set when a content was made from it. Read: every active member of the organisation. Insert/update: `can_manage_shoots()` = active staff who is Owner, Manager, Producer, Production Manager or Camera Operator. Delete: Owner/Manager. "Make content" is offered to Owner, Manager, Producer, Production Manager (database rule: only they may set the planned shoot time).
 * `production_report()` may be run by `is_manager()` or `can_manage_shoots()`.
 * Default "Only mine": off for Owner, Manager, Producer, Production Manager; on for everybody else.
+
+## External self-service (N204)
+* An external person with a login sees, for each content he is credited on, the planned shoot start-end and place (any role). When `shoot_planned_at`, `shoot_planned_end_at` or `shoot_location` of a content changes, every active external person credited on it (matched by full name) gets a notification "Schedule changed: <name> - <time> at <place>"; staff get nothing from this trigger. Unread such messages mark the item "Time changed".
+* He also sees shoot entries (status planned/shooting) where he is presenter, camera operator, producer or production manager.
+* He may change only: screen name (nickname, 1-60 characters), phone (required, `+` and 8-15 digits), WhatsApp (optional, same format) and photo. Full name never changes by himself (credits are names). The RPC `update_my_external_profile` is the only way; the team_members guard lets only it through (`nw.ext_self`).
+* Script print: only for a presenter / voice-over credit, same layout as the public booking page (`ScriptPrintDocument mode="public"`).
+

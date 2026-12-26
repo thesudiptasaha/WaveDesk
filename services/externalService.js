@@ -26,3 +26,28 @@ export async function answerMyBooking(bookingId, answer) {
   const { data, error } = await supabase.rpc('answer_my_booking', { p_booking_id: bookingId, p_answer: answer });
   return { data, error };
 }
+
+/* N204: he changes only his own screen name, phone, whatsapp and photo (the database refuses anything else, and his full name never changes). */
+export async function updateMyExternalProfile({ nickname, phone, whatsapp, avatarUrl }) {
+  if (!supabase) return { data: null, error: null };
+  const { data, error } = await supabase.rpc('update_my_external_profile', {
+    p_nickname: nickname, p_phone: phone, p_whatsapp: whatsapp || null, p_avatar_url: avatarUrl || null,
+  });
+  return { data, error };
+}
+
+/* His photo goes to avatars/<organization id>/<his member id>.jpg (the storage rule allows exactly this path). Returns { url, error }. */
+export async function uploadMyExternalAvatar(orgId, memberId, blob) {
+  if (!supabase) return { url: '', error: null };
+  const path = `${orgId}/${memberId}.jpg`;
+  const { error } = await supabase.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
+  if (error) return { url: '', error };
+  const { data } = supabase.storage.from('avatars').getPublicUrl(path);
+  return { url: `${data.publicUrl}?v=${Date.now()}`, error: null };
+}
+
+export async function markExternalUpdatesRead() {
+  if (!supabase) return { error: null };
+  const { error } = await supabase.rpc('external_mark_updates_read');
+  return { error };
+}

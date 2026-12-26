@@ -1,11 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Avatar, btnPrimary, btnGhost, ModalShell } from './Shared';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Avatar, btnPrimary, btnGhost, ModalShell, Field, inputBase } from './Shared';
+import { ScriptPrintDocument, waitForPrintImages } from './ScriptPrint';
+import { pickPrintLineHeight } from '../../utils/printFit';
+import { resizeToJpeg } from '../../utils/helpers';
 import { StatusBadge } from './Badges';
 import { scriptToHtml, sanitizeScriptHtml } from '../../utils/scriptRich';
-import { fetchExternalHome, fetchExternalScript, answerMyBooking } from '../../services/externalService';
-import { roleLabel, splitExternalItems, bookingState, needsAnswer, dhakaWhen } from '../../lib/externalHome';
+import { fetchExternalHome, fetchExternalScript, answerMyBooking, updateMyExternalProfile, uploadMyExternalAvatar, markExternalUpdatesRead } from '../../services/externalService';
+import { roleLabel, splitExternalItems, bookingState, needsAnswer, dhakaWhen, dhakaRange, validateExternalProfile, unreadCount } from '../../lib/externalHome';
 import { APP_NAME, EXTERNAL_HOME_LABELS as L } from '../../utils/constants';
 
 /* Home page of a signed-in EXTERNAL person (N202). Read-only: his own credited contents + answer "can come / cannot come".
@@ -13,6 +17,8 @@ import { APP_NAME, EXTERNAL_HOME_LABELS as L } from '../../utils/constants';
 
 function ScriptModal({ item, onClose }) {
   const [state, setState] = useState({ loading: true, script: '', error: '' });
+  const [printing, setPrinting] = useState(false);
+  const [lineHeight, setLineHeight] = useState(null);
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -26,14 +32,161 @@ function ScriptModal({ item, onClose }) {
     };
   }, [item.id]);
   const html = useMemo(() => (state.script.trim() ? sanitizeScriptHtml(scriptToHtml(state.script)) : ''), [state.script]);
+
+  /* Print (N204): the same paper layout as the public booking page. 1) measure the line height that fits, 2) print, 3) clean up. */
+  const printedRef = useRef(false);
+  useEffect(() => {
+    if (!printing) {
+      printedRef.current = false;
+      setLineHeight(null);
+      return undefined;
+    }
+    if (printedRef.current) return undefined;
+    let cancelled = false;
+    if (lineHeight === null) {
+      (async () => {
+        let lh = 2;
+        try {
+          const res = await pickPrintLineHeight({ mode: 'public', row: { content_uid: item.content_uid }, script: state.script });
+          if (res && res.lineHeight) lh = res.lineHeight;
+        } catch (e) {
+          lh = 2;
+        }
+        if (!cancelled) setLineHeight(lh);
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
+    printedRef.current = true;
+    const after = () => {
+      setPrinting(false);
+      setLineHeight(null);
+    };
+    window.addEventListener('afterprint', after);
+    let ran = false;
+    let raf2 = null;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(async () => {
+        if (cancelled) return;
+        await waitForPrintImages(document.getElementById('script-print-root'), 2000);
+        if (cancelled) return;
+        ran = true;
+        window.print();
+      });
+    });
+    return () => {
+      cancelled = true;
+      if (!ran) printedRef.current = false;
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      window.removeEventListener('afterprint', after);
+    };
+  }, [printing, lineHeight, item.content_uid, state.script]);
+
   return (
     <ModalShell title={`${L.scriptTitle}: ${item.slug_name || item.title || ''}`} onClose={onClose} wide>
       {state.loading ? <p className="text-[13px] text-zinc-500">Loading…</p> : null}
       {state.error ? <p className="text-[13px] text-red-300">{state.error}</p> : null}
       {!state.loading && !state.error && !html ? <p className="text-[13px] text-zinc-500">{L.noScript}</p> : null}
       {html ? <div className="script-view text-[15px] leading-relaxed text-zinc-200" dangerouslySetInnerHTML={{ __html: html }} /> : null}
-      <div className="mt-5 flex justify-end">
+      <div className="mt-5 flex justify-end gap-2">
+        {html ? <button type="button" className={btnPrimary} disabled={printing} onClick={() => setPrinting(true)}>{L.printScript}</button> : null}
         <button type="button" className={btnGhost} onClick={onClose}>{L.close}</button>
+      </div>
+      {printing && typeof document !== 'undefined' && state.script
+        ? createPortal(<ScriptPrintDocument mode="public" row={{ content_uid: item.content_uid }} script={state.script} lineHeight={lineHeight} />, document.body)
+        : null}
+    </ModalShell>
+  );
+}
+
+/* His own details (N204). The full name is shown but cannot be changed (credits are saved under it). */
+function ProfileModal({ person, orgId, onClose, onSaved }) {
+  const P = L.profile;
+  const [f, setF] = useState({ nickname: person.nickname || '', phone: person.phone || '', whatsapp: person.whatsapp || '' });
+  const [avatar, setAvatar] = useState(person.avatar_url || '');
+  const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [error, setError] = useState('');
+  const errors = validateExternalProfile(f);
+  const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
+
+  const pickPhoto = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setError('');
+    if (!file.type.startsWith('image/')) {
+      setError(P.notImage);
+      return;
+    }
+    setBusy(true);
+    try {
+      const blob = await resizeToJpeg(file);
+      const { url, error: upErr } = await uploadMyExternalAvatar(orgId, person.id, blob);
+      if (upErr) throw upErr;
+      setAvatar(url);
+    } catch (err) {
+      setError(`${P.saveError}: ${err.message || 'photo'}`);
+    }
+    setBusy(false);
+  };
+
+  const save = async () => {
+    setTried(true);
+    if (Object.keys(errors).length || busy) return;
+    setBusy(true);
+    const { error: err } = await updateMyExternalProfile({ nickname: f.nickname.trim(), phone: f.phone.trim(), whatsapp: f.whatsapp.trim(), avatarUrl: avatar });
+    setBusy(false);
+    if (err) {
+      setError(`${P.saveError}: ${err.message || ''}`);
+      return;
+    }
+    await onSaved();
+    onClose();
+  };
+
+  return (
+    <ModalShell
+      title={P.title}
+      subtitle={P.subtitle}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className={btnGhost} onClick={onClose} disabled={busy}>{L.close}</button>
+          <button type="button" className={btnPrimary} onClick={save} disabled={busy}>{busy ? '…' : 'Save'}</button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Avatar member={{ ...person, avatar_url: avatar }} name={person.full_name} size="h-16 w-16" text="text-[22px]" />
+          <div className="flex flex-wrap gap-2">
+            <label className={`${btnGhost} cursor-pointer`}>
+              {P.choosePhoto}
+              <input type="file" accept="image/*" className="hidden" onChange={pickPhoto} disabled={busy} />
+            </label>
+            {avatar ? <button type="button" className={btnGhost} onClick={() => setAvatar('')} disabled={busy}>{P.removePhoto}</button> : null}
+          </div>
+        </div>
+        <Field label={P.fullName}>
+          <input className={`${inputBase} opacity-70`} value={person.full_name || ''} readOnly />
+        </Field>
+        <Field label={P.nickname}>
+          <input className={inputBase} maxLength={60} value={f.nickname} onChange={set('nickname')} />
+          {tried && errors.nickname ? <p className="mt-1.5 text-[12px] text-red-400">{errors.nickname}</p> : null}
+        </Field>
+        <Field label={P.phone}>
+          <input className={inputBase} inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="+8801712345678" />
+          <p className="mt-1 text-[11.5px] text-zinc-500">{P.phoneHint}</p>
+          {tried && errors.phone ? <p className="mt-1 text-[12px] text-red-400">{errors.phone}</p> : null}
+        </Field>
+        <Field label={P.whatsapp}>
+          <input className={inputBase} inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} placeholder="+8801712345678" />
+          {tried && errors.whatsapp ? <p className="mt-1.5 text-[12px] text-red-400">{errors.whatsapp}</p> : null}
+        </Field>
+        {error ? <p className="text-[12.5px] text-red-300">{error}</p> : null}
       </div>
     </ModalShell>
   );
@@ -52,7 +205,7 @@ function Line({ label, value }) {
 function ItemCard({ item, busy, onAnswer, onScript }) {
   const b = item.booking;
   const bs = bookingState(item);
-  const shoot = dhakaWhen(item.shoot_planned_at);
+  const shoot = dhakaRange(item.shoot_planned_at, item.shoot_planned_end_at);
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -60,7 +213,10 @@ function ItemCard({ item, busy, onAnswer, onScript }) {
           <div className="truncate text-[15px] font-semibold text-white">{item.slug_name || item.title}</div>
           {item.slug_name && item.title && item.title !== item.slug_name ? <div className="truncate text-[12.5px] text-zinc-500">{item.title}</div> : null}
         </div>
-        <StatusBadge status={item.status} compact />
+        <div className="flex shrink-0 items-center gap-1.5">
+          {item.time_changed ? <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">{L.timeChanged}</span> : null}
+          <StatusBadge status={item.status} compact />
+        </div>
       </div>
       <div className="mt-3 space-y-1.5">
         <Line label={L.yourRole} value={(item.my_roles || []).map(roleLabel).join(', ')} />
@@ -91,7 +247,7 @@ function ItemCard({ item, busy, onAnswer, onScript }) {
           </>
         ) : null}
         {bs === 'closed' ? <span className="text-[12px] text-zinc-500">{L.closed}</span> : null}
-        {item.show_script ? <button type="button" className={btnGhost} onClick={() => onScript(item)}>{L.viewScript}</button> : null}
+        {item.show_script ? <button type="button" className={btnGhost} onClick={() => onScript(item)}>{L.viewScript} / {L.printScript}</button> : null}
       </div>
     </div>
   );
@@ -112,6 +268,7 @@ export function ExternalHome({ initial, onSignOut }) {
   const [loading, setLoading] = useState(false);
   const [scriptItem, setScriptItem] = useState(null);
   const [message, setMessage] = useState('');
+  const [showProfile, setShowProfile] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -150,6 +307,13 @@ export function ExternalHome({ initial, onSignOut }) {
   const { current, past } = useMemo(() => splitExternalItems(data.items), [data.items]);
   const waiting = useMemo(() => needsAnswer(current), [current]);
   const rest = useMemo(() => current.filter((it) => !waiting.includes(it)), [current, waiting]);
+  const updates = data.updates || [];
+  const unread = unreadCount(updates);
+  const entries = data.entries || [];
+  const markRead = async () => {
+    await markExternalUpdatesRead();
+    await refresh();
+  };
 
   return (
     <div className="min-h-screen bg-black px-4 py-6 text-zinc-200">
@@ -163,12 +327,31 @@ export function ExternalHome({ initial, onSignOut }) {
             </div>
           </div>
           <div className="flex gap-2">
+            <button type="button" className={btnGhost} onClick={() => setShowProfile(true)}>{L.myProfile}</button>
             <button type="button" className={btnGhost} onClick={refresh} disabled={loading}>{loading ? '…' : L.refresh}</button>
             <button type="button" className={btnGhost} onClick={onSignOut}>{L.signOut}</button>
           </div>
         </header>
         <p className="mt-3 text-[13px] text-zinc-500">{L.intro}</p>
         {message ? <p className="mt-3 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-[13px] text-red-300">{message}</p> : null}
+
+        {updates.length ? (
+          <section className="mt-5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-500">{L.updatesTitle}{unread ? ` · ${unread} new` : ''}</h2>
+              {unread ? <button type="button" className={btnGhost} onClick={markRead}>{L.markRead}</button> : null}
+            </div>
+            <ul className="space-y-1.5">
+              {updates.slice(0, 6).map((u) => (
+                <li key={u.id} className={`flex items-start gap-2 text-[13px] ${u.read ? 'text-zinc-500' : 'text-zinc-100'}`}>
+                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${u.read ? 'bg-zinc-700' : 'bg-amber-400'}`} />
+                  <span className="min-w-0 flex-1">{u.message}</span>
+                  <span className="shrink-0 text-[11px] text-zinc-600">{dhakaWhen(u.created_at)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {waiting.length ? (
           <Section title={L.needAnswer} count={waiting.length}>
@@ -180,11 +363,26 @@ export function ExternalHome({ initial, onSignOut }) {
           {rest.length ? rest.map((it) => <ItemCard key={it.id} item={it} busy={busyId === (it.booking && it.booking.id)} onAnswer={answer} onScript={setScriptItem} />) : <p className="text-[13px] text-zinc-600">{L.emptyCurrent}</p>}
         </Section>
 
+        {entries.length ? (
+          <Section title={L.otherShoots} count={entries.length}>
+            {entries.map((e) => (
+              <div key={e.id} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
+                <div className="text-[15px] font-semibold text-white">{e.title}</div>
+                <div className="mt-3 space-y-1.5">
+                  <Line label={L.shoot} value={dhakaRange(e.planned_at, e.planned_end_at)} />
+                  <Line label={L.place} value={e.location} />
+                </div>
+              </div>
+            ))}
+          </Section>
+        ) : null}
+
         <Section title={L.past} count={past.length}>
           {past.length ? past.map((it) => <ItemCard key={it.id} item={it} busy={false} onAnswer={answer} onScript={setScriptItem} />) : <p className="text-[13px] text-zinc-600">{L.emptyPast}</p>}
         </Section>
       </div>
       {scriptItem ? <ScriptModal item={scriptItem} onClose={() => setScriptItem(null)} /> : null}
+      {showProfile ? <ProfileModal person={person} orgId={person.organization_id} onClose={() => setShowProfile(false)} onSaved={refresh} /> : null}
     </div>
   );
 }

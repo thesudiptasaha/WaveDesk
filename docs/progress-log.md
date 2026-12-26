@@ -5,6 +5,13 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 26 Dec 2026 - N204 External people look after themselves (branch external-home)
+- An external person with a login no longer needs an invite: his home page shows every content he is credited on with the shoot start-end time and place (all roles, e.g. a Light Designer), a "Time changed" mark and a message list. When the planned shoot time, end or place of a content changes, every active external person credited on it gets a message "Schedule changed: ..." (trigger `notify_shoot_schedule_change`; staff are not touched).
+- He also sees shoot entries (audition, test shoot) where he is named, and can print his script (presenter / voice-over) in the same paper layout as the public booking page.
+- "My profile": he changes his screen name, phone, WhatsApp and photo himself (RPC `update_my_external_profile`; his full name stays, credits are saved under it). His photo goes to `avatars/<org>/<member id>.jpg`; a storage rule lets an external person write only that path.
+- The old invite link (`/b/<token>`) stays for external people who have no login.
+- Files: `sql/2026-12-26_external_self_service.sql`, `lib/externalHome.js`, `services/externalService.js`, `components/ui/ExternalHome.js`, `utils/constants.js`, `tests/n204-external-self.mjs`.
+
 ## 26 Dec 2026 - N203 Production page redesign (branch production)
 - From now on every page has its own git branch; this work lives on branch `production` and is merged after the owner's test.
 - The page now has three lists. "To shoot": every content that is waiting, shooting or in re-shoot, plus planned shoot entries; today first (by time), then earlier days (earliest first), then future days (nearest first), then the ones with no time. Each row has the same 5 buttons as the Drawer's Production tab (Production ready?, Start shoot, Play script, Finish shoot, Files delivered). "Today's production": everything shot in the chosen time range (Today, Yesterday, Last 7 days or custom from-to), numbered 1, 2, 3 ..., with a count per type above it and the columns Production Manager, Producer, Writer, Presenter. "Files follow-up": shot before the range, files still pending or with a problem. A shoot is in one list only.

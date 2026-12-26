@@ -50,6 +50,9 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | podcast_next_number (RPC) | rpc | `GET /podcasts/{id}/next-number` → `{season, episode}` | members |
 | crew_notices | select by content ids; insert (manual) | `GET /crew-notices?content_ids=`, `POST /crew-notices` | M, Producer, Production Manager |
 | shoot_entries (N203) | select (active members); insert/update (`can_manage_shoots()`); delete (Owner/Manager) | `GET/POST/PATCH/DELETE /shoot-entries` (`GET ?from=` = open ones plus those from that day) | read: members; write: M, Producer, Production Manager, Camera Operator |
+| update_my_external_profile (RPC, N204) | rpc | `PATCH /me/external-profile` `{nickname, phone, whatsapp, avatar_url}` | the external person himself |
+| external_mark_updates_read (RPC, N204) | rpc | `POST /me/external-updates/read` | the external person himself |
+| storage `avatars/<org>/<member>.jpg` (N204) | upload | `PUT /me/avatar` | staff (own) and external (own) |
 | contents (production range, N203) | select where `shoot_started_at` in a day range | `GET /production/shot?from=&to=` | members |
 | contents.script (single) | select one column | `GET /contents/{id}/script` | members |
 | personal_tasks, personal_task_done | CRUD + tick + stop | `/me/tasks` (GET/POST), `/me/tasks/{id}` (PATCH/DELETE), `/me/tasks/{id}/done/{date}` (PUT/DELETE), `/me/tasks/{id}/stop` | self only (RLS owner) |
