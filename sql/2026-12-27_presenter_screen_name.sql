@@ -1,5 +1,6 @@
+-- already run live (confirmed by the owner on 27 Dec 2026)
 -- N207: Presenter "Screen Name" (the name shown on the video graphics), in Bangla and in English. Separate from the nickname (nickname = name inside the app).
--- NOT run yet. Run once in the Supabase SQL Editor (one transaction).
+-- Run once in the Supabase SQL Editor (one transaction).
 -- 1. team_members.screen_name_bn and screen_name_en (text, up to 80 characters). Staff presenters change their own through the normal profile save
 --    (the guard only locks roles and permissions); Owner / Managers change staff through the Team screen; Owner, Managers, Producers and
 --    Production Managers change external people (existing guard rules, no change).
