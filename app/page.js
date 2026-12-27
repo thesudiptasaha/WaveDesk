@@ -1,4 +1,5 @@
 'use client';
+import { cleanScreenNames } from '../lib/screenName';
 import { purgeOldDrafts } from '../utils/scriptDraft';
 import { scriptToPlainText } from '../utils/scriptRich';
 import { isFeatureEnabled } from '../utils/features';
@@ -2799,6 +2800,15 @@ function NewsroomApp({ authUser, onSignOut }) {
       }
       cleanPatch.nickname = nick;
     }
+    if (cleanPatch.screen_name_bn !== undefined || cleanPatch.screen_name_en !== undefined) {
+      const sn = cleanScreenNames(cleanPatch.screen_name_bn !== undefined ? cleanPatch.screen_name_bn : target.screen_name_bn, cleanPatch.screen_name_en !== undefined ? cleanPatch.screen_name_en : target.screen_name_en);
+      if (sn.error) {
+        notify(sn.error, 'error');
+        return false;
+      }
+      if (cleanPatch.screen_name_bn !== undefined) cleanPatch.screen_name_bn = sn.bn;
+      if (cleanPatch.screen_name_en !== undefined) cleanPatch.screen_name_en = sn.en;
+    }
     if (cleanPatch.full_name !== undefined) {
       const name = cleanPatch.full_name.trim();
       if (!name) {
@@ -3225,11 +3235,13 @@ function NewsroomApp({ authUser, onSignOut }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddPlatform, showDirectory, showBin, showNotices]);
   /* ---------------- my profile ---------------- */
-  const saveProfile = async ({ full_name, designation, avatar_url, phone, whatsapp, employee_id, nickname }) => {
+  const saveProfile = async ({ full_name, designation, avatar_url, phone, whatsapp, employee_id, nickname, screen_name_bn, screen_name_en }) => {
     if (!me) return false;
     const oldName = me.full_name;
     const patch = { full_name, designation: designation || null, avatar_url: avatar_url || null, phone: phone || null, whatsapp: whatsapp || null, nickname: nickname || null };
     if (employee_id !== undefined) patch.employee_id = employee_id || null;
+    if (screen_name_bn !== undefined) patch.screen_name_bn = screen_name_bn || null;
+    if (screen_name_en !== undefined) patch.screen_name_en = screen_name_en || null;
     if (supabase) {
       const { error } = await supabase.from('team_members').update(patch).eq('id', me.id);
       if (error) {

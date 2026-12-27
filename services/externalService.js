@@ -28,10 +28,11 @@ export async function answerMyBooking(bookingId, answer) {
 }
 
 /* N204: he changes only his own screen name, phone, whatsapp and photo (the database refuses anything else, and his full name never changes). */
-export async function updateMyExternalProfile({ nickname, phone, whatsapp, avatarUrl }) {
+export async function updateMyExternalProfile({ nickname, phone, whatsapp, avatarUrl, screenNameBn = null, screenNameEn = null }) {
   if (!supabase) return { data: null, error: null };
   const { data, error } = await supabase.rpc('update_my_external_profile', {
     p_nickname: nickname, p_phone: phone, p_whatsapp: whatsapp || null, p_avatar_url: avatarUrl || null,
+    p_screen_name_bn: screenNameBn || null, p_screen_name_en: screenNameEn || null,
   });
   return { data, error };
 }

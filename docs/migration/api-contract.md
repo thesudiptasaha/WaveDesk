@@ -51,7 +51,7 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | crew_notices | select by content ids; insert (manual) | `GET /crew-notices?content_ids=`, `POST /crew-notices` | M, Producer, Production Manager |
 | link_content_to_shoot (RPC, N206) | rpc `{p_entry_id, p_content_id}` | `POST /shoot-entries/{id}/make-content {content_id}` | M, Producer, Production Manager, Camera Operator |
 | shoot_entries (N203) | select (active members); insert/update (`can_manage_shoots()`); delete (Owner/Manager) | `GET/POST/PATCH/DELETE /shoot-entries` (`GET ?from=` = open ones plus those from that day) | read: members; write: M, Producer, Production Manager, Camera Operator |
-| update_my_external_profile (RPC, N204) | rpc | `PATCH /me/external-profile` `{nickname, phone, whatsapp, avatar_url}` | the external person himself |
+| update_my_external_profile (RPC, N204, N207) | rpc `{p_nickname,p_phone,p_whatsapp,p_avatar_url,p_screen_name_bn,p_screen_name_en}` | `PATCH /me/external-profile` `{nickname, phone, whatsapp, avatar_url, screen_name_bn, screen_name_en}` (screen names only for a Presenter) | the external person himself |
 | external_mark_updates_read (RPC, N204) | rpc | `POST /me/external-updates/read` | the external person himself |
 | storage `avatars/<org>/<member>.jpg` (N204) | upload | `PUT /me/avatar` | staff (own) and external (own) |
 | contents (production range, N203) | select where `shoot_started_at` in a day range | `GET /production/shot?from=&to=` | members |

@@ -356,7 +356,10 @@ export const EXTERNAL_HOME_LABELS = {
     title: 'My profile',
     subtitle: 'Your full name is set by your manager, because your credits are saved under it. You can change the rest.',
     fullName: 'Full name',
-    nickname: 'Screen name',
+    nickname: 'Nickname',
+    screenNameBn: 'Screen name (Bangla)',
+    screenNameEn: 'Screen name (English)',
+    screenNameHint: 'Your full name as it is written on the video graphics. Video editors copy it from here.',
     phone: 'Phone',
     whatsapp: 'WhatsApp number',
     photo: 'Photo',
@@ -367,4 +370,23 @@ export const EXTERNAL_HOME_LABELS = {
     saved: 'Saved',
     saveError: 'Could not save',
   },
+};
+
+/* Presenter Screen Name (N207) */
+export const SCREEN_NAME_LABELS = {
+  bn: 'Screen name (Bangla)',
+  en: 'Screen name (English)',
+  full: 'Full name',
+  nick: 'Nickname',
+  hint: 'Name on the video graphics, in Bangla and in English. Different from the nickname.',
+  placeholderBn: 'e.g. রিনা আক্তার',
+  placeholderEn: 'e.g. Rina Akter',
+  notGiven: 'Screen name not given',
+  popupTitle: 'Presenter names',
+  popupSub: 'Copy a name and paste it into the video graphics.',
+  copy: 'Copy',
+  copied: 'Copied',
+  presenters: 'Presenter',
+  noPresenter: 'No presenter assigned',
+  notInTeam: 'This name is not in the team list, so there is no screen name.',
 };

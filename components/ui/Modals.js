@@ -1,5 +1,7 @@
 'use client';
 
+import { ScreenNameFields } from './PresenterChips';
+import { cleanScreenNames } from '../../lib/screenName';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { Icon, LockIcon } from './Icons';
@@ -900,6 +902,16 @@ function TeamModal({ team, actor, orgName, onClose, onAdd, onUpdate, onRemove, r
                       </Field>
                     </div>
                   ) : null}
+                  {manageable && t.role_presenter ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <Field label="Screen name (Bangla)" hint="name on the video graphics">
+                        <BlurInput value={t.screen_name_bn} onCommit={(v) => onUpdate(t.id, { screen_name_bn: v.trim() || null })} placeholder="e.g. রিনা আক্তার" />
+                      </Field>
+                      <Field label="Screen name (English)">
+                        <BlurInput value={t.screen_name_en} onCommit={(v) => onUpdate(t.id, { screen_name_en: v.trim() || null })} placeholder="e.g. Rina Akter" />
+                      </Field>
+                    </div>
+                  ) : null}
                   {full ? (
                     <p className="flex items-center gap-2 text-[13px] text-zinc-400">
                       <Icon name="shield" className="h-4 w-4 text-sky-400" /> {t.role === 'owner' ? 'Owner' : 'Managers'} always have full access to every permission.
@@ -1005,6 +1017,8 @@ function ProfileModal({ member, authEmail, onClose, onSave, onSignOut, onOpenMyW
   const [whatsapp, setWhatsapp] = useState(member.whatsapp || '');
   const [nickname, setNickname] = useState(member.nickname || '');
   const [employeeId, setEmployeeId] = useState(member.employee_id || '');
+  const [screenBn, setScreenBn] = useState(member.screen_name_bn || '');
+  const [screenEn, setScreenEn] = useState(member.screen_name_en || '');
   const isOwnerSelf = member.role === 'owner';
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1055,8 +1069,13 @@ function ProfileModal({ member, authEmail, onClose, onSave, onSignOut, onOpenMyW
       setError('New password must be at least 6 characters');
       return;
     }
+    const sn = member.role_presenter ? cleanScreenNames(screenBn, screenEn) : null;
+    if (sn && sn.error) {
+      setError(sn.error);
+      return;
+    }
     setBusy(true);
-    const ok = await onSave({ full_name: name.trim(), designation: designation.trim(), avatar_url: avatar.trim(), phone: phone.trim(), whatsapp: whatsapp.trim(), nickname: nickname.trim(), ...(isOwnerSelf ? { employee_id: employeeId.trim() } : {}) });
+    const ok = await onSave({ full_name: name.trim(), designation: designation.trim(), avatar_url: avatar.trim(), phone: phone.trim(), whatsapp: whatsapp.trim(), nickname: nickname.trim(), ...(sn ? { screen_name_bn: sn.bn, screen_name_en: sn.en } : {}), ...(isOwnerSelf ? { employee_id: employeeId.trim() } : {}) });
     if (ok && password && supabase) {
       const { error: err } = await supabase.auth.updateUser({ password });
       if (err) {
@@ -1115,6 +1134,7 @@ function ProfileModal({ member, authEmail, onClose, onSave, onSignOut, onOpenMyW
         <Field label="Nickname" hint="one English word, shown across the app">
           <input className={inputBase} value={nickname} onChange={(e) => setNickname(e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 20))} placeholder="e.g. Rafi" />
         </Field>
+        {member.role_presenter ? <ScreenNameFields bn={screenBn} en={screenEn} onBn={setScreenBn} onEn={setScreenEn} Field={Field} inputClass={inputBase} /> : null}
         <Field label="Job designation" hint="optional">
           <input className={inputBase} value={designation} onChange={(e) => setDesignation(e.target.value)} placeholder="e.g. Senior Producer" />
         </Field>
@@ -1344,6 +1364,7 @@ function DirectoryModal({ team, onClose }) {
                           <RoleBadge role={m.role} />
                           <DesignationPill designation={m.designation} />
                         </div>
+                        {m.role_presenter && (m.screen_name_bn || m.screen_name_en) ? <div className="mt-2 text-[12px] text-zinc-400">Screen name: {[m.screen_name_bn, m.screen_name_en].filter(Boolean).join(' · ')}</div> : null}
                         <div className="mt-3 space-y-1">
                           {m.employee_id ? <div className="text-[12px] text-zinc-400">ID: {m.employee_id}</div> : null}
                           {m.email ? (
@@ -1395,6 +1416,7 @@ function DirectoryModal({ team, onClose }) {
                             </span>
                             <DesignationPill designation={m.designation} />
                           </div>
+                          {m.role_presenter && (m.screen_name_bn || m.screen_name_en) ? <div className="mt-2 text-[12px] text-zinc-400">Screen name: {[m.screen_name_bn, m.screen_name_en].filter(Boolean).join(' · ')}</div> : null}
                           <div className="mt-3 space-y-1">
                             {m.phone ? (
                               <div className="text-[12px] text-zinc-400">
@@ -2119,6 +2141,8 @@ export function ExternalList({ team = [], actor, onUpdate }) {
   const [editingId, setEditingId] = useState(null);
   const [editFullName, setEditFullName] = useState('');
   const [editNickname, setEditNickname] = useState('');
+  const [editScreenBn, setEditScreenBn] = useState('');
+  const [editScreenEn, setEditScreenEn] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editDesignation, setEditDesignation] = useState('');
   const [editAvatarUrl, setEditAvatarUrl] = useState('');
@@ -2137,6 +2161,8 @@ export function ExternalList({ team = [], actor, onUpdate }) {
     setEditingId(m.id);
     setEditFullName(m.full_name || '');
     setEditNickname(m.nickname || '');
+    setEditScreenBn(m.screen_name_bn || '');
+    setEditScreenEn(m.screen_name_en || '');
     setEditPhone(m.phone || '');
     setEditDesignation(m.designation || '');
     setEditAvatarUrl(m.avatar_url || '');
@@ -2150,6 +2176,8 @@ export function ExternalList({ team = [], actor, onUpdate }) {
     setEditingId(null);
     setEditFullName('');
     setEditNickname('');
+    setEditScreenBn('');
+    setEditScreenEn('');
     setEditPhone('');
     setEditDesignation('');
     setEditAvatarUrl('');
@@ -2162,7 +2190,8 @@ export function ExternalList({ team = [], actor, onUpdate }) {
   const isEditNickValid = /^[A-Za-z]{1,20}$/.test(editNickname.trim());
   const canEditEmail = isManager(actor);
   const isEditEmailValid = !editEmail.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(editEmail.trim());
-  const canSaveEdit = !!(editFullName.trim() && isEditNickValid && normalizedEditPhone && editRoles.length > 0 && isEditEmailValid && !editBusy);
+  const editScreen = cleanScreenNames(editScreenBn, editScreenEn);
+  const canSaveEdit = !!(!editScreen.error && editFullName.trim() && isEditNickValid && normalizedEditPhone && editRoles.length > 0 && isEditEmailValid && !editBusy);
 
   const handleSaveEdit = async (id) => {
     if (!canSaveEdit) return;
@@ -2177,6 +2206,10 @@ export function ExternalList({ team = [], actor, onUpdate }) {
         avatar_url: editAvatarUrl.trim() || null,
         external_note: editNote.trim() || null,
       };
+      if (editRoles.includes('role_presenter')) {
+        patch.screen_name_bn = editScreen.bn;
+        patch.screen_name_en = editScreen.en;
+      }
       /* Login email: only the Owner or a Manager (the database refuses everybody else). Empty = no login. */
       if (canEditEmail) patch.email = editEmail.trim().toLowerCase() || null;
       ROLE_LIST.forEach((r) => {
@@ -2229,6 +2262,12 @@ export function ExternalList({ team = [], actor, onUpdate }) {
                       placeholder="One English word"
                     />
                   </div>
+                  {editRoles.includes('role_presenter') ? (
+                    <div className="sm:col-span-2">
+                      <ScreenNameFields bn={editScreenBn} en={editScreenEn} onBn={setEditScreenBn} onEn={setEditScreenEn} Field={Field} inputClass={`${inputBase} min-h-[44px]`} />
+                      {editScreen.error ? <p className="mt-1 text-[12px] text-red-400">{editScreen.error}</p> : null}
+                    </div>
+                  ) : null}
                   <div>
                     <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Phone *</label>
                     <input

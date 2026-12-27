@@ -1,5 +1,7 @@
 'use client';
 
+import { ScreenNameFields } from './PresenterChips';
+import { cleanScreenNames } from '../../lib/screenName';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar, btnPrimary, btnGhost, ModalShell, Field, inputBase } from './Shared';
@@ -106,6 +108,8 @@ function ProfileModal({ person, orgId, onClose, onSaved }) {
   const P = L.profile;
   const [f, setF] = useState({ nickname: person.nickname || '', phone: person.phone || '', whatsapp: person.whatsapp || '' });
   const [avatar, setAvatar] = useState(person.avatar_url || '');
+  const [screenBn, setScreenBn] = useState(person.screen_name_bn || '');
+  const [screenEn, setScreenEn] = useState(person.screen_name_en || '');
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
   const [error, setError] = useState('');
@@ -136,8 +140,13 @@ function ProfileModal({ person, orgId, onClose, onSaved }) {
   const save = async () => {
     setTried(true);
     if (Object.keys(errors).length || busy) return;
+    const sn = person.role_presenter ? cleanScreenNames(screenBn, screenEn) : { bn: null, en: null, error: '' };
+    if (sn.error) {
+      setError(sn.error);
+      return;
+    }
     setBusy(true);
-    const { error: err } = await updateMyExternalProfile({ nickname: f.nickname.trim(), phone: f.phone.trim(), whatsapp: f.whatsapp.trim(), avatarUrl: avatar });
+    const { error: err } = await updateMyExternalProfile({ nickname: f.nickname.trim(), phone: f.phone.trim(), whatsapp: f.whatsapp.trim(), avatarUrl: avatar, screenNameBn: sn.bn, screenNameEn: sn.en });
     setBusy(false);
     if (err) {
       setError(`${P.saveError}: ${err.message || ''}`);
@@ -177,6 +186,7 @@ function ProfileModal({ person, orgId, onClose, onSaved }) {
           <input className={inputBase} maxLength={60} value={f.nickname} onChange={set('nickname')} />
           {tried && errors.nickname ? <p className="mt-1.5 text-[12px] text-red-400">{errors.nickname}</p> : null}
         </Field>
+        {person.role_presenter ? <ScreenNameFields bn={screenBn} en={screenEn} onBn={setScreenBn} onEn={setScreenEn} Field={Field} inputClass={inputBase} /> : null}
         <Field label={P.phone}>
           <input className={inputBase} inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="+8801712345678" />
           <p className="mt-1 text-[11.5px] text-zinc-500">{P.phoneHint}</p>

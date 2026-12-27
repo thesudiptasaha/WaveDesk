@@ -5,6 +5,14 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 27 Dec 2026 - N207 Presenter Screen Name (branch screen-name)
+- New: every presenter (Presenter role ticked, staff or external) has a Screen Name in Bangla and in English. It is the name written on the video graphics and is separate from the nickname.
+- Who edits: the presenter himself (My profile for staff, his own page for external), the Owner / Manager for staff (Setup > Team & permissions), the Owner / Manager / Producer / Production Manager for external people.
+- Content drawer, Post-Production tab: a chip for each presenter. A click opens a popup with Bangla screen name, English screen name, full name and nickname, each with a Copy button. An empty name shows "Screen name not given". A presenter name that is not in the team list shows a short note.
+- The Team page cards also show the screen names.
+- The external profile label that was called "Screen name" is now "Nickname" (so the two are not mixed up).
+- Files: `sql/2026-12-27_presenter_screen_name.sql`, `lib/screenName.js`, `components/ui/PresenterChips.js`, `components/ui/Drawer.js`, `components/ui/Modals.js`, `components/ui/ExternalHome.js`, `services/externalService.js`, `app/page.js`, `utils/constants.js`, `tests/n207-screen-name.mjs`.
+
 ## 26 Dec 2026 - N206 Shoot entries get their own content ID (branch shoot-contents)
 - A shoot entry added on the Production page gets a content ID (WAVECON-...) at once, from the same daily counter as contents. It has no content type and no pipeline steps; Start shoot and Finish shoot are always there, with or without a script, and the times are saved.
 - "Make content" can be used at any time (not only after the shoot). It asks for the type (Explainer, Recorded Live, SOT, Show, Podcast). The new content keeps the entry's ID, shoot times, place and notes and starts at: Assign Editor (already shot), Shooting (shooting now) or Ready for Shoot (planned). The entry then disappears from the list; the content stands in for it.

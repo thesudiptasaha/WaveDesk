@@ -262,3 +262,8 @@ Nobody is notified for Shooting, Scheduled, Published and the other moves.
 * Production rows: contents with `shoot_started_at` in range and status not Dropped, plus `shoot_entries` with status shot (AUDITION, OWN VIDEO, TEST SHOOT, OTHER). Day = Asia/Dhaka day of the start time; numbering restarts every day. Not grouped by person.
 * Publishing rows: contents with status Published and `published_at` in range. Platforms are the planned `target_platforms` (no per-platform publish time exists). Length is estimated from script words (`SCRIPT_WORDS_PER_MINUTE`), blank without a script.
 * The old `production_report()` function stays in the database unused.
+
+## Presenter Screen Name (N207)
+* Columns `team_members.screen_name_bn` and `screen_name_en` (text, up to 80 characters, one line). They hold the name written on the video graphics and are not the nickname.
+* Only people with `role_presenter` use them. Staff change their own through the normal profile save (the guard locks only roles and permissions); the Owner / Manager change staff; the Owner / Manager / Producer / Production Manager change external people; an external person changes his own through `update_my_external_profile` (the database refuses screen names for a non-presenter).
+* The content drawer (Post-Production tab) shows a chip per name in `presenter_name` (names separated by comma, semicolon, & or new line are split). The popup matches each name to a team member by full name and offers Copy for: Bangla screen name, English screen name, full name, nickname.

@@ -1,5 +1,7 @@
 'use client';
 
+import { PresenterChips } from './PresenterChips';
+import { SCREEN_NAME_LABELS } from '../../utils/constants';
 import { useState, useEffect, useRef, useCallback, useMemo, useContext } from 'react';
 import { Icon, LockIcon } from './Icons';
 import { copyText, safeHttpUrl } from '../../utils/helpers';
@@ -1832,6 +1834,10 @@ function PostProductionTab({ row, actor, team, patch }) {
   return (
     <div className="space-y-4">
       <FilesDeliveredStatus row={row} actor={actor} patch={patch} />
+      <div>
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{SCREEN_NAME_LABELS.presenters}</div>
+        <PresenterChips row={row} team={team} />
+      </div>
       <StaffAssignment groups={['post']} row={row} actor={actor} team={team} patch={patch} title="Editing crew" />
     </div>
   );
