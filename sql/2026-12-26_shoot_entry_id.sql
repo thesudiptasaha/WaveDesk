@@ -1,5 +1,6 @@
+-- already run live (confirmed by the owner on 27 Dec 2026)
 -- N206: a shoot entry (Production page) gets its own content ID (WAVECON-...) the moment it is added, has no content type, and keeps the same ID when "Make content" is used.
--- NOT run yet. Run once in the Supabase SQL Editor (one transaction).
+-- Run once in the Supabase SQL Editor (one transaction).
 -- 1. shoot_entries.content_uid: a WAVECON- ID from the same daily counter as contents (content_uid_counters). Set by the database on insert, cannot be changed later.
 --    Entries that already exist get an ID now (in the order they were created).
 -- 2. link_content_to_shoot(entry, content): after a Draft content was created from a shoot entry ("Make content"), this gives the content the ID, the shoot times,
