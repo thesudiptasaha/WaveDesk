@@ -664,6 +664,9 @@ const lightCss = `
   .wr-sum td { font-weight: 700; border-top: 1px solid #111111; }
   .wr-small { font-size: 8pt; color: #666666; font-weight: 400; }
   .wr-block { display: block; }
+  /* the summary is page 1; the details start on page 2 (N208) */
+  .wr-details { break-before: page; page-break-before: always; }
+  @media screen { .wr-details { margin-top: 18pt; padding-top: 12pt; border-top: 2px dashed #999999; } }
 
   @media screen {
     #script-print-root {

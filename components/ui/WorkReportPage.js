@@ -106,8 +106,9 @@ function ProductionDoc({ report, start, end, now }) {
           </tr>
         </tbody>
       </table>
-      <p className="wr-small">অডিশন, টেস্ট শ্যুট ও নিজস্ব ভিডিওও গণনায় আছে ({toBnDigits(report.totals.entries)}টি)।</p>
+      <p className="wr-small">কনটেন্ট টাইপ ঠিক হয়নি এমন শ্যুটও গণনায় আছে ({toBnDigits(report.totals.entries)}টি)।</p>
 
+      <div className="wr-details">
       {report.days.map((d) => (
         <section key={d.day} className="wr-person">
           <h2 className="wr-h2">
@@ -147,6 +148,7 @@ function ProductionDoc({ report, start, end, now }) {
           </table>
         </section>
       ))}
+      </div>
     </div>
   );
 }
@@ -165,7 +167,6 @@ function PublishingDoc({ report, start, end, now }) {
             {report.typeKeys.map((k) => (
               <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
             ))}
-            <th className="wr-num">আনুমানিক সময়</th>
           </tr>
         </thead>
         <tbody>
@@ -179,7 +180,6 @@ function PublishingDoc({ report, start, end, now }) {
                 {report.typeKeys.map((k) => (
                   <td key={k} className="wr-num">{types[k] ? toBnDigits(types[k]) : '—'}</td>
                 ))}
-                <td className="wr-num">{d.seconds > 0 ? toBnDigits(formatClock(d.seconds)) : '—'}</td>
               </tr>
             );
           })}
@@ -189,7 +189,6 @@ function PublishingDoc({ report, start, end, now }) {
             {report.typeKeys.map((k) => (
               <td key={k} className="wr-num">{toBnDigits(report.totals.types[k] || 0)}</td>
             ))}
-            <td className="wr-num">{report.totals.seconds > 0 ? toBnDigits(formatClock(report.totals.seconds)) : '—'}</td>
           </tr>
         </tbody>
       </table>
@@ -198,7 +197,8 @@ function PublishingDoc({ report, start, end, now }) {
           প্ল্যাটফর্ম অনুযায়ী: {report.platformKeys.map((k) => `${platformName(k)} ${toBnDigits(report.totals.platforms[k])}টি`).join(' · ')}
         </p>
       ) : null}
-      <p className="wr-small">সময়কাল স্ক্রিপ্টের শব্দ সংখ্যা থেকে আনুমানিক হিসাব। স্ক্রিপ্ট না থাকলে "—"। প্ল্যাটফর্ম হলো কনটেন্টে ঠিক করা লক্ষ্য প্ল্যাটফর্ম।</p>
+      <div className="wr-details">
+        <p className="wr-small">সময়কাল স্ক্রিপ্টের শব্দ সংখ্যা থেকে আনুমানিক হিসাব। স্ক্রিপ্ট না থাকলে "—"। প্ল্যাটফর্ম হলো কনটেন্টে ঠিক করা লক্ষ্য প্ল্যাটফর্ম।</p>
 
       {report.days.map((d) => (
         <section key={d.day} className="wr-person">
@@ -236,6 +236,7 @@ function PublishingDoc({ report, start, end, now }) {
           </table>
         </section>
       ))}
+      </div>
     </div>
   );
 }
@@ -274,7 +275,6 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
               <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
             ))}
             {isWriters ? null : <th className="wr-num">Reel</th>}
-            <th className="wr-num">আনুমানিক সময়</th>
             {isWriters ? <th className="wr-num">কাজের দিন</th> : null}
           </tr>
         </thead>
@@ -287,7 +287,6 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
                 <td key={k} className="wr-num">{p.types[k] ? toBnDigits(p.types[k]) : '—'}</td>
               ))}
               {isWriters ? null : <td className="wr-num">{toBnDigits(p.reels)}</td>}
-              <td className="wr-num">{p.seconds > 0 ? toBnDigits(formatClock(p.seconds)) : '—'}</td>
               {isWriters ? <td className="wr-num">{toBnDigits(p.days.length)}</td> : null}
             </tr>
           ))}
@@ -298,12 +297,12 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
               <td key={k} className="wr-num">{toBnDigits(report.totals.types[k] || 0)}</td>
             ))}
             {isWriters ? null : <td className="wr-num">{toBnDigits(report.totals.reels)}</td>}
-            <td className="wr-num">{report.totals.seconds > 0 ? toBnDigits(formatClock(report.totals.seconds)) : '—'}</td>
             {isWriters ? <td /> : null}
           </tr>
         </tbody>
       </table>
-      <p className="wr-small">সময়কাল স্ক্রিপ্টের শব্দ সংখ্যা থেকে আনুমানিক হিসাব (প্রতি মিনিটে ১৩০ শব্দ); স্ক্রিপ্ট না থাকলে ফাঁকা।</p>
+      <div className="wr-details">
+        <p className="wr-small">সময়কাল স্ক্রিপ্টের শব্দ সংখ্যা থেকে আনুমানিক হিসাব (প্রতি মিনিটে ১৩০ শব্দ); স্ক্রিপ্ট না থাকলে ফাঁকা।</p>
 
       {report.people.map((p) => (
         <section key={p.name} className="wr-person">
@@ -372,6 +371,7 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
           </table>
         </section>
       ))}
+      </div>
     </div>
   );
 }

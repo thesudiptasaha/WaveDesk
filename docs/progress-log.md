@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 27 Dec 2026 - N208 Work report layout (branch report-layout)
+- All four work reports: the first page has only the summary table. The details start on page 2 (page break in print; a dashed line on screen).
+- The summary no longer shows the estimated duration (column and total removed from the writers, video editors and publishing summaries). The duration of each content is still in the details.
+- The note about how the estimated length is calculated moved to the top of the details.
+- Files: `components/ui/WorkReportPage.js`, `app/layout.js`.
+
 ## 27 Dec 2026 - N207 Presenter Screen Name (branch screen-name)
 - New: every presenter (Presenter role ticked, staff or external) has a Screen Name in Bangla and in English. It is the name written on the video graphics and is separate from the nickname.
 - Who edits: the presenter himself (My profile for staff, his own page for external), the Owner / Manager for staff (Setup > Team & permissions), the Owner / Manager / Producer / Production Manager for external people.
