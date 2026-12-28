@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N211 MASTER CORRECTION step 2: reports in English (branch master-correction)
+- All four work reports (writers, video editors, production, publishing) are now fully English: title, headings, columns, notes, dates, times, digits and the print footer.
+- Dates read "13 December 2026", times "5:35 PM" (Dhaka time). Counts read "3 shoots", "1 content".
+- The printed script paper is not a report and stays as it is.
+- Files: `lib/workReport.js`, `components/ui/WorkReportPage.js`, `app/layout.js`, `tests/n180-work-report.mjs`.
+
 ## 28 Dec 2026 - N210 MASTER CORRECTION step 1: small clean-ups (branch master-correction)
 - Publish tab: the "File links" section is gone (the data columns stay in the database). The Script writer card is replaced by the Video Editor card (cards now: Video Editor, Uploader, Publisher).
 - Post-Production tab: the "Files from Production" heading is removed; the Received / Problem buttons and stamps stay.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { toBnDigits, dayKey, formatBnDay, formatBnTime, formatBnWhen, reportRangeBounds, presetRange, wordsToDuration, formatClock, reportPeople, buildWorkReport } from '../lib/workReport.js';
+import { dayKey, formatDay, formatTime, formatWhen, reportRangeBounds, presetRange, wordsToDuration, formatClock, reportPeople, buildWorkReport } from '../lib/workReport.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -9,11 +9,10 @@ function test(name, fn) {
 const addDays = (ymd, n) => new Date(Date.UTC(...ymd.split('-').map((x, i) => (i === 1 ? Number(x) - 1 : Number(x))), 0) + n * 86400000).toISOString().slice(0, 10);
 
 test('Bengali digits, day and time', () => {
-  assert.equal(toBnDigits(12), '১২');
-  assert.equal(formatBnDay('2026-12-13'), '১৩ ডিসেম্বর ২০২৬');
-  assert.equal(formatBnTime('2026-12-13T11:35:09Z'), 'বিকাল ৫:৩৫');
-  assert.equal(formatBnTime('2026-12-13T18:05:00Z'), 'রাত ১২:০৫');
-  assert.equal(formatBnTime(''), '—');
+  assert.equal(formatDay('2026-12-13'), '13 December 2026');
+  assert.equal(formatTime('2026-12-13T11:35:09Z'), '5:35 PM');
+  assert.equal(formatTime('2026-12-13T18:05:00Z'), '12:05 AM');
+  assert.equal(formatTime(''), '—');
 });
 
 test('day key uses Dhaka time', () => {
@@ -23,9 +22,9 @@ test('day key uses Dhaka time', () => {
 });
 
 test('when shows the date only if the day differs', () => {
-  assert.equal(formatBnWhen('2026-12-13T11:35:00Z', '2026-12-13'), 'বিকাল ৫:৩৫');
-  assert.equal(formatBnWhen('2026-12-13T11:35:00Z', '2026-12-12'), '১৩ ডিসেম্বর ২০২৬, বিকাল ৫:৩৫');
-  assert.equal(formatBnWhen(null, '2026-12-12'), '—');
+  assert.equal(formatWhen('2026-12-13T11:35:00Z', '2026-12-13'), '5:35 PM');
+  assert.equal(formatWhen('2026-12-13T11:35:00Z', '2026-12-12'), '13 December 2026, 5:35 PM');
+  assert.equal(formatWhen(null, '2026-12-12'), '—');
 });
 
 test('range bounds and presets', () => {

@@ -641,7 +641,7 @@ const lightCss = `
     box-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
   }
   .wr-doc {
-    font-family: 'Noto Serif Bengali', Georgia, serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 10pt;
     line-height: 1.45;
     color: #111111;

@@ -4,10 +4,9 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { todayDhaka, addDaysYmd } from '../../lib/core';
 import {
-  toBnDigits,
-  formatBnDay,
-  formatBnTime,
-  formatBnWhen,
+  formatDay,
+  formatTime,
+  formatWhen,
   formatClock,
   reportRangeBounds,
   presetRange,
@@ -25,7 +24,7 @@ import { Icon } from './Icons';
 import { btnPrimary } from './Shared';
 import { PageHeader, FilterChip } from './ProductionPage';
 
-const KIND_TITLE = { writers: 'রাইটার রিপোর্ট', editors: 'ভিডিও এডিটর রিপোর্ট', production: 'প্রোডাকশন রিপোর্ট', publishing: 'পাবলিশিং রিপোর্ট' };
+const KIND_TITLE = { writers: 'Writers Report', editors: 'Video Editors Report', production: 'Production Report', publishing: 'Publishing Report' };
 const ALL_KINDS = ['writers', 'editors', 'production', 'publishing'];
 
 /* Platform id -> name. Examples: 'youtube' -> 'YouTube'; 'unknown' -> 'unknown' */
@@ -35,8 +34,13 @@ function platformName(id) {
 }
 const TYPE_LABEL = { EXPLAINER: 'Explainer', PODCAST: 'Podcast', UNCUT: 'Uncut', 'RECORDED LIVE': 'Recorded Live', SOT: 'SOT', SHOW: 'Show', PACKAGE: 'Package', LIVE: 'Live', 'NO TYPE': 'No type yet', OTHER: 'Other', 'PHOTO CARD': 'Photo Card' };
 
+/* Examples: count(1, 'shoot') -> '1 shoot'; count(3, 'shoot') -> '3 shoots' */
+function count(n, word) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+
 function rangeText(start, end) {
-  return start === end ? formatBnDay(start) : `${formatBnDay(start)} – ${formatBnDay(end)}`;
+  return start === end ? formatDay(start) : `${formatDay(start)} – ${formatDay(end)}`;
 }
 
 function SlugCell({ item }) {
@@ -54,16 +58,16 @@ function DocHead({ title, start, end, now }) {
   return (
     <>
       <div className="wr-top">
-        <span className="wr-top-label">কাজের রিপোর্ট</span>
+        <span className="wr-top-label">Work Report</span>
         {logo ? <img src={logo} alt="" className="wr-logo" loading="eager" decoding="sync" /> : null}
       </div>
       <h1 className="wr-title">{title}</h1>
       <div className="wr-by">
         <span>
-          সময়কাল <b>{rangeText(start, end)}</b>
+          Period <b>{rangeText(start, end)}</b>
         </span>
         <span>
-          তৈরি <b>{formatBnDay(dayKey(now))}, {formatBnTime(now)}</b>
+          Generated <b>{formatDay(dayKey(now))}, {formatTime(now)}</b>
         </span>
       </div>
     </>
@@ -76,12 +80,12 @@ function ProductionDoc({ report, start, end, now }) {
   return (
     <div className="wr-doc">
       <DocHead title={KIND_TITLE.production} start={start} end={end} now={now} />
-      <h2 className="wr-h2">সারাংশ</h2>
+      <h2 className="wr-h2">Summary</h2>
       <table className="wr-table">
         <thead>
           <tr>
-            <th>দিন</th>
-            <th className="wr-num">মোট শ্যুট</th>
+            <th>Day</th>
+            <th className="wr-num">Total shoots</th>
             {report.typeKeys.map((k) => (
               <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
             ))}
@@ -90,53 +94,53 @@ function ProductionDoc({ report, start, end, now }) {
         <tbody>
           {report.days.map((d) => (
             <tr key={d.day}>
-              <td>{formatBnDay(d.day)}</td>
-              <td className="wr-num">{toBnDigits(d.items.length)}</td>
+              <td>{formatDay(d.day)}</td>
+              <td className="wr-num">{d.items.length}</td>
               {report.typeKeys.map((k) => (
-                <td key={k} className="wr-num">{d.types[k] ? toBnDigits(d.types[k]) : '—'}</td>
+                <td key={k} className="wr-num">{d.types[k] ? d.types[k] : '—'}</td>
               ))}
             </tr>
           ))}
           <tr className="wr-sum">
-            <td>মোট</td>
-            <td className="wr-num">{toBnDigits(report.totals.total)}</td>
+            <td>Total</td>
+            <td className="wr-num">{report.totals.total}</td>
             {report.typeKeys.map((k) => (
-              <td key={k} className="wr-num">{toBnDigits(report.totals.types[k] || 0)}</td>
+              <td key={k} className="wr-num">{(report.totals.types[k] || 0)}</td>
             ))}
           </tr>
         </tbody>
       </table>
-      <p className="wr-small">কনটেন্ট টাইপ ঠিক হয়নি এমন শ্যুটও গণনায় আছে ({toBnDigits(report.totals.entries)}টি)।</p>
+      <p className="wr-small">Shoots with no content type yet are also counted ({report.totals.entries}).</p>
 
       <div className="wr-details">
       {report.days.map((d) => (
         <section key={d.day} className="wr-person">
           <h2 className="wr-h2">
-            {formatBnDay(d.day)} <span className="wr-small">· {toBnDigits(d.items.length)}টি শ্যুট</span>
+            {formatDay(d.day)} <span className="wr-small">· {count(d.items.length, 'shoot')}</span>
           </h2>
           <table className="wr-table">
             <thead>
               <tr>
-                <th style={{ width: '5%' }}>ক্রম</th>
-                <th style={{ width: '14%' }}>শ্যুটের সময়</th>
-                <th>স্লাগ ও আইডি</th>
-                <th style={{ width: '11%' }}>ধরন</th>
-                <th style={{ width: '12%' }}>প্রোডাকশন ম্যানেজার</th>
-                <th style={{ width: '11%' }}>প্রডিউসার</th>
-                <th style={{ width: '11%' }}>রাইটার</th>
-                <th style={{ width: '11%' }}>প্রেজেন্টার</th>
+                <th style={{ width: '5%' }}>No.</th>
+                <th style={{ width: '14%' }}>Shoot time</th>
+                <th>Slug & ID</th>
+                <th style={{ width: '11%' }}>Type</th>
+                <th style={{ width: '12%' }}>Production Manager</th>
+                <th style={{ width: '11%' }}>Producer</th>
+                <th style={{ width: '11%' }}>Writer</th>
+                <th style={{ width: '11%' }}>Presenter</th>
               </tr>
             </thead>
             <tbody>
               {d.items.map((it) => (
                 <tr key={`${it.source}-${it.id}`}>
-                  <td>{toBnDigits(it.no)}</td>
+                  <td>{it.no}</td>
                   <td>
-                    {formatBnTime(it.startedAt)}
-                    {it.finishedAt ? ` – ${formatBnTime(it.finishedAt)}` : ''}
-                    {it.minutes > 0 ? <span className="wr-small wr-block">{toBnDigits(it.minutes)} মিনিট</span> : null}
+                    {formatTime(it.startedAt)}
+                    {it.finishedAt ? ` – ${formatTime(it.finishedAt)}` : ''}
+                    {it.minutes > 0 ? <span className="wr-small wr-block">{it.minutes} min</span> : null}
                   </td>
-                  <SlugCell item={{ slug: it.slug, uid: it.uid || (it.source === 'entry' ? 'কনটেন্ট ছাড়া শ্যুট' : '') }} />
+                  <SlugCell item={{ slug: it.slug, uid: it.uid || (it.source === 'entry' ? 'Shoot without content' : '') }} />
                   <td>{TYPE_LABEL[it.type] || it.type || '—'}</td>
                   <td>{it.productionManager || '—'}</td>
                   <td>{it.producer || '—'}</td>
@@ -158,12 +162,12 @@ function PublishingDoc({ report, start, end, now }) {
   return (
     <div className="wr-doc">
       <DocHead title={KIND_TITLE.publishing} start={start} end={end} now={now} />
-      <h2 className="wr-h2">সারাংশ</h2>
+      <h2 className="wr-h2">Summary</h2>
       <table className="wr-table">
         <thead>
           <tr>
-            <th>দিন</th>
-            <th className="wr-num">মোট কনটেন্ট</th>
+            <th>Day</th>
+            <th className="wr-num">Total contents</th>
             {report.typeKeys.map((k) => (
               <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
             ))}
@@ -175,60 +179,60 @@ function PublishingDoc({ report, start, end, now }) {
             d.items.forEach((i) => { types[i.type] = (types[i.type] || 0) + 1; });
             return (
               <tr key={d.day}>
-                <td>{formatBnDay(d.day)}</td>
-                <td className="wr-num">{toBnDigits(d.items.length)}</td>
+                <td>{formatDay(d.day)}</td>
+                <td className="wr-num">{d.items.length}</td>
                 {report.typeKeys.map((k) => (
-                  <td key={k} className="wr-num">{types[k] ? toBnDigits(types[k]) : '—'}</td>
+                  <td key={k} className="wr-num">{types[k] ? types[k] : '—'}</td>
                 ))}
               </tr>
             );
           })}
           <tr className="wr-sum">
-            <td>মোট</td>
-            <td className="wr-num">{toBnDigits(report.totals.total)}</td>
+            <td>Total</td>
+            <td className="wr-num">{report.totals.total}</td>
             {report.typeKeys.map((k) => (
-              <td key={k} className="wr-num">{toBnDigits(report.totals.types[k] || 0)}</td>
+              <td key={k} className="wr-num">{(report.totals.types[k] || 0)}</td>
             ))}
           </tr>
         </tbody>
       </table>
       {report.platformKeys.length > 0 ? (
         <p className="wr-small">
-          প্ল্যাটফর্ম অনুযায়ী: {report.platformKeys.map((k) => `${platformName(k)} ${toBnDigits(report.totals.platforms[k])}টি`).join(' · ')}
+          By platform: {report.platformKeys.map((k) => `${platformName(k)} ${report.totals.platforms[k]}`).join(' · ')}
         </p>
       ) : null}
       <div className="wr-details">
-        <p className="wr-small">সময়কাল স্ক্রিপ্টের শব্দ সংখ্যা থেকে আনুমানিক হিসাব। স্ক্রিপ্ট না থাকলে "—"। প্ল্যাটফর্ম হলো কনটেন্টে ঠিক করা লক্ষ্য প্ল্যাটফর্ম।</p>
+        <p className="wr-small">Duration is an estimate from the script word count. "—" when there is no script. Platform is the target platform set on the content.</p>
 
       {report.days.map((d) => (
         <section key={d.day} className="wr-person">
           <h2 className="wr-h2">
-            {formatBnDay(d.day)} <span className="wr-small">· {toBnDigits(d.items.length)}টি{d.seconds > 0 ? ` · ${toBnDigits(formatClock(d.seconds))}` : ''}</span>
+            {formatDay(d.day)} <span className="wr-small">· {count(d.items.length, 'content')}{d.seconds > 0 ? ` · ${formatClock(d.seconds)}` : ''}</span>
           </h2>
           <table className="wr-table">
             <thead>
               <tr>
-                <th style={{ width: '5%' }}>ক্রম</th>
-                <th style={{ width: '13%' }}>সময়</th>
-                <th>নাম, স্লাগ ও আইডি</th>
-                <th style={{ width: '12%' }}>ধরন</th>
-                <th style={{ width: '17%' }}>পেইজ / প্ল্যাটফর্ম</th>
-                <th className="wr-num" style={{ width: '9%' }}>সময়কাল</th>
-                <th style={{ width: '12%' }}>পাবলিশার</th>
+                <th style={{ width: '5%' }}>No.</th>
+                <th style={{ width: '13%' }}>Time</th>
+                <th>Name, slug & ID</th>
+                <th style={{ width: '12%' }}>Type</th>
+                <th style={{ width: '17%' }}>Page / Platform</th>
+                <th className="wr-num" style={{ width: '9%' }}>Duration</th>
+                <th style={{ width: '12%' }}>Publisher</th>
               </tr>
             </thead>
             <tbody>
               {d.items.map((it) => (
                 <tr key={`${it.id}-${it.at}`}>
-                  <td>{toBnDigits(it.no)}</td>
-                  <td>{formatBnTime(it.at)}</td>
+                  <td>{it.no}</td>
+                  <td>{formatTime(it.at)}</td>
                   <td>
                     <b>{it.title || it.slug || '—'}</b>
                     <span className="wr-small wr-block">{[it.slug && it.slug !== it.title ? it.slug : '', it.uid].filter(Boolean).join(' · ')}</span>
                   </td>
                   <td>{TYPE_LABEL[it.type] || it.type || '—'}</td>
                   <td>{it.platforms.length ? it.platforms.map(platformName).join(', ') : '—'}{it.channel ? <span className="wr-small wr-block">{it.channel}</span> : null}</td>
-                  <td className="wr-num">{it.durationLabel ? toBnDigits(it.durationLabel) : '—'}</td>
+                  <td className="wr-num">{it.durationLabel ? it.durationLabel : '—'}</td>
                   <td>{it.by || '—'}</td>
                 </tr>
               ))}
@@ -252,79 +256,79 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
   return (
     <div className="wr-doc">
       <div className="wr-top">
-        <span className="wr-top-label">কাজের রিপোর্ট</span>
+        <span className="wr-top-label">Work Report</span>
         {logo ? <img src={logo} alt="" className="wr-logo" loading="eager" decoding="sync" /> : null}
       </div>
       <h1 className="wr-title">{KIND_TITLE[kind]}</h1>
       <div className="wr-by">
         <span>
-          সময়কাল <b>{rangeText(start, end)}</b>
+          Period <b>{rangeText(start, end)}</b>
         </span>
         <span>
-          তৈরি <b>{formatBnDay(dayKey(now))}, {formatBnTime(now)}</b>
+          Generated <b>{formatDay(dayKey(now))}, {formatTime(now)}</b>
         </span>
       </div>
 
-      <h2 className="wr-h2">সারাংশ</h2>
+      <h2 className="wr-h2">Summary</h2>
       <table className="wr-table">
         <thead>
           <tr>
-            <th>{isWriters ? 'রাইটার' : 'এডিটর'}</th>
-            <th className="wr-num">{isWriters ? 'মোট স্ক্রিপ্ট' : 'মোট কাজ'}</th>
+            <th>{isWriters ? 'Writer' : 'Editor'}</th>
+            <th className="wr-num">{isWriters ? 'Total scripts' : 'Total jobs'}</th>
             {typeKeys.map((k) => (
               <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
             ))}
             {isWriters ? null : <th className="wr-num">Reel</th>}
-            {isWriters ? <th className="wr-num">কাজের দিন</th> : null}
+            {isWriters ? <th className="wr-num">Working days</th> : null}
           </tr>
         </thead>
         <tbody>
           {report.people.map((p) => (
             <tr key={p.name}>
               <td>{p.name}</td>
-              <td className="wr-num">{toBnDigits(p.total)}</td>
+              <td className="wr-num">{p.total}</td>
               {typeKeys.map((k) => (
-                <td key={k} className="wr-num">{p.types[k] ? toBnDigits(p.types[k]) : '—'}</td>
+                <td key={k} className="wr-num">{p.types[k] ? p.types[k] : '—'}</td>
               ))}
-              {isWriters ? null : <td className="wr-num">{toBnDigits(p.reels)}</td>}
-              {isWriters ? <td className="wr-num">{toBnDigits(p.days.length)}</td> : null}
+              {isWriters ? null : <td className="wr-num">{p.reels}</td>}
+              {isWriters ? <td className="wr-num">{p.days.length}</td> : null}
             </tr>
           ))}
           <tr className="wr-sum">
-            <td>মোট</td>
-            <td className="wr-num">{toBnDigits(report.totals.total)}</td>
+            <td>Total</td>
+            <td className="wr-num">{report.totals.total}</td>
             {typeKeys.map((k) => (
-              <td key={k} className="wr-num">{toBnDigits(report.totals.types[k] || 0)}</td>
+              <td key={k} className="wr-num">{(report.totals.types[k] || 0)}</td>
             ))}
-            {isWriters ? null : <td className="wr-num">{toBnDigits(report.totals.reels)}</td>}
+            {isWriters ? null : <td className="wr-num">{report.totals.reels}</td>}
             {isWriters ? <td /> : null}
           </tr>
         </tbody>
       </table>
       <div className="wr-details">
-        <p className="wr-small">সময়কাল স্ক্রিপ্টের শব্দ সংখ্যা থেকে আনুমানিক হিসাব (প্রতি মিনিটে ১৩০ শব্দ); স্ক্রিপ্ট না থাকলে ফাঁকা।</p>
+        <p className="wr-small">Duration is an estimate from the script word count (130 words per minute); blank when there is no script.</p>
 
       {report.people.map((p) => (
         <section key={p.name} className="wr-person">
           <h2 className="wr-h2">
-            {p.name} <span className="wr-small">· {toBnDigits(p.total)}টি{p.seconds > 0 ? ` · ${toBnDigits(formatClock(p.seconds))}` : ''}{!isWriters && p.reels > 0 ? ` · ${toBnDigits(p.reels)}টি রিল` : ''}</span>
+            {p.name} <span className="wr-small">· {count(p.total, 'content')}{p.seconds > 0 ? ` · ${formatClock(p.seconds)}` : ''}{!isWriters && p.reels > 0 ? ` · ${count(p.reels, 'reel')}` : ''}</span>
           </h2>
           <table className="wr-table">
             <thead>
               <tr>
-                <th style={{ width: '6%' }}>ক্রম</th>
-                <th>স্লাগ ও আইডি</th>
-                <th style={{ width: '13%' }}>ধরন</th>
-                <th className="wr-num" style={{ width: '10%' }}>সময়কাল</th>
+                <th style={{ width: '6%' }}>No.</th>
+                <th>Slug & ID</th>
+                <th style={{ width: '13%' }}>Type</th>
+                <th className="wr-num" style={{ width: '10%' }}>Duration</th>
                 {isWriters ? (
                   <>
-                    <th style={{ width: '18%' }}>জমার সময়</th>
-                    <th style={{ width: '24%' }}>অনুমোদনের সময়</th>
+                    <th style={{ width: '18%' }}>Submitted</th>
+                    <th style={{ width: '24%' }}>Approved</th>
                   </>
                 ) : (
                   <>
-                    <th className="wr-num" style={{ width: '7%' }}>রিল</th>
-                    <th style={{ width: '20%' }}>Video Review-এ পাঠানো</th>
+                    <th className="wr-num" style={{ width: '7%' }}>Reels</th>
+                    <th style={{ width: '20%' }}>Sent to Video Review</th>
                   </>
                 )}
               </tr>
@@ -336,29 +340,29 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
                   <React.Fragment key={d.day}>
                     <tr className="wr-day">
                       <td colSpan={cols}>
-                        {formatBnDay(d.day)} · {toBnDigits(d.items.length)}টি{!isWriters && d.reels > 0 ? ` · ${toBnDigits(d.reels)}টি রিল` : ''}
+                        {formatDay(d.day)} · {count(d.items.length, 'content')}{!isWriters && d.reels > 0 ? ` · ${count(d.reels, 'reel')}` : ''}
                       </td>
                     </tr>
                     {d.items.map((it) => {
                       n += 1;
                       return (
                         <tr key={`${it.id}-${it.at}`}>
-                          <td>{toBnDigits(n)}</td>
+                          <td>{n}</td>
                           <SlugCell item={it} />
                           <td>{TYPE_LABEL[it.type] || it.type || '—'}</td>
-                          <td className="wr-num">{it.durationLabel ? toBnDigits(it.durationLabel) : '—'}</td>
+                          <td className="wr-num">{it.durationLabel ? it.durationLabel : '—'}</td>
                           {isWriters ? (
                             <>
-                              <td>{formatBnTime(it.at)}</td>
+                              <td>{formatTime(it.at)}</td>
                               <td>
-                                {it.approvedAt ? formatBnWhen(it.approvedAt, d.day) : <span className="wr-small">অপেক্ষায়</span>}
+                                {it.approvedAt ? formatWhen(it.approvedAt, d.day) : <span className="wr-small">Waiting</span>}
                                 {it.approvedBy ? <span className="wr-small wr-block">{it.approvedBy}</span> : null}
                               </td>
                             </>
                           ) : (
                             <>
-                              <td className="wr-num">{it.reels > 0 ? toBnDigits(it.reels) : '—'}</td>
-                              <td>{formatBnTime(it.at)}</td>
+                              <td className="wr-num">{it.reels > 0 ? it.reels : '—'}</td>
+                              <td>{formatTime(it.at)}</td>
                             </>
                           )}
                         </tr>
@@ -538,7 +542,7 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
             <div id="script-print-root">
               <style
                 dangerouslySetInnerHTML={{
-                  __html: `@page { @bottom-left { content: "কাজের রিপোর্ট"; font-size: 7pt; color: #666666; font-family: 'Noto Serif Bengali', Georgia, serif; vertical-align: middle; white-space: nowrap; } @bottom-right { content: "পাতা " counter(page, bengali) "/" counter(pages, bengali); text-align: right; font-size: 7pt; color: #666666; font-family: 'Noto Serif Bengali', Georgia, serif; vertical-align: middle; white-space: nowrap; } }`,
+                  __html: `@page { @bottom-left { content: "Work Report"; font-size: 7pt; color: #666666; font-family: Georgia, serif; vertical-align: middle; white-space: nowrap; } @bottom-right { content: "Page " counter(page) " / " counter(pages); text-align: right; font-size: 7pt; color: #666666; font-family: Georgia, serif; vertical-align: middle; white-space: nowrap; } }`,
                 }}
               />
               <WorkReportDocument kind={kind} report={report} start={range.start} end={range.end} now={now} />
