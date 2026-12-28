@@ -56,16 +56,10 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
   const multimediaMembers = eligibleMembers(team, 'role_multimedia_journalist');
   const presenterMembersList = presenterMembers(team);
   const okPres = can(actor, 'can_assign_presenter');
-  const initialTime = () => {
-    const d = new Date(defaultDate);
-    const now = new Date();
-    d.setHours(sameDay(d, now) ? Math.min(now.getHours() + 1, 23) : 10, 0, 0, 0);
-    return toLocalInput(d.toISOString());
-  };
   const [f, setF] = useState({
     content_type: initialType || '',
     channel: '',
-    when: initialTime(),
+    when: '',
     slug_name: '',
     title: '',
     thumbnail_text: '',
@@ -1009,7 +1003,7 @@ function countBy(rows, fn) {
   return Object.entries(m).sort((a, b) => b[1] - a[1]);
 }
 
-function ProfileModal({ member, authEmail, onClose, onSave, onSignOut, onOpenMyWork }) {
+function ProfileModal({ member, authEmail, onClose, onSave, onSignOut }) {
   const [name, setName] = useState(member.full_name || '');
   const [designation, setDesignation] = useState(member.designation || '');
   const [avatar, setAvatar] = useState(member.avatar_url || '');
@@ -1095,11 +1089,6 @@ function ProfileModal({ member, authEmail, onClose, onSave, onSignOut, onOpenMyW
       onClose={onClose}
       footer={
         <>
-          {onOpenMyWork ? (
-            <button className={btnGhost} onClick={onOpenMyWork}>
-              My Work
-            </button>
-          ) : null}
           <button className={btnGhost} onClick={onSignOut}>
             Sign out
           </button>
@@ -1201,119 +1190,6 @@ function ProfileModal({ member, authEmail, onClose, onSave, onSignOut, onOpenMyW
 }
 
 const MY_WORK_ROLES = ROLE_LIST.map((r) => [r.field, r.label]);
-
-function MyWorkModal({ rows, rangeLabel, range, actor, onClose }) {
-  const endExclusive = addDays(range.end, 1);
-  const myItems = rows.filter(r => {
-    let inRange = false;
-    if (r.scheduled_publish_time) {
-      const d = new Date(r.scheduled_publish_time);
-      if (d >= range.start && d < endExclusive) inRange = true;
-    }
-    if (!inRange && typeof shortsInRange === 'function' && shortsInRange(r, range.start, endExclusive).length > 0) {
-      inRange = true;
-    }
-    if (!inRange) return false;
-
-    if (!actor) return false;
-    const name = actor.full_name;
-    return MY_WORK_ROLES.some(([field]) => r[field] === name);
-  });
-
-  const roleTotals = { 'Research & Script Writer': 0, Presenter: 0, 'Video Editor': 0, 'Camera Operator': 0, Publisher: 0 };
-  const statusTotals = {};
-  
-  const getMyRoles = (r) => {
-    const roles = [];
-    if (!actor) return roles;
-    const name = actor.full_name;
-    MY_WORK_ROLES.forEach(([field, label]) => { if (r[field] === name) roles.push(label); });
-    return roles;
-  };
-
-  myItems.forEach(r => {
-    const roles = getMyRoles(r);
-    roles.forEach(role => {
-      roleTotals[role] = (roleTotals[role] || 0) + 1;
-    });
-    statusTotals[r.status] = (statusTotals[r.status] || 0) + 1;
-  });
-
-  return (
-    <FullScreenCard onClose={onClose}>
-      <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-white/[0.06] bg-panel px-6 py-4">
-          <div>
-            <h2 className="text-[18px] font-semibold text-white">My Work: {actor?.full_name}</h2>
-            <div className="text-[13px] text-zinc-400">{rangeLabel}</div>
-          </div>
-        </div>
-        <div className="flex-1 overflow-auto p-6 bg-black/90">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="rounded-xl border border-white/[0.08] bg-panel2 p-4">
-              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">Totals by Role</h3>
-              <div className="grid grid-cols-2 gap-2 text-[13px]">
-                {Object.entries(roleTotals).map(([r, c]) => (
-                  <div key={r} className="flex justify-between border-b border-white/[0.04] py-1">
-                    <span className="text-zinc-400">{r}</span>
-                    <span className="text-white font-medium">{c}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-xl border border-white/[0.08] bg-panel2 p-4">
-              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">Totals by Status</h3>
-              <div className="grid grid-cols-2 gap-2 text-[13px]">
-                {Object.entries(statusTotals).map(([s, c]) => (
-                  <div key={s} className="flex justify-between border-b border-white/[0.04] py-1">
-                    <span className="text-zinc-400">{s}</span>
-                    <span className="text-white font-medium">{c}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-panel2">
-            <table className="w-full min-w-[900px] text-left text-[13px]">
-              <thead>
-                <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500 bg-panel">
-                  <th className="px-4 py-3">Content ID</th>
-                  <th className="px-4 py-3">Slug Name</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Channel</th>
-                  <th className="px-4 py-3">My role(s)</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Publish time</th>
-                  <th className="px-4 py-3">Short count</th>
-                </tr>
-              </thead>
-              <tbody>
-                {myItems.map(r => (
-                  <tr key={r.id} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-mono text-[11px] text-zinc-500">{r.content_uid}</td>
-                    <td className="px-4 py-3 text-white font-medium">{r.slug_name}</td>
-                    <td className="px-4 py-3 text-zinc-300">{r.content_type}</td>
-                    <td className="px-4 py-3 text-zinc-300">{r.channel}</td>
-                    <td className="px-4 py-3 text-sky-300">{getMyRoles(r).join(', ')}</td>
-                    <td className="px-4 py-3">{r.status}</td>
-                    <td className="px-4 py-3 text-zinc-400">{r.scheduled_publish_time ? formatStamp(r.scheduled_publish_time) : '-'}</td>
-                    <td className="px-4 py-3 text-zinc-400">{(r.shorts || []).length}</td>
-                  </tr>
-                ))}
-                {myItems.length === 0 && (
-                  <tr>
-                    <td colSpan="8" className="px-4 py-8 text-center text-zinc-500">No content found for your roles in this date range.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </FullScreenCard>
-  );
-}
 
 
 function DirectoryModal({ team, onClose }) {
@@ -1969,7 +1845,7 @@ function AdvertisersModal({ advertisers = [], onClose, onAdd, onUpdate }) {
   );
 }
 
-export { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, MyWorkModal, DirectoryModal, PublishTimeModal, AdvertisersModal, PublishCheckModal };
+export { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, DirectoryModal, PublishTimeModal, AdvertisersModal, PublishCheckModal };
 
 
 

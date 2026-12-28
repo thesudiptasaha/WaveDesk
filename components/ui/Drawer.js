@@ -936,23 +936,6 @@ function ScriptTab({ row, actor, patch, team, platforms = PLATFORMS, fetchScript
     .join(' ');
 }
 
-function LinkRow({ label, value, disabled, onCommit }) {
-  return (
-    <Field label={label} locked={disabled} lockMessage="Inactive members cannot edit">
-      <div className="flex items-center gap-2">
-        <div className="flex-1">
-          <BlurInput value={value} disabled={disabled} onCommit={onCommit} placeholder="https://..." />
-        </div>
-        {safeHttpUrl(value) ? (
-            <a href={safeHttpUrl(value)} target="_blank" rel="noopener noreferrer" className={`${btnGhost} !px-3`} title="Open link">
-              <Icon name="link" />
-            </a>
-          ) : null}
-      </div>
-    </Field>
-  );
-}
-
 function CopyButton({ text }) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef(null);
@@ -1619,11 +1602,6 @@ function FilesDeliveredStatus({ row, actor, patch }) {
 
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-          Files from Production
-        </span>
-      </div>
       {!hasPostStage ? (
         <p className="text-[13px] text-zinc-400">No editing for {row.content_type} content.</p>
       ) : !isDelivered ? (
@@ -1928,9 +1906,9 @@ function PublishTopForm({ row, actor, team, patch, platforms, ads = [], advertis
     if ('published_links' in row) payload.published_links = updated;
     patch(payload);
   };
-  const writerField = STAFF_GROUPS.find((g) => g.id === 'idea').fields.find((f) => f.field === 'writer');
+  const editorField = STAFF_GROUPS.find((g) => g.id === 'post').fields.find((f) => f.field === 'video_editor');
   const publisherField = STAFF_GROUPS.find((g) => g.id === 'publish').fields.find((f) => f.field === 'publisher');
-  const people = [writerField, { field: 'uploader', label: 'Uploader', skillKey: null }, publisherField].filter(Boolean);
+  const people = [editorField, { field: 'uploader', label: 'Uploader', skillKey: null }, publisherField].filter(Boolean);
   const adName = (a) => ((advertisers || []).find((x) => x.id === a.advertiser_id) || {}).name || 'Sponsor';
   const adTypeLabel = (a) => (AD_TYPES.find((t) => t.value === a.ad_type) || {}).label || a.ad_type;
   const platformLabels = (row.target_platforms || []).map((id) => (allPlatforms.find((p) => p.id === id) || {}).label || id);
@@ -2065,15 +2043,6 @@ function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onA
   return (
     <div className="space-y-6">
       <PublishTopForm row={row} actor={actor} team={team} patch={patch} platforms={platforms} ads={ads} advertisers={advertisers} onTakeOverPublisher={onTakeOverPublisher} />
-
-      {/* File links */}
-      <section className="space-y-4">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">File links</div>
-        <LinkRow label="Raw footage" value={row.raw_footage_link} disabled={!active} onCommit={(v) => patch({ raw_footage_link: v })} />
-        <LinkRow label="Project file" value={row.project_file_url} disabled={!active} onCommit={(v) => patch({ project_file_url: v })} />
-        <LinkRow label="Master export" value={row.master_export_url} disabled={!active} onCommit={(v) => patch({ master_export_url: v })} />
-        <p className="text-[12px] text-zinc-500">The folder on the drive is named exactly like the content ID.</p>
-      </section>
 
       {/* f) Divider & Short Content */}
       <hr className="border-white/[0.08]" />

@@ -5,6 +5,13 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N210 MASTER CORRECTION step 1: small clean-ups (branch master-correction)
+- Publish tab: the "File links" section is gone (the data columns stay in the database). The Script writer card is replaced by the Video Editor card (cards now: Video Editor, Uploader, Publisher).
+- Post-Production tab: the "Files from Production" heading is removed; the Received / Problem buttons and stamps stay.
+- Profile: the "My Work" button and its window are removed.
+- New content: Publish date & time starts empty. Contents without a time stay in the On hold & unscheduled list until someone sets a time.
+- Files: `components/ui/Drawer.js`, `components/ui/Modals.js`, `app/page.js`.
+
 ## 27 Dec 2026 - N209 MASTER CORRECTION list agreed (branch master-correction)
 - The owner gave a long list of corrections. All items were discussed and agreed; they are written in `docs/notes/master-correction-list-2026-12-27.md` with the build order. Nothing is built yet; each step will have its own commit.
 

@@ -16,7 +16,7 @@ import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, Person
 import { fetchAllPages } from '../utils/fetchAll';
 import { Drawer, DeleteModal } from '../components/ui/Drawer';
 import { StaffCell } from '../components/ui/StaffAssignSelect';
-import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, MyWorkModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
+import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
 import { NoticeModal } from '../components/ui/NoticeModal';
 import { PhotoCardDeskModal } from '../components/ui/PhotoCardDesk';
 import { ProductionPage } from '../components/ui/ProductionPage';
@@ -850,7 +850,6 @@ function NewsroomApp({ authUser, onSignOut }) {
   const authRef = useRef({ id: null, email: '' });
   authRef.current = { id: authId, email: authUser ? authUser.email || '' : '' };
   const [showProfile, setShowProfile] = useState(false);
-    const [showMyWork, setShowMyWork] = useState(false);
     const [showBin, setShowBin] = useState(false);
     const [showNotices, setShowNotices] = useState(false);
     const [notices, setNotices] = useState([]);
@@ -4284,16 +4283,6 @@ function NewsroomApp({ authUser, onSignOut }) {
           onConfirm={() => { const run = confirmReq.onConfirm; setConfirmReq(null); run(); }}
         />
       ) : null}
-            
-        {showMyWork && actor ? (
-          <MyWorkModal 
-            rows={rows} 
-            range={range} 
-            rangeLabel={formatRangeLabel(range)} 
-            actor={actor} 
-            onClose={() => setShowMyWork(false)} 
-          />
-        ) : null}
 
         {showProfile && me ? (
         <ProfileModal
@@ -4302,7 +4291,6 @@ function NewsroomApp({ authUser, onSignOut }) {
           onClose={() => setShowProfile(false)}
           onSave={saveProfile}
           onSignOut={onSignOut}
-          onOpenMyWork={() => { setShowProfile(false); setShowMyWork(true); }}
         />
       ) : null}
       {showBin ? (
