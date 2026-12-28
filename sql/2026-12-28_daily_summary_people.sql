@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-28)
 -- N223: Daily Summary gets a "Presenters and voice artists" table. work_report_daily_shots() now also returns the presenter and the voice over artist of each content.
 -- The function result gets two new columns, so the old function is dropped and created again (read-only function, nothing is lost).
 -- Run once in the Supabase SQL Editor (one transaction). Run it BEFORE pushing the code.
