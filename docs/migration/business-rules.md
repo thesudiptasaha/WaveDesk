@@ -94,14 +94,18 @@ Per-type hidden credits (`hiddenCredits`) decide which role fields are not shown
 
 ## 3. Status transitions (the action table)
 
-All statuses: `Draft, Requested, Designing, In Review, Script Submitted, Ready for Shoot, Shooting, Assign Editor, Editing, Video Review, Ready to Publish, Scheduled, Published, On Hold, Dropped, Re-Shoot`. (`Requested, Designing, In Review` are used by Photo Cards only.)
+All statuses: `Draft, Requested, Designing, In Review, Script Submitted, Ready for Shoot, Shooting, Assign Editor, Editing, Video Review, Ready to Publish, Scheduled, Published, On Hold, Dropped, Re-Shoot`, plus `Ready for Live` and `On Air` (N217, Live and Recorded Live only). (`Requested, Designing, In Review` are used by Photo Cards only.)
 
 The function `getActions(row, member, ctx)` in `lib/core.js` returns the buttons. Each action = `{id, label, to (new status), allowed, why, blocked, needsReason}`. `allowed` = permission, `blocked` = a data precondition (message shown). The backend must accept a status change only if the same rule passes. Video pipeline (non-card):
 
 | from | action id | to | who (allowed) | precondition (blocked if) | reason required |
 |---|---|---|---|---|---|
 | Draft | submit | Script Submitted | can_write_edit_scripts | script empty | no |
-| Draft (PODCAST) | ready_for_shoot | Ready for Shoot | manager or can_write_edit_scripts | — | no |
+| Draft (PODCAST, SOT, SHOW, RECORDED LIVE) | ready_for_shoot | Ready for Shoot | manager or can_write_edit_scripts | — | no (N217: no script approval for these types; the script can still be written) |
+| Draft (LIVE) | ready_for_live | Ready for Live | manager, can_write_edit_scripts, Producer or Production Manager | — | no |
+| Ready for Live (LIVE, RECORDED LIVE) | start_live | On Air | canRunLive (manager, Producer, Production Manager, Live Video Switcher) | — | no (sets `live_started_at`) |
+| On Air | finish_live | Published | canRunLive | — | no (sets `live_finished_at`, `published_at`, `went_live_at` = live start) |
+| On Air | undo_live | Ready for Live | canRunLive | — | no |
 | Draft (UNCUT) | footage_ready | Assign Editor | manager or multimedia journalist | no Multimedia Journalist picked on the row | no |
 | Script Submitted | approve_script | per type (`afterScript`) | can_approve_scripts | — | no |
 | Script Submitted | return_script | Draft | can_approve_scripts | — | **yes** |
@@ -109,7 +113,7 @@ The function `getActions(row, member, ctx)` in `lib/core.js` returns the buttons
 | Shooting | finish_shoot | Assign Editor | canRunShoot | — | no |
 | Assign Editor | start_edit | Editing | can_assign_video_editor (or UNCUT journalist who is the assigned editor) | no video editor chosen | no |
 | Editing | submit_video | Video Review | manager or the assigned video editor | — | no |
-| Video Review | approve_video | Ready to Publish | can_review_videos | — | no |
+| Video Review | approve_video | Ready to Publish (RECORDED LIVE: Ready for Live) | can_review_videos | — | no |
 | Video Review | revise | Editing | can_review_videos | — | **yes** (reason is stored in `revisions`) |
 | Ready to Publish | schedule | Scheduled | canPublish | no publisher assigned and actor is not a role_publisher | no |
 | Ready to Publish | publish | Published | canPublish | same | no |
@@ -117,8 +121,8 @@ The function `getActions(row, member, ctx)` in `lib/core.js` returns the buttons
 | Scheduled | unschedule | Ready to Publish | canPublish | — | no |
 | Re-Shoot | back_to_shoot | Ready for Shoot | anyone active | — | no |
 | Editing / Video Review (not UNCUT) | reshoot | Re-Shoot | manager | — | **yes** |
-| any open status except Published/Dropped/On Hold | hold | On Hold | manager | — | **yes** |
-| any open status except Published/Dropped/On Hold | drop | Dropped | manager | — | **yes** |
+| any open status except Published/Dropped/On Hold/On Air | hold | On Hold | manager | — | **yes** |
+| any open status except Published/Dropped/On Hold/On Air | drop | Dropped | manager | — | **yes** |
 | Published | drop | Dropped ("Published, later removed") | manager | — | **yes** |
 | On Hold | resume | `previous_status` (or Draft) | manager | — | no |
 | Dropped | restore | Published if it had been published, else Draft | manager | — | no |

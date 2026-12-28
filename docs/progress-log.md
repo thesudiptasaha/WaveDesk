@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N217 MASTER CORRECTION step 8: Live / Recorded Live pipeline and script rule (branch master-correction)
+- Live: Ready for Live, Start Live (On Air), Finish Live (Published). Recorded Live: after video review it goes to Ready for Live, then the same live buttons.
+- Script Submitted / Approve Script remain only for Explainer and Package; SOT, SHOW, Recorded Live and Live skip them.
+- SQL: `sql/2026-12-28_live_pipeline.sql` (two new columns, guard and notify functions patched). Not run yet.
+- Details: `docs/notes/live-pipeline-decisions-2026-12-28.md`.
+
 ## 28 Dec 2026 - N216 MASTER CORRECTION step 7: shorts move to Post-Production (branch master-correction)
 - Editors add shorts (title, description, text on the video) in the Post-Production tab.
 - The Publish tab shows them; the publisher pastes one link per platform and sets time and Published.

@@ -27,6 +27,8 @@ export const STATUS_META = {
   Draft: { tone: 'text-zinc-300 bg-zinc-500/15 ring-zinc-400/25', dot: 'bg-zinc-400' },
   'Script Submitted': { tone: 'text-zinc-300 bg-zinc-500/15 ring-zinc-400/25', dot: 'bg-zinc-400' },
   'Ready for Shoot': { tone: 'text-red-300 bg-red-500/15 ring-red-400/25', dot: 'bg-red-400' },
+  'Ready for Live': { tone: 'text-rose-300 bg-rose-500/15 ring-rose-400/25', dot: 'bg-rose-400' },
+  'On Air': { tone: 'text-red-200 bg-red-600/25 ring-red-400/40', dot: 'bg-red-500', live: true },
   Shooting: { tone: 'text-red-300 bg-red-500/15 ring-red-400/25', dot: 'bg-red-400', live: true },
   'Assign Editor': { tone: 'text-amber-500 bg-amber-500/15 ring-amber-400/25', dot: 'bg-amber-500' },
   Editing: { tone: 'text-amber-500 bg-amber-500/15 ring-amber-400/25', dot: 'bg-amber-500', live: true },
@@ -54,6 +56,8 @@ export const PRODUCTION_POST_SHOOT_STATUSES = [
   'Assign Editor',
   'Editing',
   'Video Review',
+  'Ready for Live',
+  'On Air',
   'Ready to Publish',
   'Scheduled',
 ];
@@ -162,7 +166,7 @@ export const POST_STATUSES = ['Assign Editor', 'Editing', 'Video Review'];
 
 /* Writers page (N196): scripts still being written or waiting for approval, and scripts approved in the last PRODUCTION_LOOKBACK_DAYS days. */
 export const WRITER_OPEN_STATUSES = ['Draft', 'Script Submitted'];
-export const WRITER_APPROVED_STATUSES = ['Ready for Shoot', 'Shooting', 'Assign Editor', 'Editing', 'Video Review', 'Ready to Publish', 'Scheduled', 'Published', 'Re-Shoot'];
+export const WRITER_APPROVED_STATUSES = ['Ready for Shoot', 'Shooting', 'Assign Editor', 'Editing', 'Video Review', 'Ready for Live', 'On Air', 'Ready to Publish', 'Scheduled', 'Published', 'Re-Shoot'];
 export const WRITER_NO_SCRIPT_TYPES = ['UNCUT', 'PHOTO CARD'];
 export const WRITERS_LABELS = {
   pageTitle: 'Writers',

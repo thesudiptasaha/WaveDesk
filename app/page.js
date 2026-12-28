@@ -520,7 +520,7 @@ const clip = (v, n = 80) => {
 };
 
 function describeValue(field, v) {
-  if (field === 'scheduled_publish_time' || field === 'shoot_planned_at' || field === 'shoot_planned_end_at' || field === 'shoot_started_at' || field === 'shoot_finished_at' || field === 'files_delivered_at') return v ? formatStamp(v) : '';
+  if (field === 'scheduled_publish_time' || field === 'shoot_planned_at' || field === 'shoot_planned_end_at' || field === 'shoot_started_at' || field === 'shoot_finished_at' || field === 'live_started_at' || field === 'live_finished_at' || field === 'files_delivered_at') return v ? formatStamp(v) : '';
   if (field === 'is_script_locked') return v ? 'Locked' : 'Unlocked';
   if (field === 'target_platforms' || field === 'connected_uids') return asArray(v).join(', ');
   if (field === 'script') return v ? `${scriptToPlainText(v).split(/\s+/).filter(Boolean).length} words` : 'empty';
@@ -1902,6 +1902,16 @@ function NewsroomApp({ authUser, onSignOut }) {
       if (current.id === 'finish_shoot') {
         patch.shoot_finished_at = now;
       }
+      if (current.id === 'start_live') {
+        patch.live_started_at = now;
+        patch.live_finished_at = null;
+      }
+      if (current.id === 'undo_live') {
+        patch.live_started_at = null;
+      }
+      if (current.id === 'finish_live') {
+        patch.live_finished_at = now;
+      }
       if (current.id === 'hold') {
         patch.previous_status = fresh.status;
         patch.hold_reason = reason;
@@ -1918,7 +1928,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         } else if (!fresh.published_by) {
           patch.published_by = actor.full_name;
         }
-        if (!fresh.went_live_at) patch.went_live_at = (extra && extra.wentLiveAt) || now;
+        if (!fresh.went_live_at) patch.went_live_at = (extra && extra.wentLiveAt) || (current.id === 'finish_live' && fresh.live_started_at) || now;
       }
       let localPatch = null;
       if ((current.to === 'Scheduled' || current.to === 'Published') && current.id !== 'restore' && !String(fresh.publisher || '').trim() && actor.role_publisher === true) {

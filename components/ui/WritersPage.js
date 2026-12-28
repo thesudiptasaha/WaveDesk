@@ -19,7 +19,7 @@ const STAGE_CHIP = {
   approved: 'bg-emerald-500/15 text-emerald-300',
 };
 
-const WRITER_ACTION_IDS = ['submit', 'ready_for_shoot', 'approve_script', 'return_script'];
+const WRITER_ACTION_IDS = ['submit', 'ready_for_shoot', 'ready_for_live', 'approve_script', 'return_script'];
 
 function StageCell({ row, stage }) {
   const t = row.scheduled_publish_time;
