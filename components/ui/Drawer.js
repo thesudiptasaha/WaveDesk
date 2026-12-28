@@ -6,6 +6,8 @@ import { locationChoice, OTHER_LOCATION } from '../../lib/locations';
 import { useState, useEffect, useRef, useCallback, useMemo, useContext } from 'react';
 import { Icon, LockIcon } from './Icons';
 import { ShortsPanel } from './ShortsPanel';
+import { SpeakersPanel, SpeakersView } from './SpeakersPanel';
+import { typeHasSpeakers } from '../../lib/speakers';
 import { copyText, safeHttpUrl } from '../../utils/helpers';
 import { scriptStats } from '../../utils/scriptDuration';
 import { saveDraft, loadDraft, clearDraft } from '../../utils/scriptDraft';
@@ -1547,6 +1549,7 @@ function ProductionTab({ row, actor, team, patch, locationOptions, locationListe
         <div className="space-y-4">
           {row.content_type === 'PODCAST' ? <CrewNoticeCard row={row} actor={actor} team={team} patch={patch} /> : null}
           <ShootCard row={row} actor={actor} patch={patch} locationOptions={locationOptions} locationListed={locationListed} />
+          {typeHasSpeakers(row.content_type) ? <SpeakersPanel row={row} actor={actor} patch={patch} /> : null}
         </div>
         <FilesDeliveredCard row={row} actor={actor} patch={patch} />
       </div>
@@ -1880,6 +1883,7 @@ function PostProductionTab({ row, actor, team, patch }) {
         <ViewScriptButton row={row} team={team} />
       </div>
       <FilesDeliveredStatus row={row} actor={actor} patch={patch} />
+      {typeHasSpeakers(row.content_type) ? <SpeakersView row={row} /> : null}
       <div>
         <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{SCREEN_NAME_LABELS.presenters}</div>
         <PresenterChips row={row} team={team} />

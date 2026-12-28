@@ -310,6 +310,30 @@ export const PODCAST_LABELS = {
   readOnly: 'Only the Owner, Managers and Producers can change this list.',
 };
 
+/* Labels for the speakers of an Uncut or SOT content (N218, screen text is English). */
+export const SPEAKER_LABELS = {
+  title: 'Speakers',
+  hint: 'The people who speak in this footage. The place and time of the shoot are the Location and times above.',
+  speaker: 'Speaker',
+  name: 'Name',
+  identity: 'Identity',
+  designation: 'Designation',
+  political: 'Political designation',
+  namePlaceholder: 'Full name',
+  identityPlaceholder: 'Who the person is, e.g. Resident of Mirpur',
+  designationPlaceholder: 'e.g. Chairman, Teacher',
+  politicalPlaceholder: 'e.g. MP, Dhaka-5',
+  add: 'Add a speaker',
+  addButton: '+ Add speaker',
+  remove: 'Remove speaker',
+  none: 'No speaker added yet.',
+  nameRequired: 'Every speaker needs a name',
+  tooMany: 'A content can have up to 20 speakers',
+  locked: 'Only the Camera Operator, Producer, Production Manager, Multimedia Journalist (Uncut) or a Manager can change the speakers.',
+  copy: 'Copy',
+  copied: 'Copied',
+};
+
 /* Labels for the studio locations list in Setup and the shoot location picker (N215, screen text is English). */
 export const LOCATION_LABELS = {
   existing: 'Studio locations',

@@ -31,6 +31,7 @@ const PRODUCTION_ROW_COLUMNS = [
   'shoot_started_at',
   'shoot_finished_at',
   'shoot_location',
+  'speakers',
   'production_notes',
   'files_delivered_at',
   'files_delivered_by',

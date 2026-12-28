@@ -5,6 +5,11 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N218 MASTER CORRECTION step 9: speakers of Uncut and SOT (branch master-correction)
+- Uncut and SOT get a speakers list (name, identity, designation, political designation) on the Production tab, with a copy view for editors on the Post-Production tab.
+- SQL: `sql/2026-12-28_speakers.sql` (new column and a guard trigger). Not run yet.
+- Details: `docs/notes/speakers-decisions-2026-12-28.md`.
+
 ## 28 Dec 2026 - N217 MASTER CORRECTION step 8: Live / Recorded Live pipeline and script rule (branch master-correction)
 - Live: Ready for Live, Start Live (On Air), Finish Live (Published). Recorded Live: after video review it goes to Ready for Live, then the same live buttons.
 - Script Submitted / Approve Script remain only for Explainer and Package; SOT, SHOW, Recorded Live and Live skip them.
