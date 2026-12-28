@@ -26,3 +26,10 @@ One PDF a day for management, at most 2 pages, 4 tables: (1) scripts submitted t
 - Videos edited: Recorded Live and Uncut are not counted.
 - Published: one row per page (the 7 channels of the studio; any other channel name found is added at the end), each row = Explainer + Package + Live + Recorded Live together, header says "(Explainer, Package, Live and Recorded Live)".
 - Print layout: at most 2 tables on one page, so tables 1-2 are on page 1 and tables 3-4 on page 2. A very long table can still run onto the next page.
+
+## Update 2 (2026-12-28, N223)
+- New table 3 under Productions: "Presenters and voice artists": one row per person, a column for Presenter (Explainer, Live and Recorded Live videos finished in the range) and a column for Voice artist (Package recordings). A person who does both is one row. A list like "A, B" in the presenter field counts for each name. Source: the presenter and voice over artist of the contents in the Productions table (SQL `sql/2026-12-28_daily_summary_people.sql` adds the two columns to work_report_daily_shots).
+- Scripts table: the Explainer and Package columns are removed; only Writer and Total are shown, and the Total header says "(Explainer, Package)".
+- Productions table: the "What counted" column is removed (Content type, Count).
+- Videos edited: Explainer, Package and Podcast columns are removed; their numbers stay inside the Total, whose header says "(Explainer, Package, Podcast)".
+- Tables are now 5 (scripts, productions, presenters and voice artists, edited, published). With at most 2 tables on a printed page the paper is 3 pages: tables 1-2, then 3-4, then 5.

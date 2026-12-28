@@ -5,6 +5,9 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N223 Daily Summary: presenters and voice artists table, fewer columns (branch daily-summary-v3)
+- New table of presenters (Explainer, Live, Recorded Live) and voice artists (Package) with counts, under Productions. Scripts, Productions and Videos edited lose some columns (the hidden type names are written in brackets above Total). Five tables, two per printed page, so the paper is 3 pages. SQL `sql/2026-12-28_daily_summary_people.sql`.
+
 ## 28 Dec 2026 - N222 Daily Summary changes (branch daily-summary-v2)
 - Owner changes after the first test: scripts table = Explainer and Package only; table 2 renamed Productions (Explainer, Package audio, Live + Recorded Live together, one table); Videos Edited leaves out Recorded Live and Uncut; Published = one row per page with Explainer + Package + Live + Recorded Live added together; at most 2 tables per printed page (tables 1-2 on page 1, tables 3-4 on page 2).
 

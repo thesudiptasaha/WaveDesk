@@ -253,56 +253,58 @@ function PublishingDoc({ report, start, end, now, typesText }) {
 
 /* The paper. Used for the on-screen preview and for printing (same markup, so they always match). */
 /* N221: the Daily Summary paper: four tables on one A4 page (scripts submitted, shoots / recordings, videos edited, published). */
-function PeopleTypeTable({ block, nameHead }) {
+function PeopleTypeTable({ block, nameHead, hiddenNote = '' }) {
   const keys = block.typeKeys;
   return (
     <table className="wr-table">
       <thead>
         <tr>
           <th>{nameHead}</th>
-          <th className="wr-num">Total</th>
           {keys.map((k) => (
             <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
           ))}
+          <th className="wr-num">Total {hiddenNote}</th>
         </tr>
       </thead>
       <tbody>
         {block.people.map((p) => (
           <tr key={p.name}>
             <td>{p.name}</td>
-            <td className="wr-num">{p.total}</td>
             {keys.map((k) => (
               <td key={k} className="wr-num">{p.types[k] || '—'}</td>
             ))}
+            <td className="wr-num">{p.total}</td>
           </tr>
         ))}
         <tr className="wr-sum">
-          <td>All content</td>
-          <td className="wr-num">{block.total}</td>
+          <td>All</td>
           {keys.map((k) => (
             <td key={k} className="wr-num">{block.types[k]}</td>
           ))}
+          <td className="wr-num">{block.total}</td>
         </tr>
       </tbody>
     </table>
   );
 }
 
+/* Examples: ['EXPLAINER','PACKAGE'] -> '(Explainer, Package)'; [] -> '' */
+const bracketNames = (keys) => (keys && keys.length > 0 ? `(${keys.map((k) => TYPE_LABEL[k] || k).join(', ')})` : '');
+
 function DailyDoc({ report, start, end, now }) {
-  const { scripts, shots, edits, published } = report;
+  const { scripts, shots, people, edits, published } = report;
   return (
     <div className="wr-doc">
       <DocHead title={KIND_TITLE.daily} start={start} end={end} now={now} />
 
       <h2 className="wr-h2">1. Scripts submitted <span className="wr-small">· {scripts.total}</span></h2>
-      {scripts.total > 0 ? <PeopleTypeTable block={scripts} nameHead="Writer" /> : <p className="wr-small">No Explainer or Package script was submitted.</p>}
+      {scripts.total > 0 ? <PeopleTypeTable block={scripts} nameHead="Writer" hiddenNote="(Explainer, Package)" /> : <p className="wr-small">No Explainer or Package script was submitted.</p>}
 
       <h2 className="wr-h2">2. Productions <span className="wr-small">· {shots.total}</span></h2>
       <table className="wr-table">
         <thead>
           <tr>
             <th>Content type</th>
-            <th>What counted</th>
             <th className="wr-num">Count</th>
           </tr>
         </thead>
@@ -310,24 +312,52 @@ function DailyDoc({ report, start, end, now }) {
           {shots.rows.map((x) => (
             <tr key={x.key}>
               <td>{x.label}</td>
-              <td>{x.note}</td>
               <td className="wr-num">{x.count}</td>
             </tr>
           ))}
           <tr className="wr-sum">
             <td>Total</td>
-            <td />
             <td className="wr-num">{shots.total}</td>
           </tr>
         </tbody>
       </table>
 
-      {/* at most 2 tables on one printed page: tables 1 and 2 on the first page, 3 and 4 on the second */}
+      {/* at most 2 tables on one printed page: tables 1-2, then 3-4, then 5 */}
       <div style={{ breakBefore: 'page', pageBreakBefore: 'always' }} />
-      <h2 className="wr-h2" style={{ marginTop: 0 }}>3. Videos edited <span className="wr-small">· {edits.total}</span></h2>
-      {edits.total > 0 ? <PeopleTypeTable block={edits} nameHead="Video editor" /> : <p className="wr-small">No video was sent to review.</p>}
+      <h2 className="wr-h2" style={{ marginTop: 0 }}>3. Presenters and voice artists <span className="wr-small">· {people.rows.length}</span></h2>
+      {people.rows.length > 0 ? (
+        <table className="wr-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th className="wr-num">Presenter (Explainer, Live and Recorded Live)</th>
+              <th className="wr-num">Voice artist (Package)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {people.rows.map((p) => (
+              <tr key={p.name}>
+                <td>{p.name}</td>
+                <td className="wr-num">{p.presenter || '—'}</td>
+                <td className="wr-num">{p.voice || '—'}</td>
+              </tr>
+            ))}
+            <tr className="wr-sum">
+              <td>Total</td>
+              <td className="wr-num">{people.presenterTotal}</td>
+              <td className="wr-num">{people.voiceTotal}</td>
+            </tr>
+          </tbody>
+        </table>
+      ) : (
+        <p className="wr-small">No presenter or voice artist was named on the finished productions.</p>
+      )}
 
-      <h2 className="wr-h2">4. Published <span className="wr-small">· {published.total}</span></h2>
+      <h2 className="wr-h2">4. Videos edited <span className="wr-small">· {edits.total}</span></h2>
+      {edits.total > 0 ? <PeopleTypeTable block={edits} nameHead="Video editor" hiddenNote="(Explainer, Package, Podcast)" /> : <p className="wr-small">No video was sent to review.</p>}
+
+      <div style={{ breakBefore: 'page', pageBreakBefore: 'always' }} />
+      <h2 className="wr-h2" style={{ marginTop: 0 }}>5. Published <span className="wr-small">· {published.total}</span></h2>
       <table className="wr-table">
         <thead>
           <tr>
