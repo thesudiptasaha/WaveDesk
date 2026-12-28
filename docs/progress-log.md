@@ -8,7 +8,7 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 ## 28 Dec 2026 - N214 MASTER CORRECTION step 5: Notice and Directory pages, Digital Asset Directory (branch master-correction)
 - Notices and Directory are pages now, not floating windows.
 - Directory > Digital Assets: the Owner and Managers write where graphics assets, archive footage, software repositories and other shared files are kept (folder path or link). Everybody on the staff reads and copies it.
-- SQL: `sql/2026-12-28_digital_assets.sql` (new table `digital_assets`). Not run yet.
+- SQL: `sql/2026-12-28_digital_assets.sql` (new table `digital_assets`). Already run live (2026-12-28).
 - Details: `docs/notes/notice-directory-pages-decisions-2026-12-28.md`.
 
 ## 28 Dec 2026 - N213 MASTER CORRECTION step 4: script editor (branch master-correction)

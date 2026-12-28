@@ -1,5 +1,6 @@
+-- already run live (confirmed by the owner on 2026-12-28)
 -- N214: Digital Asset Directory (Directory page > Digital Assets tab)
--- NOT run yet. Run once in the Supabase SQL Editor (one transaction).
+-- Run once in the Supabase SQL Editor (one transaction).
 -- 1. Table digital_assets: where the station keeps its shared files (graphics assets, archive footage, software repositories ...).
 --    Each entry: title, category, location (a folder path or a link, copied by people), note.
 -- 2. Everybody active in the organisation (staff, not external) can read. Only the Owner and Managers add, change and delete.
