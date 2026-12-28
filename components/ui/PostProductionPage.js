@@ -7,7 +7,8 @@ import { buildPostTable, postStatus, scriptLength } from '../../lib/post';
 import { POST_LABELS } from '../../utils/constants';
 import { episodeTag } from '../../lib/podcasts';
 import { TypeBadge, IdBox } from './Badges';
-import { btnPrimary, Avatar, PersonName, ActionButtons } from './Shared';
+import { btnPrimary, CreditList, ActionButtons } from './Shared';
+import { creditLines } from '../../lib/credits';
 import { PageHeader, StatCard, FilterChip, SectionHeader } from './ProductionPage';
 
 const STATUS_CHIP = {
@@ -16,17 +17,6 @@ const STATUS_CHIP = {
   revision: { label: 'Revision', cls: 'bg-orange-500/20 text-orange-300' },
   review: { label: 'Video review', cls: 'bg-violet-500/15 text-violet-300' },
 };
-
-function CreditCell({ name, team }) {
-  const member = name ? (team || []).find((m) => m.full_name === name) : null;
-  if (!name) return <span className="text-[11.5px] italic text-zinc-600">Unassigned</span>;
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] text-zinc-200">
-      <Avatar member={member} name={name} size="h-5 w-5" text="text-[9px]" />
-      <span className="truncate"><PersonName name={name} team={team} hideDesignation /></span>
-    </span>
-  );
-}
 
 /* Publish time, status and duration in one column. The duration is the estimate from the script. */
 function PublishCell({ row, status }) {
@@ -48,19 +38,10 @@ function PublishCell({ row, status }) {
   );
 }
 
-const CREDIT_LINES = [['Writer', 'writer'], ['Presenter', 'presenter_name'], ['Voice Artist', 'voice_over_artist'], ['Video Editor', 'video_editor']];
+const CREDIT_SPEC = [{ label: 'Writer', field: 'writer' }, { label: 'Presenter', field: 'presenter_name' }, { label: 'Voice Artist', field: 'voice_over_artist' }, { label: 'Video Editor', field: 'video_editor', required: true }];
 
 function CreditsCell({ row, team }) {
-  return (
-    <div className="flex flex-col gap-1">
-      {CREDIT_LINES.map(([label, field]) => (
-        <div key={field} className="flex items-center gap-2">
-          <span className="w-[78px] shrink-0 text-[10.5px] uppercase tracking-wider text-zinc-500">{label}</span>
-          <CreditCell name={row[field]} team={team} />
-        </div>
-      ))}
-    </div>
-  );
+  return <CreditList lines={creditLines(row, CREDIT_SPEC)} team={team} />;
 }
 
 function SlugCell({ row }) {

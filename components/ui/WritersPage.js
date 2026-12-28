@@ -7,7 +7,8 @@ import { buildWriterTable, writerStage, returnEntry, approvalEntry, writerWordCo
 import { WRITERS_LABELS } from '../../utils/constants';
 import { episodeTag } from '../../lib/podcasts';
 import { TypeBadge, IdBox } from './Badges';
-import { btnPrimary, Avatar, PersonName, ActionButtons } from './Shared';
+import { btnPrimary, CreditList, ActionButtons } from './Shared';
+import { creditLines } from '../../lib/credits';
 import { Icon } from './Icons';
 import { PageHeader, StatCard, FilterChip, SectionHeader } from './ProductionPage';
 
@@ -51,11 +52,13 @@ function SlugCell({ row }) {
   );
 }
 
-/* Words, estimated length, last save, writer, and the reason of a return or the name of the approver. */
+/* The people shown in the Credit column. */
+const CREDIT_SPEC = [{ label: 'Writer', field: 'writer', required: true }, { label: 'Presenter', field: 'presenter_name' }, { label: 'Voice Artist', field: 'voice_over_artist' }];
+
+/* Words, estimated length, last save, and the reason of a return or the name of the approver. */
 function ScriptCell({ row, stage, team }) {
   const words = writerWordCount(row.script);
   const len = writerLength(row);
-  const member = row.writer ? (team || []).find((m) => m.full_name === row.writer) : null;
   const ret = stage === 'returned' ? returnEntry(row) : null;
   const appr = stage === 'approved' ? approvalEntry(row) : null;
   return (
@@ -63,14 +66,6 @@ function ScriptCell({ row, stage, team }) {
       <div className="text-[12px] text-zinc-300">
         {words ? `${words} ${WRITERS_LABELS.words} · ~${len}` : <span className="italic text-zinc-500">{WRITERS_LABELS.noScript}</span>}
         {row.script_saved_at ? <span className="ml-2 text-[11px] text-zinc-500">{WRITERS_LABELS.savedAt} {formatDay(row.script_saved_at)} {formatTime(row.script_saved_at)}</span> : null}
-      </div>
-      <div className="flex items-center gap-2">
-        {row.writer ? (
-          <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] text-zinc-200">
-            <Avatar member={member} name={row.writer} size="h-5 w-5" text="text-[9px]" />
-            <span className="truncate"><PersonName name={row.writer} team={team} hideDesignation /></span>
-          </span>
-        ) : <span className="text-[11.5px] italic text-zinc-600">No writer</span>}
       </div>
       {ret ? (
         <div className="rounded-md bg-rose-500/10 px-2 py-1 text-[11.5px] text-rose-200">
@@ -104,6 +99,7 @@ function WriterTableRow({ row, alt, actor, team, photoTemplates, onOpen, onRun }
         <div className={`absolute inset-y-0 left-0 w-1 ${STATUS_META[row.status]?.dot || 'bg-zinc-500'}`} />
         <div className="pl-3"><SlugCell row={row} /></div>
       </td>
+      <td className="w-[230px] border-r border-white/5 px-3 py-2 align-top"><CreditList lines={creditLines(row, CREDIT_SPEC)} team={team} /></td>
       <td className="w-[320px] border-r border-white/5 px-3 py-2 align-top"><ScriptCell row={row} stage={stage} team={team} /></td>
       <td className="w-[200px] px-3 py-2 align-top"><RowActions row={row} actor={actor} photoTemplates={photoTemplates} onRun={onRun} /></td>
     </tr>
@@ -116,6 +112,7 @@ function WriterRowCard({ row, actor, team, photoTemplates, onOpen, onRun }) {
     <div onClick={() => onOpen && onOpen(row.id)} className="cursor-pointer space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
       <SlugCell row={row} />
       <StageCell row={row} stage={stage} />
+      <CreditList lines={creditLines(row, CREDIT_SPEC)} team={team} />
       <ScriptCell row={row} stage={stage} team={team} />
       <RowActions row={row} actor={actor} photoTemplates={photoTemplates} onRun={onRun} />
     </div>
@@ -179,11 +176,12 @@ export function WritersPage({ rows = [], loading = false, actor, team = [], phot
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel md:block">
-            <table className="w-full min-w-[900px] table-fixed text-left text-[13px]">
+            <table className="w-full min-w-[1130px] table-fixed text-left text-[13px]">
               <thead>
                 <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500">
                   <th className="w-[190px] px-3 py-2 font-medium">{c.stage}</th>
                   <th className="min-w-[260px] px-3 py-2 font-medium">{c.slug}</th>
+                  <th className="w-[230px] px-3 py-2 font-medium">{c.credit}</th>
                   <th className="w-[320px] px-3 py-2 font-medium">{c.script}</th>
                   <th className="w-[200px] px-3 py-2 font-medium">{c.action}</th>
                 </tr>

@@ -98,7 +98,7 @@ export const PRODUCTION_LABELS = {
     followup: { title: 'Files follow-up', subtitle: 'Shot before this time range, files still to come' },
     report: { title: 'Daily Production Report', open: 'Show report', close: 'Hide report' },
     stats: { toShoot: 'To shoot', shootingNow: 'Shooting now', shot: 'Shot in this range', followup: 'Files to follow up' },
-    cols: { no: 'No.', time: 'Time', shoot: 'Shoot', type: 'Type', crew: 'Crew', steps: 'Steps', files: 'Files', productionManager: 'Production Manager', producer: 'Producer', writer: 'Writer', presenter: 'Presenter' },
+    cols: { no: 'No.', time: 'Time', shoot: 'Shoot', type: 'Type', crew: 'Credit', credit: 'Credit', steps: 'Steps', files: 'Files', productionManager: 'Production Manager', producer: 'Producer', writer: 'Writer', presenter: 'Presenter' },
     addEntry: 'Add shoot entry',
     makeContent: 'Make content',
     contentMade: 'Content made',
@@ -177,7 +177,7 @@ export const WRITERS_LABELS = {
   noTime: 'No publish time',
   stages: { all: 'All', returned: 'Returned', draft: 'Draft', waiting: 'Waiting for approval', approved: 'Approved' },
   stageChip: { returned: 'Returned', draft: 'Draft', waiting: 'Waiting for approval', approved: 'Approved' },
-  cols: { stage: 'Stage / Publish time', slug: 'Slug Name', script: 'Script', action: 'Action' },
+  cols: { stage: 'Stage / Publish time', slug: 'Slug Name', credit: 'Credit', script: 'Script', action: 'Action' },
   words: 'words',
   savedAt: 'Saved',
   noScript: 'No script yet',
@@ -200,7 +200,7 @@ export const POST_LABELS = {
   noTime: 'No publish time',
   late: 'Publish time passed',
   filesReceivedBtn: 'Files received',
-  cols: { publish: 'Publish time / Status', slug: 'Slug Name', credits: 'Credits', action: 'Action' },
+  cols: { publish: 'Publish time / Status', slug: 'Slug Name', credits: 'Credit', action: 'Action' },
 };
 export const PUBLISH_NEXT_WINDOW_MS = 2 * 60 * 60 * 1000;
 

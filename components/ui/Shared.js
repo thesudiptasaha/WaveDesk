@@ -47,6 +47,45 @@ export function PersonName({ name, team, hideDesignation }) {
   );
 }
 
+/* Round photos side by side, as many as `max` and then "+N". Example: 5 names, max 3 -> three photos and "+2". */
+export function AvatarStack({ names, team, size = 'h-9 w-9', text = 'text-[13px]', max = 3 }) {
+  const list = names || [];
+  const shown = list.slice(0, max);
+  const more = list.length - shown.length;
+  return (
+    <span className="inline-flex items-center" title={list.join(', ')}>
+      {shown.map((n, i) => (
+        <span key={n} className={i === 0 ? '' : '-ml-2'}>
+          <Avatar member={(team || []).find((m) => m.full_name === n)} name={n} size={`${size} ring-2 ring-[#0b0b0d]`} text={text} />
+        </span>
+      ))}
+      {more > 0 ? <span className={`${size} ${text} -ml-2 flex shrink-0 items-center justify-center rounded-full bg-white/[0.14] font-semibold text-zinc-100 ring-2 ring-[#0b0b0d]`}>+{more}</span> : null}
+    </span>
+  );
+}
+
+/* ONE Credit column: for each line a small role label and the people with their photo (once) and name.
+   lines come from creditLines() in lib/credits.js. A required line without a name shows "Unassigned". */
+export function CreditList({ lines, team, labelWidth = 'w-[84px]' }) {
+  if (!lines || lines.length === 0) return <span className="text-zinc-600">—</span>;
+  return (
+    <div className="flex flex-col gap-1.5">
+      {lines.map((l) => (
+        <div key={l.label} className="flex items-start gap-2">
+          <span className={`${labelWidth} shrink-0 pt-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500`}>{l.label}</span>
+          <div className="flex min-w-0 flex-col gap-1">
+            {l.names.length === 0 ? (
+              <span className="text-[11.5px] italic text-zinc-600">Unassigned</span>
+            ) : (
+              l.names.map((n) => <PersonName key={n} name={n} team={team} hideDesignation />)
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Field({ label, locked = false, lockMessage, hint, children, className = '' }) {
   return (
     <label className={`block ${className}`}>

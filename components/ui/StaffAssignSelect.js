@@ -1,9 +1,16 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { can, FIELD_PERM, eligibleMembers, presenterMembers, typeConfig, typeHasScript, typeIsCard, isUncutReporter } from '../../lib/core';
-import { Avatar, PersonName } from './Shared';
+import { can, FIELD_PERM, eligibleMembers, presenterMembers, typeConfig, typeHasScript, typeIsCard, isUncutReporter, canAssignProductionCrew } from '../../lib/core';
+import { creditNames } from '../../lib/credits';
+import { Avatar, AvatarStack, PersonName } from './Shared';
 import { PersonPicker } from './PersonPicker';
+
+/* Who may change a slot of the Rundown. The voice artist is a crew slot (same rule as in the content drawer); the others use their permission.
+   Examples: ('voice_over_artist', a producer) -> true; ('presenter_name', someone without Assign Presenter) -> false */
+function canEditSlot(actor, field, r) {
+  return field === 'voice_over_artist' ? canAssignProductionCrew(actor, r) : can(actor, FIELD_PERM[field]);
+}
 
 export function StaffAssignSelect({ value, names, placeholder, onChange, team, title }) {
   const [open, setOpen] = useState(false);
@@ -53,11 +60,12 @@ function StaffTileItem({ field, label, colLabel, names, r, team, actor, patchRow
   const val = r[field];
   const isAssigned = !!val;
   const isSelf = val === actor?.full_name;
-  const okPerm = can(actor, FIELD_PERM[field]);
+  const okPerm = canEditSlot(actor, field, r);
   const canSelf = isEditor && isUncutReporterUser && (!isAssigned || isSelf);
   const isEditable = actorCan && (okPerm || canSelf || (field === 'multimedia_journalist' && actorCan));
   const member = val ? (team || []).find((m) => m.full_name === val) : null;
-  const nickname = (member && member.nickname) || val;
+  const valNames = creditNames(val);
+  const nickname = valNames.length > 1 ? valNames.map((n) => ((team || []).find((m) => m.full_name === n) || {}).nickname || n).join(', ') : (member && member.nickname) || val;
 
   const tileTitle = val
     ? (member && member.designation ? `${member.full_name} (${member.designation})` : (member ? member.full_name : val))
@@ -86,7 +94,14 @@ function StaffTileItem({ field, label, colLabel, names, r, team, actor, patchRow
       title={tileTitle}
     >
       <div className={`relative ${dense ? 'mb-0.5' : 'mb-1'}`}>
-        {val ? (
+        {val && valNames.length > 1 ? (
+          <AvatarStack
+            names={valNames}
+            team={team}
+            size={dense ? 'h-8 w-8 max-[1439px]:h-7 max-[1439px]:w-7' : 'h-9 w-9'}
+            text={dense ? 'text-[12px] max-[1439px]:text-[11px]' : 'text-[13px]'}
+          />
+        ) : val ? (
           <Avatar
             member={member}
             name={val}
@@ -209,6 +224,13 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
   const presenters = presenterMembers(team).map((m) => m.full_name);
   const editors = eligibleMembers(team, 'role_video_editor').map((m) => m.full_name);
   const journalists = eligibleMembers(team, 'role_multimedia_journalist').map((m) => m.full_name);
+  const voiceArtists = eligibleMembers(team, 'role_voice_over_artist').map((m) => m.full_name);
+  /* In a Package the voice of the video is the voice artist, so the Rundown shows the voice artist's photo in place of the presenter's. */
+  const isPackage = r.content_type === 'PACKAGE';
+  const showsPresenter = isPackage || !typeConfig(r.content_type).hiddenCredits.includes('presenter_name');
+  const voiceOrPresenter = isPackage
+    ? { field: 'voice_over_artist', label: 'Voice Artist', col: 'VOICE ARTIST', names: voiceArtists }
+    : { field: 'presenter_name', label: 'Presenter', col: 'PRESENTER', names: presenters };
 
   const renderLine = (field, label, names, colLabel = null, showEmpty = false) => {
     const isEditor = field === 'video_editor';
@@ -216,7 +238,7 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
     const val = r[field];
     const isAssigned = !!val;
     const isSelf = val === actor?.full_name;
-    const okPerm = can(actor, FIELD_PERM[field]);
+    const okPerm = canEditSlot(actor, field, r);
     const canSelf = isEditor && isUncutReporterUser && (!isAssigned || isSelf);
     const isEditable = actorCan && (okPerm || canSelf || (field === 'multimedia_journalist' && actorCan));
     const effectiveNames = (isEditor && !okPerm && isUncutReporterUser) ? (actor?.full_name ? [actor.full_name] : []) : names;
@@ -235,7 +257,9 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
       );
     } else {
       if (val) {
-        control = <PersonName name={val} team={team} hideDesignation />;
+        control = creditNames(val).length > 1
+          ? <div className="flex flex-col gap-0.5">{creditNames(val).map((n) => <PersonName key={n} name={n} team={team} hideDesignation />)}</div>
+          : <PersonName name={val} team={team} hideDesignation />;
       } else if (colLabel) {
         control = <span className="text-[12px] italic text-zinc-600">Not assigned</span>;
       } else if (showEmpty) {
@@ -266,7 +290,7 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
     return (
       <div className="flex gap-2.5">
         {typeHasScript(r.content_type) ? renderLine('writer', 'Script Writer:', writers, 'SCRIPT WRITER') : null}
-        {!typeConfig(r.content_type).hiddenCredits.includes('presenter_name') ? renderLine('presenter_name', 'Presenter:', presenters, 'PRESENTER') : null}
+        {showsPresenter ? renderLine(voiceOrPresenter.field, `${voiceOrPresenter.label}:`, voiceOrPresenter.names, voiceOrPresenter.col) : null}
         {r.content_type === 'UNCUT' ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists, 'MULTIMEDIA JOURNALIST') : null}
         {!typeConfig(r.content_type).usesVideoEditor ? null : renderLine('video_editor', 'Video Editor:', editors, 'VIDEO EDITOR')}
       </div>
@@ -277,7 +301,7 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
     return (
       <div className="flex flex-col gap-1 text-[11px]">
         {typeHasScript(r.content_type) ? renderLine('writer', 'Script Writer:', writers, null, true) : null}
-        {!typeConfig(r.content_type).hiddenCredits.includes('presenter_name') ? renderLine('presenter_name', 'Presenter:', presenters, null, true) : null}
+        {showsPresenter ? renderLine(voiceOrPresenter.field, `${voiceOrPresenter.label}:`, voiceOrPresenter.names, null, true) : null}
         {r.content_type === 'UNCUT' ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists, null, true) : null}
         {!typeConfig(r.content_type).usesVideoEditor ? null : renderLine('video_editor', 'Video Editor:', editors, null, true)}
       </div>
@@ -301,12 +325,12 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
             dense={dense}
           />
         ) : null}
-        {!typeConfig(r.content_type).hiddenCredits.includes('presenter_name') ? (
+        {showsPresenter ? (
           <StaffTileItem
-            field="presenter_name"
-            label="Presenter"
-            colLabel="PRESENTER"
-            names={presenters}
+            field={voiceOrPresenter.field}
+            label={voiceOrPresenter.label}
+            colLabel={voiceOrPresenter.col}
+            names={voiceOrPresenter.names}
             r={r}
             team={team}
             actor={actor}
@@ -348,7 +372,7 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
   }
 
   const lineWriter = typeHasScript(r.content_type) ? renderLine('writer', 'Script Writer:', writers) : null;
-  const linePresenter = !typeConfig(r.content_type).hiddenCredits.includes('presenter_name') ? renderLine('presenter_name', 'Presenter:', presenters) : null;
+  const linePresenter = showsPresenter ? renderLine(voiceOrPresenter.field, `${voiceOrPresenter.label}:`, voiceOrPresenter.names) : null;
   const lineJournalist = r.content_type === 'UNCUT' ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists) : null;
   const lineEditor = !typeConfig(r.content_type).usesVideoEditor ? null : renderLine('video_editor', 'Video Editor:', editors);
 

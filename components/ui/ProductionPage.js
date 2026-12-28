@@ -31,7 +31,8 @@ import { TabSteps } from './TabSteps';
 import { Teleprompter } from './Teleprompter';
 import { ShootEntryForm } from './ShootEntryForm';
 import { PageReportBox } from './PageReportBox';
-import { btnPrimary, btnGhost, Avatar, PersonName } from './Shared';
+import { btnPrimary, btnGhost, CreditList } from './Shared';
+import { creditLines } from '../../lib/credits';
 
 export function PageHeader({ title, subtitle, backLabel, onBack, right }) {
   return (
@@ -138,15 +139,20 @@ function rangeTitle(range) {
   return range.start === range.end ? dayTitle(range.start) : `${dayTitle(range.start)} – ${dayTitle(range.end)}`;
 }
 
-function PersonCell({ name, team }) {
-  const member = name ? (team || []).find((m) => m.full_name === name) : null;
-  if (!name) return <span className="text-[11.5px] italic text-zinc-600">—</span>;
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] text-zinc-200">
-      <Avatar member={member} name={name} size="h-5 w-5" text="text-[9px]" />
-      <span className="truncate"><PersonName name={name} team={team} hideDesignation /></span>
-    </span>
-  );
+/* The Credit column of the shoot tables: each person with the photo shown once. */
+const SHOOT_CREDIT_SPEC = [
+  { label: 'Prod. Manager', field: 'production_manager' },
+  { label: 'Producer', field: 'producer' },
+  { label: 'Writer', field: 'writer' },
+  { label: 'Presenter', field: 'presenter' },
+];
+const TODO_CREDIT_SPEC = [
+  { label: 'Presenter', field: 'presenter' },
+  { label: 'Camera', field: 'camera_operator' },
+  { label: 'Producer', field: 'producer' },
+];
+function cameraOf(item, team) {
+  return item.source === 'content' ? item.row.camera_operator : (team.find((m) => m.id === item.entry.camera_operator_id) || {}).full_name;
 }
 
 /* The title block of a row: channel, type, id, slug, place. Same for a content and for a shoot entry. */
@@ -450,7 +456,7 @@ export function ProductionPage({
             <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500">
               <th className="w-[150px] px-3 py-2 font-medium">{B.cols.time}</th>
               <th className="px-3 py-2 font-medium">{B.cols.shoot}</th>
-              <th className="w-[190px] px-3 py-2 font-medium">{B.cols.crew}</th>
+              <th className="w-[210px] px-3 py-2 font-medium">{B.cols.crew}</th>
               <th className="w-[330px] px-3 py-2 font-medium">{B.cols.steps}</th>
             </tr>
           </thead>
@@ -484,11 +490,7 @@ export function ProductionPage({
                       <div className="pl-2"><ShootTitle item={item} /></div>
                     </td>
                     <td className="border-r border-white/5 px-3 py-2 align-top">
-                      <div className="flex flex-col gap-1">
-                        <PersonCell name={item.crew.presenter} team={team} />
-                        <PersonCell name={item.source === 'content' ? item.row.camera_operator : (team.find((m) => m.id === item.entry.camera_operator_id) || {}).full_name} team={team} />
-                        <PersonCell name={item.crew.producer} team={team} />
-                      </div>
+                      <CreditList lines={creditLines({ ...item.crew, camera_operator: cameraOf(item, team) }, TODO_CREDIT_SPEC)} team={team} labelWidth="w-[58px]" />
                     </td>
                     <td className="px-3 py-2 align-top" onClick={(e) => e.stopPropagation()}>{stepsFor_(item, item.state)}</td>
                   </tr>
@@ -517,9 +519,8 @@ export function ProductionPage({
             <span>{item.plannedAt ? `${formatDay(item.plannedAt)} ${formatTime(item.plannedAt)}` : 'No time set'}</span>
             {grouped ? <span className="text-zinc-500">· {B.groups[item.group]}</span> : null}
           </div>
-          <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1">
-            <PersonCell name={item.crew.presenter} team={team} />
-            <PersonCell name={item.crew.producer} team={team} />
+          <div className="mb-2">
+            <CreditList lines={creditLines({ ...item.crew, camera_operator: cameraOf(item, team) }, TODO_CREDIT_SPEC)} team={team} labelWidth="w-[58px]" />
           </div>
           <div onClick={(e) => e.stopPropagation()}>{stepsFor_(item, item.state)}</div>
         </div>
@@ -613,17 +614,14 @@ export function ProductionPage({
             ) : (
               <>
                 <div className="hidden overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel md:block">
-                  <table className="w-full min-w-[1180px] table-fixed text-left text-[13px]">
+                  <table className="w-full min-w-[1000px] table-fixed text-left text-[13px]">
                     <thead>
                       <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-zinc-500">
                         <th className="w-[56px] px-3 py-2 font-medium">{B.cols.no}</th>
                         <th className="w-[130px] px-3 py-2 font-medium">{B.cols.time}</th>
                         <th className="w-[120px] px-3 py-2 font-medium">{B.cols.type}</th>
                         <th className="px-3 py-2 font-medium">{B.cols.shoot}</th>
-                        <th className="w-[130px] px-3 py-2 font-medium">{B.cols.productionManager}</th>
-                        <th className="w-[130px] px-3 py-2 font-medium">{B.cols.producer}</th>
-                        <th className="w-[130px] px-3 py-2 font-medium">{B.cols.writer}</th>
-                        <th className="w-[130px] px-3 py-2 font-medium">{B.cols.presenter}</th>
+                        <th className="w-[250px] px-3 py-2 font-medium">{B.cols.credit}</th>
                         <th className="w-[170px] px-3 py-2 font-medium">{B.cols.files}</th>
                       </tr>
                     </thead>
@@ -639,10 +637,7 @@ export function ProductionPage({
                             {item.source === 'content' ? <TypeBadge type={item.typeLabel} /> : <span className="rounded-md bg-fuchsia-500/20 px-1.5 py-0.5 text-[11px] font-bold text-fuchsia-300">{item.typeLabel}</span>}
                           </td>
                           <td className="border-r border-white/5 px-3 py-2 align-top"><ShootTitle item={item} /></td>
-                          <td className="border-r border-white/5 px-3 py-2 align-top"><PersonCell name={item.crew.production_manager} team={team} /></td>
-                          <td className="border-r border-white/5 px-3 py-2 align-top"><PersonCell name={item.crew.producer} team={team} /></td>
-                          <td className="border-r border-white/5 px-3 py-2 align-top"><PersonCell name={item.crew.writer} team={team} /></td>
-                          <td className="border-r border-white/5 px-3 py-2 align-top"><PersonCell name={item.crew.presenter} team={team} /></td>
+                          <td className="border-r border-white/5 px-3 py-2 align-top"><CreditList lines={creditLines(item.crew, SHOOT_CREDIT_SPEC)} team={team} labelWidth="w-[78px]" /></td>
                           <td className="px-3 py-2 align-top" onClick={(e) => e.stopPropagation()}>
                             <div className="flex flex-col items-start gap-1.5">
                               <StateChip state={item.state} />
@@ -670,12 +665,7 @@ export function ProductionPage({
                         </div>
                         <StateChip state={item.state} />
                       </div>
-                      <div className="mb-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[11.5px]">
-                        <div><span className="text-zinc-500">{B.cols.productionManager}: </span><PersonCell name={item.crew.production_manager} team={team} /></div>
-                        <div><span className="text-zinc-500">{B.cols.producer}: </span><PersonCell name={item.crew.producer} team={team} /></div>
-                        <div><span className="text-zinc-500">{B.cols.writer}: </span><PersonCell name={item.crew.writer} team={team} /></div>
-                        <div><span className="text-zinc-500">{B.cols.presenter}: </span><PersonCell name={item.crew.presenter} team={team} /></div>
-                      </div>
+                      <div className="mb-1"><CreditList lines={creditLines(item.crew, SHOOT_CREDIT_SPEC)} team={team} labelWidth="w-[78px]" /></div>
                       {item.source === 'entry' ? <div onClick={(e) => e.stopPropagation()}>{stepsFor_(item, 'shot')}</div> : null}
                     </div>
                   ))}
