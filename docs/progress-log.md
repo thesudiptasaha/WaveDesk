@@ -8,7 +8,7 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 ## 28 Dec 2026 - N215 MASTER CORRECTION step 6: studio locations list (branch master-correction)
 - Setup > Locations: the Owner and Managers keep the list of shoot places.
 - The shoot Location field in the side drawer becomes a picker: the list plus "Other..." (free text). Old free-text places keep working.
-- SQL: `sql/2026-12-28_studio_locations.sql` (new table `studio_locations`). Not run yet.
+- SQL: `sql/2026-12-28_studio_locations.sql` (new table `studio_locations`). Already run live (2026-12-28).
 - Details: `docs/notes/studio-locations-decisions-2026-12-28.md`.
 
 ## 28 Dec 2026 - N214 MASTER CORRECTION step 5: Notice and Directory pages, Digital Asset Directory (branch master-correction)

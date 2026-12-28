@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-28)
 -- N215: Studio locations list (Setup page > Locations tab)
 -- Run once in the Supabase SQL Editor (one transaction).
 -- 1. Table studio_locations: the places where the station shoots (Studio 1, Studio 2, Outdoor ...). Shoot location pickers show this list plus "Other".
