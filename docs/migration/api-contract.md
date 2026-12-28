@@ -67,6 +67,7 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | work_report (RPC) | rpc `{p_from,p_to}` | `GET /reports/work?from=&to=` | M, Producer, Production Manager |
 | work_report_production (RPC) | rpc `{p_from,p_to}` | `GET /reports/work/production?from=&to=` | M, Producer, Production Manager |
 | work_report_publishing (RPC) | rpc `{p_from,p_to}` | `GET /reports/work/publishing?from=&to=` | M, Producer, Production Manager |
+| work_report_daily_shots (RPC, N221) | rpc `{p_from,p_to}` | `GET /reports/work/daily-shots?from=&to=` | M, Producer, Production Manager |
 | production_report (RPC) | rpc | `GET /reports/production?from=&to=` | M, Producer, Production Manager, Camera Operator (N203) |
 | storage: avatars (public bucket) | upload / public URL of own picture | `PUT /me/avatar` → URL | self |
 | storage: documents (public bucket today, insert/update/delete policies for signed-in users) | upload / public URL (services/storageService.js) | `POST /files` (multipart) , `GET /files/{id}/url` | members of the org |

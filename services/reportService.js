@@ -20,3 +20,10 @@ export async function fetchWorkReportPublishing(fromIso, toIso) {
   const { data, error } = await supabase.rpc('work_report_publishing', { p_from: fromIso, p_to: toIso });
   return { data: data || [], error };
 }
+
+/* N221: the Daily Summary needs the shoots / recordings / lives that FINISHED in the range (sql/2026-12-28_daily_summary.sql). */
+export async function fetchWorkReportDailyShots(fromIso, toIso) {
+  if (!supabase) return { data: [], error: new Error('Not connected to the database') };
+  const { data, error } = await supabase.rpc('work_report_daily_shots', { p_from: fromIso, p_to: toIso });
+  return { data: data || [], error };
+}

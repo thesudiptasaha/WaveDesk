@@ -16,7 +16,8 @@ import {
   buildPublishingWorkReport,
   dayKey,
 } from '../../lib/workReport';
-import { fetchWorkReport, fetchWorkReportProduction, fetchWorkReportPublishing } from '../../services/reportService';
+import { fetchWorkReport, fetchWorkReportProduction, fetchWorkReportPublishing, fetchWorkReportDailyShots } from '../../services/reportService';
+import { buildDailySummary } from '../../lib/dailySummary';
 import { WORK_REPORT_LABELS as L, PLATFORMS } from '../../utils/constants';
 import { channelLogoSrc } from '../../utils/channelLogo';
 import { waitForPrintImages } from './ScriptPrint';
@@ -25,8 +26,8 @@ import { btnPrimary } from './Shared';
 import { PageHeader, FilterChip } from './ProductionPage';
 import { TYPE_LABEL, reportTypesIn, filterByTypes, typesText as pickedTypesText } from '../../lib/reportTypes';
 
-const KIND_TITLE = { writers: 'Writers Report', editors: 'Video Editors Report', production: 'Production Report', publishing: 'Publishing Report' };
-const ALL_KINDS = ['writers', 'editors', 'production', 'publishing'];
+const KIND_TITLE = { writers: 'Writers Report', editors: 'Video Editors Report', production: 'Production Report', publishing: 'Publishing Report', daily: 'Daily Summary' };
+const ALL_KINDS = ['writers', 'editors', 'production', 'publishing', 'daily'];
 
 /* Platform id -> name. Examples: 'youtube' -> 'YouTube'; 'unknown' -> 'unknown' */
 function platformName(id) {
@@ -251,7 +252,119 @@ function PublishingDoc({ report, start, end, now, typesText }) {
 }
 
 /* The paper. Used for the on-screen preview and for printing (same markup, so they always match). */
+/* N221: the Daily Summary paper: four tables on one A4 page (scripts submitted, shoots / recordings, videos edited, published). */
+function PeopleTypeTable({ block, nameHead }) {
+  const keys = block.typeKeys;
+  return (
+    <table className="wr-table">
+      <thead>
+        <tr>
+          <th>{nameHead}</th>
+          <th className="wr-num">Total</th>
+          {keys.map((k) => (
+            <th key={k} className="wr-num">{TYPE_LABEL[k] || k}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {block.people.map((p) => (
+          <tr key={p.name}>
+            <td>{p.name}</td>
+            <td className="wr-num">{p.total}</td>
+            {keys.map((k) => (
+              <td key={k} className="wr-num">{p.types[k] || '—'}</td>
+            ))}
+          </tr>
+        ))}
+        <tr className="wr-sum">
+          <td>All content</td>
+          <td className="wr-num">{block.total}</td>
+          {keys.map((k) => (
+            <td key={k} className="wr-num">{block.types[k]}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function DailyDoc({ report, start, end, now }) {
+  const { scripts, shots, edits, published } = report;
+  return (
+    <div className="wr-doc">
+      <DocHead title={KIND_TITLE.daily} start={start} end={end} now={now} />
+
+      <h2 className="wr-h2">1. Scripts submitted <span className="wr-small">· {scripts.total}</span></h2>
+      {scripts.total > 0 ? <PeopleTypeTable block={scripts} nameHead="Writer" /> : <p className="wr-small">No script was submitted.</p>}
+
+      <h2 className="wr-h2">2. Shot and recorded <span className="wr-small">· {shots.videoTotal} video, {shots.audio} audio</span></h2>
+      <table className="wr-table">
+        <thead>
+          <tr>
+            <th>Content type</th>
+            <th>What counted</th>
+            <th className="wr-num">Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shots.video.map((x) => (
+            <tr key={x.key}>
+              <td>{TYPE_LABEL[x.key] || x.key}</td>
+              <td>{x.key === 'LIVE' ? 'Live finished' : 'Video shot'}</td>
+              <td className="wr-num">{x.count}</td>
+            </tr>
+          ))}
+          <tr className="wr-sum">
+            <td>Video total</td>
+            <td />
+            <td className="wr-num">{shots.videoTotal}</td>
+          </tr>
+          <tr>
+            <td>Package</td>
+            <td>Audio recorded</td>
+            <td className="wr-num">{shots.audio}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 className="wr-h2">3. Videos edited <span className="wr-small">· {edits.total}</span></h2>
+      {edits.total > 0 ? <PeopleTypeTable block={edits} nameHead="Video editor" /> : <p className="wr-small">No video was sent to review.</p>}
+
+      <h2 className="wr-h2">4. Published <span className="wr-small">· {published.total}</span></h2>
+      {published.total > 0 ? (
+        <table className="wr-table">
+          <thead>
+            <tr>
+              <th>Content type</th>
+              <th className="wr-num">Published</th>
+            </tr>
+          </thead>
+          <tbody>
+            {published.typeKeys.map((k) => (
+              <tr key={k}>
+                <td>{TYPE_LABEL[k] || k}</td>
+                <td className="wr-num">{published.types[k]}</td>
+              </tr>
+            ))}
+            <tr className="wr-sum">
+              <td>Total</td>
+              <td className="wr-num">{published.total}</td>
+            </tr>
+          </tbody>
+        </table>
+      ) : (
+        <p className="wr-small">Nothing was published.</p>
+      )}
+
+      <p className="wr-small">
+        Scripts: the day a script was first submitted. Shot: the day Finish Shoot was pressed (Live: Finish Live; Package: Finish Recording, audio). Edited: the day the editor sent the video to review. Published: the publish day.
+      </p>
+    </div>
+  );
+}
+
 export function WorkReportDocument({ kind, report, start, end, now, typesText = '' }) {
+  if (kind === 'daily') return <DailyDoc report={report} start={start} end={end} now={now} />;
   if (kind === 'production') return <ProductionDoc report={report} start={start} end={end} now={now} typesText={typesText} />;
   if (kind === 'publishing') return <PublishingDoc report={report} start={start} end={end} now={now} typesText={typesText} />;
   const logo = channelLogoSrc('The Wave');
@@ -407,7 +520,7 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
   const range = useMemo(() => (preset === 'custom' ? custom : presetRange(preset, today, addDaysYmd)), [preset, custom, today]);
   const rangeOk = range.start && range.end && range.start <= range.end;
   /* writers and editors share one database call; production and publishing have their own */
-  const group = kind === 'production' ? 'production' : kind === 'publishing' ? 'publishing' : 'work';
+  const group = kind === 'production' ? 'production' : kind === 'publishing' ? 'publishing' : kind === 'daily' ? 'daily' : 'work';
 
   useEffect(() => {
     if (!rangeOk) return undefined;
@@ -415,7 +528,13 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
     setLoading(true);
     setError('');
     const b = reportRangeBounds(range.start, range.end, addDaysYmd);
-    const load = group === 'production' ? fetchWorkReportProduction : group === 'publishing' ? fetchWorkReportPublishing : fetchWorkReport;
+    /* the Daily Summary reads three sources and tags each row with where it came from */
+    const loadDaily = (from, to) =>
+      Promise.all([fetchWorkReport(from, to), fetchWorkReportDailyShots(from, to), fetchWorkReportPublishing(from, to)]).then(([w, s, p]) => ({
+        data: [...w.data.map((r) => ({ ...r, _src: 'work' })), ...s.data.map((r) => ({ ...r, _src: 'shot' })), ...p.data.map((r) => ({ ...r, _src: 'pub' }))],
+        error: w.error || s.error || p.error,
+      }));
+    const load = group === 'daily' ? loadDaily : group === 'production' ? fetchWorkReportProduction : group === 'publishing' ? fetchWorkReportPublishing : fetchWorkReport;
     load(b.from, b.to).then(({ data, error: err }) => {
       if (cancelled) return;
       if (err) {
@@ -442,6 +561,7 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
   const typesText = pickedTypesText(pickedTypes);
   const people = useMemo(() => (group === 'work' ? reportPeople(shownRows, kind) : []), [shownRows, kind, group]);
   const report = useMemo(() => {
+    if (group === 'daily') return buildDailySummary(shownRows);
     if (group === 'production') return buildProductionWorkReport(shownRows);
     if (group === 'publishing') return buildPublishingWorkReport(shownRows);
     return buildWorkReport(shownRows, kind, picked);
@@ -474,7 +594,7 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
     };
   }, [printing]);
 
-  const hasData = group === 'work' ? report.people.length > 0 : report.days.length > 0;
+  const hasData = group === 'daily' ? !report.empty : group === 'work' ? report.people.length > 0 : report.days.length > 0;
 
   return (
     <div className="space-y-5">
@@ -533,7 +653,7 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
         ) : null}
       </div>
 
-      {typeChoices.length > 1 ? (
+      {typeChoices.length > 1 && group !== 'daily' ? (
         <div className="flex flex-wrap items-center gap-2">
           <FilterChip active={pickedTypes.length === 0} label="All types" count={typeChoices.length} onClick={() => setPickedTypes([])} />
           {typeChoices.map((t) => (

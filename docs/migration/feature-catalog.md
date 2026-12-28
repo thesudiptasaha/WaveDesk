@@ -33,6 +33,7 @@ EXPLAINER, LIVE, RECORDED LIVE, SOT, PACKAGE (= STORY), SHOW, PODCAST (N181–N1
 
 ## Features by area
 
+* **Daily Summary report** (N221): Reports page, one paper with 4 tables (scripts, shot/recorded, edited, published) for a day or range; `lib/dailySummary.js`; RPC `work_report_daily_shots`.
 * **Package shoot and report type picker** (N219): Package has Start/Finish Shoot and shows on the Production page and report; every work report has a content-type chip picker (`lib/reportTypes.js`).
 * **Rundown type tabs** (N197): All, Explainer, Live, Package, Short (UNCUT + SOT + short clips due), Show / Podcast, Photo Card, with counts; `lib/rundownTabs.js`.
 * **Notices in the sidebar** (N198): item under Rundown with a red unread count; the header button shows only when the sidebar is off.
