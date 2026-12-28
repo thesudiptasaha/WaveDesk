@@ -1,7 +1,8 @@
 'use client';
 
 import { PresenterChips } from './PresenterChips';
-import { SCREEN_NAME_LABELS } from '../../utils/constants';
+import { SCREEN_NAME_LABELS, LOCATION_LABELS } from '../../utils/constants';
+import { locationChoice, OTHER_LOCATION } from '../../lib/locations';
 import { useState, useEffect, useRef, useCallback, useMemo, useContext } from 'react';
 import { Icon, LockIcon } from './Icons';
 import { copyText, safeHttpUrl } from '../../utils/helpers';
@@ -1078,7 +1079,7 @@ function ShootDateTimeInput({ label, value, disabled, lockMessage, onCommit }) {
   );
 }
 
-function ShootCard({ row, actor, patch, locationOptions = [] }) {
+function ShootCard({ row, actor, patch, locationOptions = [], locationListed = false }) {
   const canEdit = canEditShootTimes(actor, row);
   const lockMsg = row?.content_type === 'UNCUT'
     ? 'Only the Multimedia Journalist, Camera Operator, Producer, Production Manager or a Manager can change shoot times'
@@ -1087,6 +1088,11 @@ function ShootCard({ row, actor, patch, locationOptions = [] }) {
   const planLockMsg = 'Only a Manager, Producer or Production Manager can set the planned shoot time';
   const durationText = formatShootDuration(row.shoot_started_at, row.shoot_finished_at);
   const showDuration = !row.shoot_started_at || !!durationText;
+
+  /* N215: when Setup has a locations list the picker is that list plus "Other"; otherwise the old free text with suggestions. */
+  const picked = locationChoice(row.shoot_location, locationOptions);
+  const [otherOpen, setOtherOpen] = useState(false);
+  const showOther = locationListed && (otherOpen || picked.choice === OTHER_LOCATION);
 
   const handleCommitLocation = (val) => {
     const trimmed = (val || '').trim();
@@ -1149,19 +1155,45 @@ function ShootCard({ row, actor, patch, locationOptions = [] }) {
 
         <div className="space-y-1.5">
           <Field label="Location" locked={!canEdit} lockMessage={lockMsg}>
-            <BlurInput
-              list={`shoot-location-${row.id}`}
-              maxLength={120}
-              value={row.shoot_location}
-              disabled={!canEdit}
-              onCommit={handleCommitLocation}
-              placeholder="Where was this shot? e.g. Mirpur Stadium, Studio 2"
-            />
-            <datalist id={`shoot-location-${row.id}`}>
-              {(locationOptions || []).map((loc) => (
-                <option key={loc} value={loc} />
-              ))}
-            </datalist>
+            {locationListed ? (
+              <div className="space-y-2">
+                <SelectBox
+                  value={showOther ? OTHER_LOCATION : picked.choice}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    if (v === OTHER_LOCATION) { setOtherOpen(true); return; }
+                    setOtherOpen(false);
+                    patch({ shoot_location: v });
+                  }}
+                  options={[{ value: '', label: LOCATION_LABELS.pick }, ...locationOptions.map((n) => ({ value: n, label: n })), { value: OTHER_LOCATION, label: LOCATION_LABELS.other }]}
+                />
+                {showOther ? (
+                  <BlurInput
+                    maxLength={120}
+                    value={picked.other}
+                    disabled={!canEdit}
+                    onCommit={handleCommitLocation}
+                    placeholder={LOCATION_LABELS.otherPlaceholder}
+                  />
+                ) : null}
+              </div>
+            ) : (
+              <>
+                <BlurInput
+                  list={`shoot-location-${row.id}`}
+                  maxLength={120}
+                  value={row.shoot_location}
+                  disabled={!canEdit}
+                  onCommit={handleCommitLocation}
+                  placeholder="Where was this shot? e.g. Mirpur Stadium, Studio 2"
+                />
+                <datalist id={`shoot-location-${row.id}`}>
+                  {(locationOptions || []).map((loc) => (
+                    <option key={loc} value={loc} />
+                  ))}
+                </datalist>
+              </>
+            )}
           </Field>
           {row?.content_type === 'UNCUT' && !row.shoot_location?.trim() && canEdit ? (
             <p className="text-[12px] text-amber-400">Location not set</p>
@@ -1506,14 +1538,14 @@ const PRODUCTION_CREDIT_ROWS = [
 ];
 
 /* Order: the steps row (drawn by the Drawer above this), the main credits, then what the crew needs for the work. */
-function ProductionTab({ row, actor, team, patch, locationOptions }) {
+function ProductionTab({ row, actor, team, patch, locationOptions, locationListed }) {
   return (
     <div className="space-y-4">
       <CreditsPanel title="Main credits" rows={PRODUCTION_CREDIT_ROWS} row={row} actor={actor} team={team} patch={patch} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <div className="space-y-4">
           {row.content_type === 'PODCAST' ? <CrewNoticeCard row={row} actor={actor} team={team} patch={patch} /> : null}
-          <ShootCard row={row} actor={actor} patch={patch} locationOptions={locationOptions} />
+          <ShootCard row={row} actor={actor} patch={patch} locationOptions={locationOptions} locationListed={locationListed} />
         </div>
         <FilesDeliveredCard row={row} actor={actor} patch={patch} />
       </div>
@@ -3730,7 +3762,7 @@ function PublishCheckBanner({ row, actor, onAnswer }) {
   return null;
 }
 
-function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, onPatch, onRun, onDelete, onAddPlatform, advertisers = [], ads = [], onAddAd, onUpdateAd, onDeleteAd, onPublishCheck, onTakeOverPublisher, locationOptions = [], photoTemplates = [], fetchScriptMeta }) {
+function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, onPatch, onRun, onDelete, onAddPlatform, advertisers = [], ads = [], onAddAd, onUpdateAd, onDeleteAd, onPublishCheck, onTakeOverPublisher, locationOptions = [], locationListed = false, photoTemplates = [], fetchScriptMeta }) {
   const bookings = useContentBookings(row?.id);
   const savedScriptStats = scriptStats(row.script);
   const isCard = typeIsCard(row.content_type);
@@ -4029,7 +4061,7 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
                 )
               ) : null}
               {currentTab === 'production' && !isCard ? (
-                  <ProductionTab row={row} actor={actor} team={team} patch={patch} locationOptions={locationOptions} />
+                  <ProductionTab row={row} actor={actor} team={team} patch={patch} locationOptions={locationOptions} locationListed={locationListed} />
               ) : null}
               {currentTab === 'postproduction' && !isCard ? <PostProductionTab row={row} actor={actor} team={team} patch={patch} /> : null}
               {currentTab === 'packaging' ? (

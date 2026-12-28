@@ -306,11 +306,25 @@ export const PODCAST_LABELS = {
   readOnly: 'Only the Owner, Managers and Producers can change this list.',
 };
 
+/* Labels for the studio locations list in Setup and the shoot location picker (N215, screen text is English). */
+export const LOCATION_LABELS = {
+  existing: 'Studio locations',
+  none: 'No locations yet. Add the places where you shoot.',
+  hint: 'The shoot location picker shows this list and "Other". Removing a place here does not change any content that already uses it.',
+  addPlaceholder: 'Studio 1, Studio 2, Outdoor ...',
+  add: 'Add location',
+  remove: 'Remove',
+  readOnly: 'Only the Owner and Managers can change this list.',
+  pick: 'Choose a place',
+  other: 'Other...',
+  otherPlaceholder: 'Write the place, e.g. Mirpur Stadium',
+};
+
 export const SETUP_LABELS = {
   title: 'Setup',
-  subtitle: 'Channels, templates, shows, platforms, sponsors and people, set up in one place.',
+  subtitle: 'Channels, templates, shows, platforms, locations, sponsors and people, set up in one place.',
   backToRundown: 'Rundown',
-  tabs: { channels: 'Channels', templates: 'Templates', shows: 'Shows', platforms: 'Platforms', sponsors: 'Sponsors', team: 'Team & permissions', external: 'External people' },
+  tabs: { channels: 'Channels', templates: 'Templates', shows: 'Shows', platforms: 'Platforms', locations: 'Locations', sponsors: 'Sponsors', team: 'Team & permissions', external: 'External people' },
   existingChannels: 'Existing channels',
   noChannels: 'No channels yet.',
 };

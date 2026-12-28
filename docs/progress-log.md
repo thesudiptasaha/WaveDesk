@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N215 MASTER CORRECTION step 6: studio locations list (branch master-correction)
+- Setup > Locations: the Owner and Managers keep the list of shoot places.
+- The shoot Location field in the side drawer becomes a picker: the list plus "Other..." (free text). Old free-text places keep working.
+- SQL: `sql/2026-12-28_studio_locations.sql` (new table `studio_locations`). Not run yet.
+- Details: `docs/notes/studio-locations-decisions-2026-12-28.md`.
+
 ## 28 Dec 2026 - N214 MASTER CORRECTION step 5: Notice and Directory pages, Digital Asset Directory (branch master-correction)
 - Notices and Directory are pages now, not floating windows.
 - Directory > Digital Assets: the Owner and Managers write where graphics assets, archive footage, software repositories and other shared files are kept (folder path or link). Everybody on the staff reads and copies it.

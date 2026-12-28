@@ -26,6 +26,8 @@ import { WritersPage } from '../components/ui/WritersPage';
 import { PhoneCard, PhoneRow, ShortNote } from '../components/ui/RundownCards';
 import TodayPanel from '../components/ui/TodayPanel';
 import { fetchNotices, createNotice, deleteNotice } from '../services/noticeService';
+import { fetchLocations, createLocation, deleteLocation } from '../services/locationService';
+import { locationNames } from '../lib/locations';
 import { fetchProductionRows, fetchPublishRows, fetchPostRows, fetchWriterRows, takeOverPublisher, fetchContentById } from '../services/contentService';
 
 import {
@@ -666,6 +668,7 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [contentAds, setContentAds] = useState([]);
   const [photoTemplates, setPhotoTemplates] = useState([]);
   const [podcasts, setPodcasts] = useState([]);
+  const [studioLocations, setStudioLocations] = useState([]);
   const [rows, setRows] = useState([]);
   const [actorId, setActorId] = useState(null);
   const [range, setRange] = useState({ start: today, end: today });
@@ -944,6 +947,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       setContentAds([]);
       setPhotoTemplates([]);
       setPodcasts([]);
+      setStudioLocations([]);
       setRows(d.rows);
       setActorId(d.team[0].id);
       setBoot({ phase: 'ready', message: '' });
@@ -974,7 +978,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       return;
     }
     const o = orgs[0];
-    const [t, c, p, adv, adsRes, ptRes, pcRes] = await Promise.all([
+    const [t, c, p, adv, adsRes, ptRes, pcRes, locRes] = await Promise.all([
       supabase.from('team_members').select('*').eq('organization_id', o.id).order('created_at', { ascending: true }),
       supabase.from('channels').select('name').or(`organization_id.eq.${o.id},organization_id.is.null`),
       supabase.from('platforms').select('*').or(`organization_id.eq.${o.id},organization_id.is.null`),
@@ -982,6 +986,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       fetchAllPages(() => supabase.from('content_ads').select('*').eq('organization_id', o.id).order('created_at', { ascending: true })),
       supabase.from('photo_card_templates').select('*').eq('organization_id', o.id).order('channel', { ascending: true }).order('number', { ascending: true }),
       isFeatureEnabled('podcast_series') ? fetchPodcasts(o.id) : Promise.resolve({ data: [], error: null }),
+      fetchLocations(),
     ]);
     if (t.error) {
       setBoot({ phase: 'error', message: `${errText(t.error)} — did you run the SQL migration in Supabase?` });
@@ -996,6 +1001,7 @@ function NewsroomApp({ authUser, onSignOut }) {
     setContentAds(adsRes?.error ? [] : (adsRes?.data || []));
     setPhotoTemplates(ptRes?.error ? [] : (ptRes?.data || []));
     setPodcasts(pcRes?.error ? [] : (pcRes?.data || []));
+    setStudioLocations(locRes?.error ? [] : (locRes?.data || []));
         const owner = members.find((m) => m.role === 'owner') || members[0];
     const auth = authRef.current;
     if (auth.id) {
@@ -2202,6 +2208,27 @@ function NewsroomApp({ authUser, onSignOut }) {
     return true;
   };
 
+  /* Studio locations (N215). Return '' when done, otherwise the message to show under the box. */
+  const addLocation = async (name) => {
+    if (!isManager(actor)) return 'Only the Owner and Managers can change this list';
+    if (!supabase) {
+      setStudioLocations((list) => [...list, { id: `demo-loc-${Date.now()}`, name }]);
+      return '';
+    }
+    const { data, error } = await createLocation(name);
+    if (error) return `Could not add location: ${errText(error)}`;
+    setStudioLocations((list) => [...list, data]);
+    return '';
+  };
+  const removeLocation = async (loc) => {
+    if (!isManager(actor)) { notify('Only the Owner and Managers can change this list', 'error'); return; }
+    if (supabase) {
+      const { error } = await deleteLocation(loc.id);
+      if (error) { notify(`Could not remove location: ${errText(error)}`, 'error'); return; }
+    }
+    setStudioLocations((list) => list.filter((x) => x.id !== loc.id));
+  };
+
   const addPlatform = async ({ name, code }) => {
     if (!isManager(actor)) {
       notify('Only the Owner and Managers can add platforms', 'error');
@@ -3156,6 +3183,9 @@ function NewsroomApp({ authUser, onSignOut }) {
   }, [publishCheckFor, rows, drawerExtraRow, productionRows, publishRows, postRows, writerRows]);
 
   const locationOptions = useMemo(() => {
+    /* The Setup list first. Old free-text places are only suggestions while the list is empty. */
+    const listed = locationNames(studioLocations);
+    if (listed.length > 0) return listed;
     const map = new Map();
     for (const r of rows) {
       const loc = (r.shoot_location || '').trim();
@@ -3166,7 +3196,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       }
     }
     return Array.from(map.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-  }, [rows]);
+  }, [rows, studioLocations]);
 
   /* ---------------- export ---------------- */
   const exportXlsx = async () => {
@@ -3605,13 +3635,14 @@ function NewsroomApp({ authUser, onSignOut }) {
             org={org}
             channels={channels}
             platforms={platforms}
+            locations={studioLocations}
             advertisers={advertisers}
             photoTemplates={photoTemplates}
             podcasts={podcasts}
             team={team}
             staffTeam={staffTeam}
             canEditPodcasts={canManagePodcasts(actor)}
-            handlers={{ addChannel, addPlatform, addAdvertiser, updateAdvertiser, addPhotoTemplate, updatePhotoTemplate, deletePhotoTemplate, addExternal, updateExternal, addMember, updateMember, removeMember, addPodcast, changePodcast }}
+            handlers={{ addChannel, addPlatform, addLocation, removeLocation, addAdvertiser, updateAdvertiser, addPhotoTemplate, updatePhotoTemplate, deletePhotoTemplate, addExternal, updateExternal, addMember, updateMember, removeMember, addPodcast, changePodcast }}
           />
         ) : activePage === 'notices' ? (
           <NoticesPage
@@ -4239,6 +4270,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           onPublishCheck={(r) => setPublishCheckFor(r.id)}
           onTakeOverPublisher={handleTakeOverPublisher}
           locationOptions={locationOptions}
+          locationListed={studioLocations.length > 0}
           photoTemplates={photoTemplates}
           fetchScriptMeta={fetchScriptMeta}
         />
