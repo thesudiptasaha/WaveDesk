@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-28)
 -- N219: Package gets the shoot step (Production page and Production report now include Package)
 -- Run once in the Supabase SQL Editor (one transaction).
 -- Before: an approved Package script went straight to Assign Editor. Now it goes to Ready for Shoot like Explainer, Show and the rest.

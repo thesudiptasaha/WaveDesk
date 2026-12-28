@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-28)
 -- N220: Package is RECORDED by a voice artist (not shot). The Package steps Ready for Shoot / Shooting are shown as Ready for Recording / Recording.
 -- Run once in the Supabase SQL Editor (one transaction). Run it BEFORE pushing the code.
 -- What it changes: in the live function contents_production_rules, the people allowed to start / finish this step on a PACKAGE now also include
