@@ -2,15 +2,16 @@
 
 import { useState, useMemo } from 'react';
 import { Icon } from './Icons';
-import { inputBase, btnPrimary, btnGhost, btnDanger, ModalShell, ConfirmDialog, SelectBox } from './Shared';
+import { inputBase, btnPrimary, btnGhost, ConfirmDialog, SelectBox } from './Shared';
+import { PageHeader } from './ProductionPage';
 import { isManager, isOwner, formatStamp } from '../../lib/core';
 import { copyText } from '../../utils/helpers';
 
 /**
- * NoticeModal Component (N12)
+ * Notices page (N12, a page since N214)
  * Organization-wide bulletin board for editorial and station announcements.
  */
-export function NoticeModal({ notices = [], actor, onClose, onPostNotice, onDeleteNotice }) {
+export function NoticesPage({ notices = [], actor, onBack, onPostNotice, onDeleteNotice }) {
   const canManage = actor && (isManager(actor) || isOwner(actor));
   
   const [showForm, setShowForm] = useState(false);
@@ -124,13 +125,8 @@ export function NoticeModal({ notices = [], actor, onClose, onPostNotice, onDele
 
   return (
     <>
-      <ModalShell
-      title="Notice Board"
-      subtitle="Editorial and official instructions for the station"
-      wide
-      onClose={onClose}
-    >
-      <div className="flex flex-col gap-4 p-5 max-h-[75vh] overflow-y-auto">
+      <PageHeader title="Notice Board" subtitle="Editorial and official instructions for the station" backLabel="Rundown" onBack={onBack} />
+      <div className="flex flex-col gap-4">
         {/* Top Action Bar for Managers */}
         {canManage && (
           <div className="flex flex-col gap-3">
@@ -344,7 +340,6 @@ export function NoticeModal({ notices = [], actor, onClose, onPostNotice, onDele
           )}
         </div>
       </div>
-    </ModalShell>
     {confirmId ? (
       <ConfirmDialog
         title="Delete notice"

@@ -390,3 +390,28 @@ export const SCREEN_NAME_LABELS = {
   noPresenter: 'No presenter assigned',
   notInTeam: 'This name is not in the team list, so there is no screen name.',
 };
+
+/* Digital Asset Directory (N214): where the shared files of the station are kept. The value is saved in the database. */
+export const ASSET_CATEGORIES = [
+  { value: 'graphics', label: 'Graphics assets' },
+  { value: 'archive_footage', label: 'Archive footage' },
+  { value: 'software', label: 'Software & repositories' },
+  { value: 'fonts', label: 'Fonts' },
+  { value: 'music_sound', label: 'Music & sound' },
+  { value: 'templates', label: 'Templates' },
+  { value: 'other', label: 'Other' },
+];
+
+export const DIRECTORY_LABELS = {
+  pageTitle: 'Directory',
+  pageSubtitle: 'Staff contacts and where the shared files of the station are kept.',
+  backToRundown: 'Rundown',
+  tabStaff: 'Staff',
+  tabAssets: 'Digital Assets',
+  assetsHint: 'A folder path on a computer or a drive, or a link. Press Copy and paste it into File Explorer, a browser or the software.',
+  assetsEmpty: 'No digital asset has been added yet.',
+  assetsEmptyManager: 'No digital asset has been added yet. Press "+ Add asset" to write where your files are.',
+  addAsset: '+ Add asset',
+  searchAssets: 'Search title, place or note',
+  allCategories: 'All',
+};

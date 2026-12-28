@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N214 MASTER CORRECTION step 5: Notice and Directory pages, Digital Asset Directory (branch master-correction)
+- Notices and Directory are pages now, not floating windows.
+- Directory > Digital Assets: the Owner and Managers write where graphics assets, archive footage, software repositories and other shared files are kept (folder path or link). Everybody on the staff reads and copies it.
+- SQL: `sql/2026-12-28_digital_assets.sql` (new table `digital_assets`). Not run yet.
+- Details: `docs/notes/notice-directory-pages-decisions-2026-12-28.md`.
+
 ## 28 Dec 2026 - N213 MASTER CORRECTION step 4: script editor (branch master-correction)
 - Writing a script: the small header and the toolbar stay fixed on top, only the text scrolls. Words and on-air time change while typing.
 - New "Focus mode" button: full screen writing paper with the needed info (channel, title, slug, writer, date, ID, words, time). Esc to leave.

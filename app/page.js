@@ -16,8 +16,9 @@ import { inputBase, inputLocked, btnPrimary, btnGhost, btnDanger, Avatar, Person
 import { fetchAllPages } from '../utils/fetchAll';
 import { Drawer, DeleteModal } from '../components/ui/Drawer';
 import { StaffCell } from '../components/ui/StaffAssignSelect';
-import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, BackupModal, DirectoryModal, PublishTimeModal, AdvertisersModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
-import { NoticeModal } from '../components/ui/NoticeModal';
+import { NewContentModal, AddChannelModal, AddPlatformModal, ReasonModal, TeamModal, ProfileModal, BackupModal, PublishTimeModal, AdvertisersModal, PublishCheckModal, PhotoTemplatesModal } from '../components/ui/Modals';
+import { NoticesPage } from '../components/ui/NoticesPage';
+import { DirectoryPage } from '../components/ui/DirectoryPage';
 import { PhotoCardDeskModal } from '../components/ui/PhotoCardDesk';
 import { ProductionPage } from '../components/ui/ProductionPage';
 import { PostProductionPage } from '../components/ui/PostProductionPage';
@@ -735,7 +736,6 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [newContentType, setNewContentType] = useState('');
   /* Make content from a shoot entry on the Production page (N203): { prefill, extra, onDone } */
   const [newFrom, setNewFrom] = useState(null);
-  const [showDirectory, setShowDirectory] = useState(false);
     const [theme, setTheme] = useState('dark');
   useEffect(() => {
     try {
@@ -851,7 +851,6 @@ function NewsroomApp({ authUser, onSignOut }) {
   authRef.current = { id: authId, email: authUser ? authUser.email || '' : '' };
   const [showProfile, setShowProfile] = useState(false);
     const [showBin, setShowBin] = useState(false);
-    const [showNotices, setShowNotices] = useState(false);
     const [notices, setNotices] = useState([]);
     const [unreadNoticesCount, setUnreadNoticesCount] = useState(0);
 
@@ -1527,6 +1526,15 @@ function NewsroomApp({ authUser, onSignOut }) {
       }
     };
   }, [boot.phase, org?.id, supabase, queueContentId, handleContentDelete]);
+
+  /* While the Notices page is open every notice counts as read (the number on the sidebar goes to zero). */
+  useEffect(() => {
+    if (activePage !== 'notices') return;
+    try {
+      window.localStorage.setItem('wd-notices-read-at', String(Date.now()));
+    } catch (e) {}
+    setUnreadNoticesCount(0);
+  }, [activePage, notices]);
 
   const handlePostNotice = async ({ title, body, priority }) => {
     if (!org?.id || !actor) return false;
@@ -3226,13 +3234,11 @@ function NewsroomApp({ authUser, onSignOut }) {
       else if (showNew) { setShowNew(false); setNewContentType(''); setNewFrom(null); }
       else if (showCardDesk) setShowCardDesk(false);
       else if (showAddPlatform) setShowAddPlatform(false);
-      else if (showDirectory) setShowDirectory(false);
       else if (showBin) setShowBin(false);
-      else if (showNotices) setShowNotices(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddPlatform, showDirectory, showBin, showNotices]);
+  }, [publishCheckFor, publishFor, reasonFor, selectedId, showNew, showCardDesk, showAddPlatform, showBin]);
   /* ---------------- my profile ---------------- */
   const saveProfile = async ({ full_name, designation, avatar_url, phone, whatsapp, employee_id, nickname, screen_name_bn, screen_name_en }) => {
     if (!me) return false;
@@ -3341,11 +3347,7 @@ function NewsroomApp({ authUser, onSignOut }) {
 
   const useSidebar = isFeatureEnabled('sidebar');
   function openNotices() {
-    setShowNotices(true);
-    try {
-      window.localStorage.setItem('wd-notices-read-at', String(Date.now()));
-      setUnreadNoticesCount(0);
-    } catch (e) {}
+    setActivePage('notices');
   }
   const homeItems = [{ icon: 'home', label: 'Rundown', active: activePage === 'rundown', onClick: () => setActivePage('rundown') }];
   if (canSeeProductionPage(actor)) {
@@ -3361,12 +3363,12 @@ function NewsroomApp({ authUser, onSignOut }) {
     homeItems.push({ icon: 'send', label: 'Publish', active: activePage === 'publish', onClick: () => setActivePage('publish') });
   }
   if (useSidebar && isFeatureEnabled('notices')) {
-    homeItems.splice(1, 0, { icon: 'board', label: 'Notices', badge: unreadNoticesCount, active: false, onClick: openNotices });
+    homeItems.splice(1, 0, { icon: 'board', label: 'Notices', badge: unreadNoticesCount, active: activePage === 'notices', onClick: openNotices });
   }
   const sidebarEntries = buildSidebarEntries({
     homeItems,
     menuSections,
-    extraItems: [{ icon: 'users', label: 'Directory', onClick: () => setShowDirectory(true) }],
+    extraItems: [{ icon: 'users', label: 'Directory', active: activePage === 'directory', onClick: () => setActivePage('directory') }],
   });
   const sidebarFooterEntries = [
     {
@@ -3503,7 +3505,7 @@ function NewsroomApp({ authUser, onSignOut }) {
               onToggleTheme={toggleTheme}
               designStyle={designStyle}
               onToggleStyle={toggleStyle}
-              onDirectory={() => setShowDirectory(true)}
+              onDirectory={() => setActivePage('directory')}
               sections={menuSections}
             />
             )}
@@ -3611,6 +3613,16 @@ function NewsroomApp({ authUser, onSignOut }) {
             canEditPodcasts={canManagePodcasts(actor)}
             handlers={{ addChannel, addPlatform, addAdvertiser, updateAdvertiser, addPhotoTemplate, updatePhotoTemplate, deletePhotoTemplate, addExternal, updateExternal, addMember, updateMember, removeMember, addPodcast, changePodcast }}
           />
+        ) : activePage === 'notices' ? (
+          <NoticesPage
+            notices={notices}
+            actor={actor}
+            onBack={() => setActivePage('rundown')}
+            onPostNotice={handlePostNotice}
+            onDeleteNotice={handleDeleteNotice}
+          />
+        ) : activePage === 'directory' ? (
+          <DirectoryPage team={team} actor={actor} onBack={() => setActivePage('rundown')} />
         ) : activePage === 'publish' ? (
           <PublishPage
             rows={publishRows}
@@ -4245,16 +4257,6 @@ function NewsroomApp({ authUser, onSignOut }) {
         <span className="hidden sm:inline">New Content</span>
       </button>
       {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); setNewFrom(null); }} onCreate={createContent} prefill={newFrom ? newFrom.prefill : null} extraFields={newFrom ? newFrom.extra : null} onCreated={newFrom ? newFrom.onDone : null} allowedTypes={newFrom ? newFrom.allowedTypes : null} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} podcasts={podcasts} /> : null}
-      {showNotices ? (
-        <NoticeModal
-          notices={notices}
-          actor={actor}
-          onClose={() => setShowNotices(false)}
-          onPostNotice={handlePostNotice}
-          onDeleteNotice={handleDeleteNotice}
-        />
-      ) : null}
-
       {showAddPlatform ? <AddPlatformModal existing={platforms} onClose={() => setShowAddPlatform(false)} onAdd={addPlatform} /> : null}
       {showCardDesk ? (
         <PhotoCardDeskModal
@@ -4272,7 +4274,6 @@ function NewsroomApp({ authUser, onSignOut }) {
           }}
         />
       ) : null}
-      {showDirectory ? <DirectoryModal team={team} onClose={() => setShowDirectory(false)} /> : null}
       {confirmReq ? (
         <ConfirmDialog
           title={confirmReq.title}

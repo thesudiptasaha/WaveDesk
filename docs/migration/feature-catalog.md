@@ -20,8 +20,8 @@ N-numbers refer to `docs/notes/task-number-tracker.md` (one-line description + c
 | Photo Card Desk | Owner, Managers, people with card ticks | `PhotoCardDesk.js` | N155–N157 |
 | Reports (tabs: Work Report [Writers, Video Editors, Production, Publishing], Export & Backup [Manager only]) | Owner, Manager, Producer, Production Manager | `ReportsPage.js`, `ProductionReportPage.js`, `WorkReportPage.js`, `services/reportService.js` | N180, N184, N185, N191 |
 | Setup (tabs: Channels, Templates, Shows, Platforms, Sponsors, Team & permissions; external staff are added there with the "External staff" toggle) | by tab permission | `SetupPage.js`, `lib/setup.js`, `PodcastsPage.js` (embedded) | N192 |
-| Directory (people list) | everyone | `app/page.js` | — |
-| Notices (announcements) + notifications bell | everyone read; Manager write | `NoticeModal.js`, `services/noticeService.js` | N119 etc. |
+| Directory page: Staff tab (people list) + Digital Assets tab (where shared files are kept, with a Copy button) | everyone read; Owner/Manager write assets | `components/ui/DirectoryPage.js`, `lib/assets.js`, `services/assetService.js` | N214 |
+| Notices (announcements) + notifications bell | everyone read; Manager write | `components/ui/NoticesPage.js` (a page since N214), `services/noticeService.js` | N119 etc. |
 | Public booking page `/b/<token>` | anyone with the link | `app/b/`, `BookingInvite.js` | N141–N143 |
 
 ## Content types
