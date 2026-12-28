@@ -16,11 +16,11 @@ function test(name, fn) {
   console.log(`ok - ${name}`);
 }
 
-test('eligibility predicate: 4 shoot video types in, others out', () => {
-  for (const t of ['EXPLAINER', 'RECORDED LIVE', 'SOT', 'SHOW']) {
+test('eligibility predicate: 5 shoot video types in (Package since N219), others out', () => {
+  for (const t of ['EXPLAINER', 'PACKAGE', 'RECORDED LIVE', 'SOT', 'SHOW']) {
     assert.equal(isProductionEligibleType(t), true, `${t} should be eligible`);
   }
-  for (const t of ['UNCUT', 'PACKAGE', 'LIVE', 'PHOTO CARD', '', null, undefined]) {
+  for (const t of ['UNCUT', 'LIVE', 'PHOTO CARD', '', null, undefined]) {
     assert.equal(isProductionEligibleType(t), false, `${t} should NOT be eligible`);
   }
 });

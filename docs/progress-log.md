@@ -5,6 +5,11 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N219 Package shoot step and content-type picker in reports (branch package-production)
+- Package no longer skips the shoot: an approved Package script goes to Ready for Shoot, then Start Shoot / Finish Shoot like Explainer and Show. It now appears on the Production page and in the Production report. Packages already past the shoot stage carry on unchanged.
+- Every work report (Writers, Video Editors, Production, Publishing) has a content-type picker: the types found in the loaded period appear as chips (All types by default); the report and the printed paper use only the picked types, and the paper shows a "Types" line when not all are included.
+- SQL `sql/2026-12-28_package_shoot.sql` patches guard_contents_update (one exact-once anchor, idempotent). Tests: `tests/n219-*.mjs`. Decisions: `docs/notes/package-production-decisions-2026-12-28.md`.
+
 ## 28 Dec 2026 - MASTER CORRECTION steps 1 to 9 merged to main (N209 to N218, main = 3f2c907)
 - The branch master-correction was merged into main as it was (fast-forward). Left for a new branch: Unscheduled section on the Rundown, picking several presenters or voice artists in the dropdown, and the pipelines of the other content types.
 

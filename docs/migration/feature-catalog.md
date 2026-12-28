@@ -33,6 +33,7 @@ EXPLAINER, LIVE, RECORDED LIVE, SOT, PACKAGE (= STORY), SHOW, PODCAST (N181–N1
 
 ## Features by area
 
+* **Package shoot and report type picker** (N219): Package has Start/Finish Shoot and shows on the Production page and report; every work report has a content-type chip picker (`lib/reportTypes.js`).
 * **Rundown type tabs** (N197): All, Explainer, Live, Package, Short (UNCUT + SOT + short clips due), Show / Podcast, Photo Card, with counts; `lib/rundownTabs.js`.
 * **Notices in the sidebar** (N198): item under Rundown with a red unread count; the header button shows only when the sidebar is off.
 * **Give a task to someone** (N199): in the Today's work panel "Give to" on a new task; one person, one time only; shows in both lists; the receiver ticks it done (the giver is notified) or returns it with a reason; the giver edits, reassigns or cancels until it is done; a done task stays visible to both. SQL `sql/2026-12-23_given_tasks.sql`, `lib/givenTasks.js`.

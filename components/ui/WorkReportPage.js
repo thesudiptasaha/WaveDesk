@@ -23,6 +23,7 @@ import { waitForPrintImages } from './ScriptPrint';
 import { Icon } from './Icons';
 import { btnPrimary } from './Shared';
 import { PageHeader, FilterChip } from './ProductionPage';
+import { TYPE_LABEL, reportTypesIn, filterByTypes, typesText as pickedTypesText } from '../../lib/reportTypes';
 
 const KIND_TITLE = { writers: 'Writers Report', editors: 'Video Editors Report', production: 'Production Report', publishing: 'Publishing Report' };
 const ALL_KINDS = ['writers', 'editors', 'production', 'publishing'];
@@ -32,7 +33,6 @@ function platformName(id) {
   const p = PLATFORMS.find((x) => x.id === id);
   return p ? p.label : id;
 }
-const TYPE_LABEL = { EXPLAINER: 'Explainer', PODCAST: 'Podcast', UNCUT: 'Uncut', 'RECORDED LIVE': 'Recorded Live', SOT: 'SOT', SHOW: 'Show', PACKAGE: 'Package', LIVE: 'Live', 'NO TYPE': 'No type yet', OTHER: 'Other', 'PHOTO CARD': 'Photo Card' };
 
 /* Examples: count(1, 'shoot') -> '1 shoot'; count(3, 'shoot') -> '3 shoots' */
 function count(n, word) {
@@ -53,7 +53,7 @@ function SlugCell({ item }) {
 }
 
 
-function DocHead({ title, start, end, now }) {
+function DocHead({ title, start, end, now, typesText = '' }) {
   const logo = channelLogoSrc('The Wave');
   return (
     <>
@@ -66,6 +66,11 @@ function DocHead({ title, start, end, now }) {
         <span>
           Period <b>{rangeText(start, end)}</b>
         </span>
+        {typesText ? (
+          <span>
+            Types <b>{typesText}</b>
+          </span>
+        ) : null}
         <span>
           Generated <b>{formatDay(dayKey(now))}, {formatTime(now)}</b>
         </span>
@@ -75,11 +80,11 @@ function DocHead({ title, start, end, now }) {
 }
 
 /* Production report: every shoot of the range, day by day (N205). */
-function ProductionDoc({ report, start, end, now }) {
+function ProductionDoc({ report, start, end, now, typesText }) {
   const cols = 8;
   return (
     <div className="wr-doc">
-      <DocHead title={KIND_TITLE.production} start={start} end={end} now={now} />
+      <DocHead title={KIND_TITLE.production} start={start} end={end} now={now} typesText={typesText} />
       <h2 className="wr-h2">Summary</h2>
       <table className="wr-table">
         <thead>
@@ -158,10 +163,10 @@ function ProductionDoc({ report, start, end, now }) {
 }
 
 /* Publishing report: what went out, which page (platform) and when, day by day (N205). */
-function PublishingDoc({ report, start, end, now }) {
+function PublishingDoc({ report, start, end, now, typesText }) {
   return (
     <div className="wr-doc">
-      <DocHead title={KIND_TITLE.publishing} start={start} end={end} now={now} />
+      <DocHead title={KIND_TITLE.publishing} start={start} end={end} now={now} typesText={typesText} />
       <h2 className="wr-h2">Summary</h2>
       <table className="wr-table">
         <thead>
@@ -246,9 +251,9 @@ function PublishingDoc({ report, start, end, now }) {
 }
 
 /* The paper. Used for the on-screen preview and for printing (same markup, so they always match). */
-export function WorkReportDocument({ kind, report, start, end, now }) {
-  if (kind === 'production') return <ProductionDoc report={report} start={start} end={end} now={now} />;
-  if (kind === 'publishing') return <PublishingDoc report={report} start={start} end={end} now={now} />;
+export function WorkReportDocument({ kind, report, start, end, now, typesText = '' }) {
+  if (kind === 'production') return <ProductionDoc report={report} start={start} end={end} now={now} typesText={typesText} />;
+  if (kind === 'publishing') return <PublishingDoc report={report} start={start} end={end} now={now} typesText={typesText} />;
   const logo = channelLogoSrc('The Wave');
   const isWriters = kind === 'writers';
   const cols = 6;
@@ -264,6 +269,11 @@ export function WorkReportDocument({ kind, report, start, end, now }) {
         <span>
           Period <b>{rangeText(start, end)}</b>
         </span>
+        {typesText ? (
+          <span>
+            Types <b>{typesText}</b>
+          </span>
+        ) : null}
         <span>
           Generated <b>{formatDay(dayKey(now))}, {formatTime(now)}</b>
         </span>
@@ -390,6 +400,7 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [picked, setPicked] = useState([]);
+  const [pickedTypes, setPickedTypes] = useState([]);
   const [printing, setPrinting] = useState(false);
   const [now, setNow] = useState(() => new Date().toISOString());
 
@@ -422,14 +433,20 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
 
   useEffect(() => {
     setPicked([]);
+    setPickedTypes([]);
   }, [kind, range.start, range.end]);
 
-  const people = useMemo(() => (group === 'work' ? reportPeople(rows, kind) : []), [rows, kind, group]);
+  /* N219: the content types found in the loaded rows; the report is built from the picked types only */
+  const typeChoices = useMemo(() => reportTypesIn(rows), [rows]);
+  const shownRows = useMemo(() => filterByTypes(rows, pickedTypes), [rows, pickedTypes]);
+  const typesText = pickedTypesText(pickedTypes);
+  const people = useMemo(() => (group === 'work' ? reportPeople(shownRows, kind) : []), [shownRows, kind, group]);
   const report = useMemo(() => {
-    if (group === 'production') return buildProductionWorkReport(rows);
-    if (group === 'publishing') return buildPublishingWorkReport(rows);
-    return buildWorkReport(rows, kind, picked);
-  }, [rows, kind, picked, group]);
+    if (group === 'production') return buildProductionWorkReport(shownRows);
+    if (group === 'publishing') return buildPublishingWorkReport(shownRows);
+    return buildWorkReport(shownRows, kind, picked);
+  }, [shownRows, kind, picked, group]);
+  const toggleType = (key) => setPickedTypes((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]));
 
   const togglePerson = (name) => setPicked((p) => (p.includes(name) ? p.filter((n) => n !== name) : [...p, name]));
 
@@ -516,6 +533,15 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
         ) : null}
       </div>
 
+      {typeChoices.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterChip active={pickedTypes.length === 0} label="All types" count={typeChoices.length} onClick={() => setPickedTypes([])} />
+          {typeChoices.map((t) => (
+            <FilterChip key={t.key} active={pickedTypes.includes(t.key)} label={t.label} count={t.count} onClick={() => toggleType(t.key)} />
+          ))}
+        </div>
+      ) : null}
+
       {people.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
           <FilterChip active={picked.length === 0} label={L.everybody} count={people.length} onClick={() => setPicked([])} />
@@ -533,7 +559,7 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
         <div className="rounded-2xl border border-white/[0.08] bg-panel/80 px-6 py-14 text-center text-[13px] text-zinc-500">{L.empty}</div>
       ) : hasData ? (
         <div className="wr-paper">
-          <WorkReportDocument kind={kind} report={report} start={range.start} end={range.end} now={now} />
+          <WorkReportDocument kind={kind} report={report} start={range.start} end={range.end} now={now} typesText={typesText} />
         </div>
       ) : null}
 
@@ -545,7 +571,7 @@ export function WorkReportPage({ onBack, embedded = false, kinds = ALL_KINDS }) 
                   __html: `@page { @bottom-left { content: "Work Report"; font-size: 7pt; color: #666666; font-family: Georgia, serif; vertical-align: middle; white-space: nowrap; } @bottom-right { content: "Page " counter(page) " / " counter(pages); text-align: right; font-size: 7pt; color: #666666; font-family: Georgia, serif; vertical-align: middle; white-space: nowrap; } }`,
                 }}
               />
-              <WorkReportDocument kind={kind} report={report} start={range.start} end={range.end} now={now} />
+              <WorkReportDocument kind={kind} report={report} start={range.start} end={range.end} now={now} typesText={typesText} />
             </div>,
             document.body
           )
