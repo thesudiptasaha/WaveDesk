@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-28)
 -- N221: Daily Summary report (4 tables, one A4 paper). It reuses work_report() and work_report_publishing(); this file adds ONE read-only function:
 -- work_report_daily_shots(p_from, p_to) = contents whose shoot / recording FINISHED in the range (Explainer, Package, Recorded Live: shoot_finished_at)
 -- plus Live contents whose live FINISHED in the range (live_finished_at). Dropped contents are left out.
