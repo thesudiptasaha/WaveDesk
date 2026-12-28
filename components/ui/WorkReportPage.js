@@ -17,7 +17,7 @@ import {
   dayKey,
 } from '../../lib/workReport';
 import { fetchWorkReport, fetchWorkReportProduction, fetchWorkReportPublishing, fetchWorkReportDailyShots } from '../../services/reportService';
-import { buildDailySummary } from '../../lib/dailySummary';
+import { buildDailySummary, PUBLISHED_TYPES_TEXT } from '../../lib/dailySummary';
 import { WORK_REPORT_LABELS as L, PLATFORMS } from '../../utils/constants';
 import { channelLogoSrc } from '../../utils/channelLogo';
 import { waitForPrintImages } from './ScriptPrint';
@@ -295,9 +295,9 @@ function DailyDoc({ report, start, end, now }) {
       <DocHead title={KIND_TITLE.daily} start={start} end={end} now={now} />
 
       <h2 className="wr-h2">1. Scripts submitted <span className="wr-small">· {scripts.total}</span></h2>
-      {scripts.total > 0 ? <PeopleTypeTable block={scripts} nameHead="Writer" /> : <p className="wr-small">No script was submitted.</p>}
+      {scripts.total > 0 ? <PeopleTypeTable block={scripts} nameHead="Writer" /> : <p className="wr-small">No Explainer or Package script was submitted.</p>}
 
-      <h2 className="wr-h2">2. Shot and recorded <span className="wr-small">· {shots.videoTotal} video, {shots.audio} audio</span></h2>
+      <h2 className="wr-h2">2. Productions <span className="wr-small">· {shots.total}</span></h2>
       <table className="wr-table">
         <thead>
           <tr>
@@ -307,57 +307,50 @@ function DailyDoc({ report, start, end, now }) {
           </tr>
         </thead>
         <tbody>
-          {shots.video.map((x) => (
+          {shots.rows.map((x) => (
             <tr key={x.key}>
-              <td>{TYPE_LABEL[x.key] || x.key}</td>
-              <td>{x.key === 'LIVE' ? 'Live finished' : 'Video shot'}</td>
+              <td>{x.label}</td>
+              <td>{x.note}</td>
               <td className="wr-num">{x.count}</td>
             </tr>
           ))}
           <tr className="wr-sum">
-            <td>Video total</td>
+            <td>Total</td>
             <td />
-            <td className="wr-num">{shots.videoTotal}</td>
-          </tr>
-          <tr>
-            <td>Package</td>
-            <td>Audio recorded</td>
-            <td className="wr-num">{shots.audio}</td>
+            <td className="wr-num">{shots.total}</td>
           </tr>
         </tbody>
       </table>
 
-      <h2 className="wr-h2">3. Videos edited <span className="wr-small">· {edits.total}</span></h2>
+      {/* at most 2 tables on one printed page: tables 1 and 2 on the first page, 3 and 4 on the second */}
+      <div style={{ breakBefore: 'page', pageBreakBefore: 'always' }} />
+      <h2 className="wr-h2" style={{ marginTop: 0 }}>3. Videos edited <span className="wr-small">· {edits.total}</span></h2>
       {edits.total > 0 ? <PeopleTypeTable block={edits} nameHead="Video editor" /> : <p className="wr-small">No video was sent to review.</p>}
 
       <h2 className="wr-h2">4. Published <span className="wr-small">· {published.total}</span></h2>
-      {published.total > 0 ? (
-        <table className="wr-table">
-          <thead>
-            <tr>
-              <th>Content type</th>
-              <th className="wr-num">Published</th>
+      <table className="wr-table">
+        <thead>
+          <tr>
+            <th>Page</th>
+            <th className="wr-num">Published {PUBLISHED_TYPES_TEXT}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {published.channels.map((c) => (
+            <tr key={c.name}>
+              <td>{c.name}</td>
+              <td className="wr-num">{c.count}</td>
             </tr>
-          </thead>
-          <tbody>
-            {published.typeKeys.map((k) => (
-              <tr key={k}>
-                <td>{TYPE_LABEL[k] || k}</td>
-                <td className="wr-num">{published.types[k]}</td>
-              </tr>
-            ))}
-            <tr className="wr-sum">
-              <td>Total</td>
-              <td className="wr-num">{published.total}</td>
-            </tr>
-          </tbody>
-        </table>
-      ) : (
-        <p className="wr-small">Nothing was published.</p>
-      )}
+          ))}
+          <tr className="wr-sum">
+            <td>Total</td>
+            <td className="wr-num">{published.total}</td>
+          </tr>
+        </tbody>
+      </table>
 
       <p className="wr-small">
-        Scripts: the day a script was first submitted. Shot: the day Finish Shoot was pressed (Live: Finish Live; Package: Finish Recording, audio). Edited: the day the editor sent the video to review. Published: the publish day.
+        Scripts: Explainer and Package, the day a script was first submitted. Productions: the day Finish Shoot was pressed (Live: Finish Live; Package: Finish Recording, audio). Edited: the day the editor sent the video to review (Recorded Live and Uncut are not counted). Published: the publish day.
       </p>
     </div>
   );

@@ -5,6 +5,9 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N222 Daily Summary changes (branch daily-summary-v2)
+- Owner changes after the first test: scripts table = Explainer and Package only; table 2 renamed Productions (Explainer, Package audio, Live + Recorded Live together, one table); Videos Edited leaves out Recorded Live and Uncut; Published = one row per page with Explainer + Package + Live + Recorded Live added together; at most 2 tables per printed page (tables 1-2 on page 1, tables 3-4 on page 2).
+
 ## 28 Dec 2026 - N221 Daily Summary report (branch daily-summary)
 - A fifth report on the Reports page, "Daily Summary": one A4 paper with four tables for today or any date range (print / save as PDF like the other reports). 1) scripts submitted, by writer and content type; 2) shot and recorded: Explainer, Live, Recorded Live (video) and Package (audio); 3) videos edited, by editor and content type; 4) published, by content type.
 - Counted days: script = first Submit Script; shot = Finish Shoot (Live: Finish Live, Package: Finish Recording); edited = Submit Video; published = publish day. The content-type picker is not shown for this report (its types are fixed).

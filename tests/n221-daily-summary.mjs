@@ -2,46 +2,61 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDailySummary } from '../lib/dailySummary.js';
 
+const CH = ['The Wave 24', 'The Wave World', 'The Wave Money', 'The Wave Sports', 'The Wave Faith', 'The Wave Life', 'The Wave Glam'];
 const rows = [
-  { _src: 'work', kind: 'script', person: 'Rima', content_type: 'SOT' },
   { _src: 'work', kind: 'script', person: 'Rima', content_type: 'EXPLAINER' },
+  { _src: 'work', kind: 'script', person: 'Rima', content_type: 'PACKAGE' },
+  { _src: 'work', kind: 'script', person: 'Sara', content_type: 'EXPLAINER' },
+  { _src: 'work', kind: 'script', person: 'Sara', content_type: 'LIVE' },
+  { _src: 'work', kind: 'script', person: 'Sara', content_type: 'RECORDED LIVE' },
   { _src: 'work', kind: 'script', person: 'Sara', content_type: 'SOT' },
   { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'SOT' },
-  { _src: 'work', kind: 'edit', person: ' ', content_type: '' },
+  { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'RECORDED LIVE' },
+  { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'UNCUT' },
+  { _src: 'work', kind: 'edit', person: ' ', content_type: 'EXPLAINER' },
   { _src: 'shot', content_type: 'EXPLAINER' },
   { _src: 'shot', content_type: 'EXPLAINER' },
   { _src: 'shot', content_type: 'LIVE' },
+  { _src: 'shot', content_type: 'RECORDED LIVE' },
   { _src: 'shot', content_type: 'PACKAGE' },
-  { _src: 'pub', content_type: 'SOT' },
-  { _src: 'pub', content_type: 'SOT' },
-  { _src: 'pub', content_type: 'PACKAGE' },
+  { _src: 'pub', content_type: 'EXPLAINER', channel: 'The Wave 24' },
+  { _src: 'pub', content_type: 'PACKAGE', channel: 'The Wave 24' },
+  { _src: 'pub', content_type: 'LIVE', channel: 'The Wave Faith' },
+  { _src: 'pub', content_type: 'RECORDED LIVE', channel: 'The Wave Faith' },
+  { _src: 'pub', content_type: 'SOT', channel: 'The Wave Faith' },
+  { _src: 'pub', content_type: 'EXPLAINER', channel: 'Old Page' },
 ];
-test('table 1: scripts by type and by writer', () => {
-  const s = buildDailySummary(rows).scripts;
+test('table 1: only Explainer and Package scripts', () => {
+  const s = buildDailySummary(rows, CH).scripts;
   assert.equal(s.total, 3);
-  assert.deepEqual(s.typeKeys, ['SOT', 'EXPLAINER']);
+  assert.deepEqual(s.types, { EXPLAINER: 2, PACKAGE: 1 });
   assert.deepEqual(s.people.map((p) => [p.name, p.total]), [['Rima', 2], ['Sara', 1]]);
-  assert.deepEqual(s.people[0].types, { SOT: 1, EXPLAINER: 1 });
 });
-test('table 2: video shoots (Explainer, Live, Recorded Live) and Package audio', () => {
-  const sh = buildDailySummary(rows).shots;
-  assert.deepEqual(sh.video, [{ key: 'EXPLAINER', count: 2 }, { key: 'LIVE', count: 1 }, { key: 'RECORDED LIVE', count: 0 }]);
-  assert.equal(sh.videoTotal, 3);
-  assert.equal(sh.audio, 1);
+test('table 2: Explainer, Package and Live with Recorded Live together, one table', () => {
+  const sh = buildDailySummary(rows, CH).shots;
+  assert.deepEqual(sh.rows.map((x) => [x.key, x.count]), [['EXPLAINER', 2], ['PACKAGE', 1], ['LIVE', 2]]);
+  assert.equal(sh.total, 5);
 });
-test('table 3: edits by editor, blank name and type are handled', () => {
-  const e = buildDailySummary(rows).edits;
+test('table 3: Recorded Live and Uncut edits are left out', () => {
+  const e = buildDailySummary(rows, CH).edits;
   assert.equal(e.total, 2);
   assert.deepEqual(e.people.map((p) => p.name).sort(), ['Joy', 'Unknown']);
-  assert.ok(e.typeKeys.includes('OTHER'));
+  assert.deepEqual(e.types, { SOT: 1, EXPLAINER: 1 });
 });
-test('table 4: published by type', () => {
-  const p = buildDailySummary(rows).published;
-  assert.equal(p.total, 3);
-  assert.deepEqual(p.types, { SOT: 2, PACKAGE: 1 });
+test('table 4: one row per page, only the four types, extra page names added at the end', () => {
+  const p = buildDailySummary(rows, CH).published;
+  assert.equal(p.channels.length, 8);
+  assert.deepEqual(p.channels.slice(0, 7).map((c) => c.name), CH);
+  assert.equal(p.channels.find((c) => c.name === 'The Wave 24').count, 2);
+  assert.equal(p.channels.find((c) => c.name === 'The Wave Faith').count, 2);
+  assert.equal(p.channels.find((c) => c.name === 'The Wave Glam').count, 0);
+  assert.equal(p.channels.find((c) => c.name === 'Old Page').count, 1);
+  assert.equal(p.total, 5);
 });
 test('empty input', () => {
-  assert.equal(buildDailySummary([]).empty, true);
+  const e = buildDailySummary([], CH);
+  assert.equal(e.empty, true);
+  assert.equal(e.published.channels.length, 7);
   assert.equal(buildDailySummary(null).empty, true);
-  assert.equal(buildDailySummary(rows).empty, false);
+  assert.equal(buildDailySummary(rows, CH).empty, false);
 });
