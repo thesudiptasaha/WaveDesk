@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-28)
 -- N217: Live / Recorded Live pipeline and "no script step" for the other types (MASTER CORRECTION step 8)
 -- Run once in the Supabase SQL Editor (one transaction).
 -- (1) Two new columns on contents: live_started_at, live_finished_at (set by Start Live / Finish Live).

@@ -8,7 +8,7 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 ## 28 Dec 2026 - N217 MASTER CORRECTION step 8: Live / Recorded Live pipeline and script rule (branch master-correction)
 - Live: Ready for Live, Start Live (On Air), Finish Live (Published). Recorded Live: after video review it goes to Ready for Live, then the same live buttons.
 - Script Submitted / Approve Script remain only for Explainer and Package; SOT, SHOW, Recorded Live and Live skip them.
-- SQL: `sql/2026-12-28_live_pipeline.sql` (two new columns, guard and notify functions patched). Not run yet.
+- SQL: `sql/2026-12-28_live_pipeline.sql` (two new columns, guard and notify functions patched). Already run live (2026-12-28).
 - Details: `docs/notes/live-pipeline-decisions-2026-12-28.md`.
 
 ## 28 Dec 2026 - N216 MASTER CORRECTION step 7: shorts move to Post-Production (branch master-correction)
