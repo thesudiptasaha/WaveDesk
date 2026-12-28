@@ -7,7 +7,7 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 
 ## 28 Dec 2026 - N218 MASTER CORRECTION step 9: speakers of Uncut and SOT (branch master-correction)
 - Uncut and SOT get a speakers list (name, identity, designation, political designation) on the Production tab, with a copy view for editors on the Post-Production tab.
-- SQL: `sql/2026-12-28_speakers.sql` (new column and a guard trigger). Not run yet.
+- SQL: `sql/2026-12-28_speakers.sql` (new column and a guard trigger). Already run live (2026-12-28).
 - Details: `docs/notes/speakers-decisions-2026-12-28.md`.
 
 ## 28 Dec 2026 - N217 MASTER CORRECTION step 8: Live / Recorded Live pipeline and script rule (branch master-correction)

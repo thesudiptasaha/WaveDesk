@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-28)
 -- N218: Speakers of an Uncut or SOT content (MASTER CORRECTION step 9)
 -- Run once in the Supabase SQL Editor (one transaction).
 -- (1) New column contents.speakers: a list of speakers, each { id, name, identity, designation, political_designation }.
