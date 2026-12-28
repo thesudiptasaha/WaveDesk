@@ -5,6 +5,7 @@ import { SCREEN_NAME_LABELS, LOCATION_LABELS } from '../../utils/constants';
 import { locationChoice, OTHER_LOCATION } from '../../lib/locations';
 import { useState, useEffect, useRef, useCallback, useMemo, useContext } from 'react';
 import { Icon, LockIcon } from './Icons';
+import { ShortsPanel } from './ShortsPanel';
 import { copyText, safeHttpUrl } from '../../utils/helpers';
 import { scriptStats } from '../../utils/scriptDuration';
 import { saveDraft, loadDraft, clearDraft } from '../../utils/scriptDraft';
@@ -1884,6 +1885,8 @@ function PostProductionTab({ row, actor, team, patch }) {
         <PresenterChips row={row} team={team} />
       </div>
       <StaffAssignment groups={['post']} row={row} actor={actor} team={team} patch={patch} title="Editing crew" />
+      <hr className="border-white/[0.08]" />
+      <ShortsPanel row={row} actor={actor} patch={patch} mode="edit" />
     </div>
   );
 }
@@ -2068,223 +2071,14 @@ function PublishTopForm({ row, actor, team, patch, platforms, ads = [], advertis
 }
 
 function PackagingTab({ row, actor, team = [], patch, platforms = PLATFORMS, onAddPlatform, onTakeOverPublisher, ads = [], advertisers = [] }) {
-  const active = !!actor && actor.active !== false;
-
-  // Short Content Creation Form State
-  const [shortPlatforms, setShortPlatforms] = useState(
-    row.target_platforms && row.target_platforms.length > 0 ? row.target_platforms : ['youtube', 'facebook']
-  );
-  const [captionText, setCaptionText] = useState('');
-  const [onVideoText, setOnVideoText] = useState('');
-  const [shortWhen, setShortWhen] = useState('');
-  const [shortUrl, setShortUrl] = useState('');
-
-  const nextShortN = row.shorts.reduce((m, s, i) => Math.max(m, s.n || i + 1), 0) + 1;
-  const shortUid = (s, i) => `${row.content_uid || 'WAVECON'}-short_${String(s.n || i + 1).padStart(4, '0')}`;
-  const updateShort = (id, p) => patch({ shorts: row.shorts.map((s) => (s.id === id ? { ...s, ...p } : s)) });
-
-  const allPlatforms = platforms || PLATFORMS;
-
-  const handleAddShort = () => {
-    if (!captionText.trim() && !onVideoText.trim()) return;
-    const newShort = {
-      id: uid(),
-      n: nextShortN,
-      title: captionText.trim() || onVideoText.trim(),
-      caption: captionText.trim(),
-      on_video_text: onVideoText.trim(),
-      thumb_text: onVideoText.trim(),
-      platforms: shortPlatforms.length > 0 ? shortPlatforms : ['youtube'],
-      platform: shortPlatforms[0] || 'youtube',
-      url: shortUrl.trim(),
-      publish_at: fromLocalInput(shortWhen),
-      published: false,
-    };
-    patch({ shorts: [...row.shorts, newShort] });
-    setCaptionText('');
-    setOnVideoText('');
-    setShortWhen('');
-    setShortUrl('');
-  };
 
   return (
     <div className="space-y-6">
       <PublishTopForm row={row} actor={actor} team={team} patch={patch} platforms={platforms} ads={ads} advertisers={advertisers} onTakeOverPublisher={onTakeOverPublisher} />
 
-      {/* f) Divider & Short Content */}
       <hr className="border-white/[0.08]" />
 
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Short Content ({row.shorts.length})</div>
-        </div>
-
-        {/* Existing Short Content Items */}
-        <div className="space-y-2">
-          {row.shorts.map((s, i) => {
-            const itemPlatforms = s.platforms && Array.isArray(s.platforms) && s.platforms.length > 0
-              ? s.platforms
-              : (s.platform ? [s.platform] : []);
-
-            return (
-              <div key={s.id} className="flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-[11px] text-zinc-500">{shortUid(s, i)}</span>
-                    <div className="flex flex-wrap gap-1">
-                      {itemPlatforms.map((pid) => {
-                        const pm = allPlatforms.find((p) => p.id === pid);
-                        return (
-                          <span key={pid} className="rounded-full bg-sky-500/10 border border-sky-400/20 px-2 py-0.5 text-[10px] font-medium text-sky-300">
-                            {pm?.label || pid}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      disabled={!active}
-                      onClick={() => updateShort(s.id, { published: !s.published })}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 ring-inset disabled:opacity-50 transition ${
-                        s.published ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/25' : 'bg-white/[0.04] text-zinc-400 ring-white/10'
-                      }`}
-                    >
-                      {s.published ? 'Published' : 'Pending'}
-                    </button>
-                    {safeHttpUrl(s.url) ? (
-                      <a href={safeHttpUrl(s.url)} target="_blank" rel="noopener noreferrer" className="text-zinc-400 hover:text-white" title="Open short URL">
-                        <Icon name="link" />
-                      </a>
-                    ) : null}
-                    <button disabled={!active} onClick={() => patch({ shorts: row.shorts.filter((x) => x.id !== s.id) })} className="text-zinc-500 hover:text-red-400 disabled:opacity-40" title="Delete short">
-                      <Icon name="trash" />
-                    </button>
-                  </div>
-                </div>
-
-                {s.on_video_text || s.thumb_text ? (
-                  <div className="text-[12px] text-amber-300/90 font-medium">
-                    <span className="text-zinc-500 text-[11px] font-normal uppercase mr-1">On Video:</span>
-                    {s.on_video_text || s.thumb_text}
-                  </div>
-                ) : null}
-
-                {s.caption || s.title ? (
-                  <div className="text-[13px] text-zinc-200 whitespace-pre-wrap">
-                    {s.caption || s.title}
-                  </div>
-                ) : null}
-
-                <div className="flex items-center justify-between text-[11px] text-zinc-500 pt-1 border-t border-white/[0.04]">
-                  <span>{s.publish_at ? `Publish: ${formatStamp(s.publish_at)}` : 'No publish time set'}</span>
-                  {s.url ? <span className="truncate max-w-[200px] text-zinc-400">{s.url}</span> : null}
-                </div>
-              </div>
-            );
-          })}
-          {row.shorts.length === 0 ? <p className="text-[13px] text-zinc-600">No short content yet.</p> : null}
-        </div>
-
-        {/* Add Short Content Form */}
-        <div className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-3">
-          <div className="text-[12px] font-semibold text-zinc-300">Add Short Content</div>
-
-          {/* Platform selection toggle similar to main content */}
-          <div>
-            <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 block mb-1.5">Target Platforms</label>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {allPlatforms.map((p) => {
-                const on = shortPlatforms.includes(p.id);
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    disabled={!active}
-                    onClick={() => {
-                      setShortPlatforms((prev) =>
-                        prev.includes(p.id) ? prev.filter((x) => x !== p.id) : [...prev, p.id]
-                      );
-                    }}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] transition disabled:cursor-not-allowed ${
-                      on
-                        ? 'border-sky-400/50 bg-sky-500/15 text-sky-200 font-medium'
-                        : 'border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:bg-white/[0.08]'
-                    }`}
-                  >
-                    {p.label || p.name}
-                  </button>
-                );
-              })}
-              {onAddPlatform && isManager(actor) ? (
-                <button
-                  type="button"
-                  onClick={onAddPlatform}
-                  className="rounded-full border border-dashed border-sky-400/40 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20"
-                  title="Add a new publish platform"
-                >
-                  + Add
-                </button>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 block mb-1">On Video Text</label>
-              <input
-                className={inputBase}
-                placeholder="Text overlay appearing on the video..."
-                value={onVideoText}
-                disabled={!active}
-                onChange={(e) => setOnVideoText(e.target.value)}
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 block mb-1">Caption Text</label>
-              <textarea
-                rows={2}
-                className={`${inputBase} resize-y`}
-                placeholder="Short caption / social copy..."
-                value={captionText}
-                disabled={!active}
-                onChange={(e) => setCaptionText(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 block mb-1">Publish Date & Time</label>
-              <input
-                type="datetime-local"
-                className={`${inputBase} [color-scheme:dark]`}
-                value={shortWhen}
-                disabled={!active}
-                onChange={(e) => setShortWhen(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 block mb-1">Published Link (optional)</label>
-              <input
-                className={inputBase}
-                placeholder="https://..."
-                value={shortUrl}
-                disabled={!active}
-                onChange={(e) => setShortUrl(e.target.value)}
-              />
-            </div>
-
-            <button
-              className={`${btnPrimary} sm:col-span-2 mt-1`}
-              disabled={!active || (!captionText.trim() && !onVideoText.trim())}
-              onClick={handleAddShort}
-            >
-              <Icon name="plus" /> Add Short Content
-            </button>
-          </div>
-        </div>
-      </section>
+      <ShortsPanel row={row} actor={actor} patch={patch} mode="publish" platforms={platforms || PLATFORMS} />
     </div>
   );
 }

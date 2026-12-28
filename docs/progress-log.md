@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N216 MASTER CORRECTION step 7: shorts move to Post-Production (branch master-correction)
+- Editors add shorts (title, description, text on the video) in the Post-Production tab.
+- The Publish tab shows them; the publisher pastes one link per platform and sets time and Published.
+- Rundown shows the short's title once a link is set. No SQL.
+- Details: `docs/notes/shorts-move-decisions-2026-12-28.md`.
+
 ## 28 Dec 2026 - N215 MASTER CORRECTION step 6: studio locations list (branch master-correction)
 - Setup > Locations: the Owner and Managers keep the list of shoot places.
 - The shoot Location field in the side drawer becomes a picker: the list plus "Other..." (free text). Old free-text places keep working.
