@@ -38,10 +38,18 @@ function NewScriptPaper({ f, set, team, actor }) {
   const previewRow = { channel: f.channel, title: f.title, slug_name: f.slug_name, writer: f.writer || (actor ? actor.full_name : ''), content_uid: '', script_saved_at: new Date().toISOString(), content_type: f.content_type, script: f.script };
   return (
     <div className="script-paper">
-      <ScriptPaperHeader row={previewRow} team={team} />
+      {rich ? null : <ScriptPaperHeader row={previewRow} team={team} />}
       <div className="script-paper-body">
         {rich ? (
-          <ScriptEditor placeholder="Paste or write the script…" value={f.script} onChange={(v) => set('script', v)} printRow={previewRow} team={team} />
+          <ScriptEditor
+            placeholder="Paste or write the script…"
+            value={f.script}
+            onChange={(v) => set('script', v)}
+            printRow={previewRow}
+            team={team}
+            header={<ScriptPaperHeader row={previewRow} team={team} variant="compact" />}
+            focusHeader={<ScriptPaperHeader row={previewRow} team={team} variant="focus" />}
+          />
         ) : (
           <textarea value={scriptToPlainText(f.script)} onChange={(e) => set('script', e.target.value)} className="script-paper-textarea" placeholder="Paste or write the script…" />
         )}

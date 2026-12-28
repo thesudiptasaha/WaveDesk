@@ -801,10 +801,12 @@ function ScriptTab({ row, actor, patch, team, platforms = PLATFORMS, fetchScript
             </div>
           ) : null}
           <div className="script-paper">
-            <ScriptPaperHeader row={row} team={team} />
+            {richEnabled ? null : <ScriptPaperHeader row={row} team={team} />}
             <div className="script-paper-body">
               {richEnabled ? (
                 <ScriptEditor 
+                  header={<ScriptPaperHeader row={row} team={team} variant="compact" />}
+                  focusHeader={<ScriptPaperHeader row={row} team={team} variant="focus" />}
                   placeholder={typeConfig(row.content_type).scriptLabel ? `Write the ${typeConfig(row.content_type).scriptLabel.toLowerCase()}…` : 'Write the script…'}
                   value={draft}
                   onChange={setDraft}
@@ -1808,9 +1810,42 @@ function FilesDeliveredStatus({ row, actor, patch }) {
   );
 }
 
+/* Read-only script for the editors (Post-Production tab): the same paper as the Script tab, nothing can be changed here. */
+function ViewScriptButton({ row, team }) {
+  const [open, setOpen] = useState(false);
+  const has = !!scriptToPlainText(row.script || '').trim();
+  const stats = scriptStats(row.script);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        disabled={!has}
+        title={has ? 'Read the script' : 'There is no script for this content'}
+        className={`${btnGhost} disabled:opacity-40`}
+      >
+        View script{has ? ` · ${stats.words} words · ${stats.label}` : ''}
+      </button>
+      {open ? (
+        <ModalShell title="Script" subtitle={row.title || row.slug_name || ''} onClose={() => setOpen(false)} wide>
+          <div className="script-paper">
+            <ScriptPaperHeader row={row} team={team} />
+            <div className="script-paper-body">
+              <article className="outline-none" dangerouslySetInnerHTML={{ __html: sanitizeScriptHtml(scriptToHtml(row.script)) }} />
+            </div>
+          </div>
+        </ModalShell>
+      ) : null}
+    </>
+  );
+}
+
 function PostProductionTab({ row, actor, team, patch }) {
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ViewScriptButton row={row} team={team} />
+      </div>
       <FilesDeliveredStatus row={row} actor={actor} patch={patch} />
       <div>
         <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{SCREEN_NAME_LABELS.presenters}</div>

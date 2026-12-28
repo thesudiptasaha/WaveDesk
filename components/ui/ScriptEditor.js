@@ -8,7 +8,9 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { normalizeEditorHtml, scriptToHtml, sanitizeScriptHtml, scriptToPlainText } from '../../utils/scriptRich';
 import { pickPrintLineHeight } from '../../utils/printFit';
+import { scriptStats } from '../../utils/scriptDuration';
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 
 const pageBreaksPluginKey = new PluginKey('pageBreaks');
 
@@ -128,7 +130,9 @@ const ScriptHighlight = Highlight.extend({
   },
 });
 
-export default function ScriptEditor({ value, onChange, onBlur, autoFocus, printRow, team, placeholder = 'Write the script…' }) {
+/* header / focusHeader: the paper header (small one, and the one for Focus mode). They stay fixed on top together with the toolbar. */
+export default function ScriptEditor({ value, onChange, onBlur, autoFocus, printRow, team, placeholder = 'Write the script…', header = null, focusHeader = null }) {
+  const [focus, setFocus] = useState(false);
   const isInitialRender = useRef(true);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -308,6 +312,18 @@ export default function ScriptEditor({ value, onChange, onBlur, autoFocus, print
     }
   }, [editor, autoFocus]);
 
+  useEffect(() => {
+    if (!focus) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setFocus(false); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [focus]);
+
   if (!editor) return null;
 
   const preventFocus = (e) => e.preventDefault();
@@ -321,40 +337,59 @@ export default function ScriptEditor({ value, onChange, onBlur, autoFocus, print
   const isNearlyEmpty =
     summaryState && summaryState.pages > 1 && summaryState.lastPageFill != null && summaryState.lastPageFill < 0.12;
 
-  return (
-    <div className="bg-transparent border-0 ring-0 outline-none p-0">
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#b9ae98] pb-2 mb-3 bg-transparent">
+  /* Words and on-air minutes, live while writing (same rule as the Script tab: 130 words a minute). */
+  const stats = scriptStats(editor.getHTML());
+
+  const toolbar = (
+    <div className="flex flex-wrap items-center gap-1 border-b border-[#b9ae98] pb-2 bg-transparent">
+      <button
+        type="button"
+        onMouseDown={preventFocus}
+        onClick={() => editor.chain().focus().toggleBold().run()}
+        className={btnClass(editor.isActive('bold'))}
+        title="Bold (Ctrl+B)"
+      >
+        B
+      </button>
+      <button
+        type="button"
+        onMouseDown={preventFocus}
+        onClick={() => editor.chain().focus().toggleUnderline().run()}
+        className={btnClass(editor.isActive('underline'))}
+        title="Underline (Ctrl+U)"
+      >
+        <span className="underline underline-offset-2">U</span>
+      </button>
+      <button
+        type="button"
+        onMouseDown={preventFocus}
+        onClick={() => editor.chain().focus().toggleHighlight().run()}
+        className={btnClass(editor.isActive('highlight'))}
+        title="Highlight (Ctrl+Shift+H)"
+      >
+        <span className="bg-yellow-400 text-black px-1 rounded-sm text-[11px] font-bold">H</span>
+      </button>
+      <span className="ml-auto flex items-center gap-3">
+        <span className="select-none font-sans text-[12px] font-semibold tabular-nums text-[#5c5245]" title="130 words a minute">
+          {stats.words} words · {stats.label} on air
+        </span>
         <button
           type="button"
           onMouseDown={preventFocus}
-          onClick={() => editor.chain().focus().toggleBold().run()}
-          className={btnClass(editor.isActive('bold'))}
-          title="Bold (Ctrl+B)"
+          onClick={() => setFocus((v) => !v)}
+          className="min-h-[34px] rounded border border-[#1c1814]/25 px-2.5 font-sans text-[12px] font-semibold text-[#1c1814] transition-colors hover:bg-[#1c1814]/10"
+          title={focus ? 'Back to the page (Esc)' : 'Write on the full screen'}
         >
-          B
+          {focus ? 'Exit focus' : 'Focus mode'}
         </button>
-        <button
-          type="button"
-          onMouseDown={preventFocus}
-          onClick={() => editor.chain().focus().toggleUnderline().run()}
-          className={btnClass(editor.isActive('underline'))}
-          title="Underline (Ctrl+U)"
-        >
-          <span className="underline underline-offset-2">U</span>
-        </button>
-        <button
-          type="button"
-          onMouseDown={preventFocus}
-          onClick={() => editor.chain().focus().toggleHighlight().run()}
-          className={btnClass(editor.isActive('highlight'))}
-          title="Highlight (Ctrl+Shift+H)"
-        >
-          <span className="bg-yellow-400 text-black px-1 rounded-sm text-[11px] font-bold">H</span>
-        </button>
-      </div>
-      
-      <div 
-        className="relative" 
+      </span>
+    </div>
+  );
+
+  const body = (
+    <>
+      <div
+        className="relative"
         style={{ fontFamily: '"Noto Serif Bengali", Georgia, "Times New Roman", serif' }}
       >
         {editor.isEmpty ? (
@@ -402,6 +437,38 @@ export default function ScriptEditor({ value, onChange, onBlur, autoFocus, print
           )}
         </div>
       ) : null}
+    </>
+  );
+
+  if (focus && typeof document !== 'undefined') {
+    return (
+      <>
+        <div className="rounded border border-dashed border-[#b9ae98] px-3 py-6 text-center font-sans text-[13px] text-[#7d7263]">
+          You are writing in Focus mode. Press Esc to come back.
+        </div>
+        {createPortal(
+          <div className="script-paper script-focus">
+            <div className="script-sticky">
+              <div className="script-focus-inner">
+                {focusHeader}
+                {toolbar}
+              </div>
+            </div>
+            <div className="script-focus-inner">{body}</div>
+          </div>,
+          document.body
+        )}
+      </>
+    );
+  }
+
+  return (
+    <div className="bg-transparent border-0 ring-0 outline-none p-0">
+      <div className="script-sticky">
+        {header}
+        {toolbar}
+      </div>
+      {body}
     </div>
   );
 }

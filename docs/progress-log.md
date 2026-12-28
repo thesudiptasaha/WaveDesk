@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N213 MASTER CORRECTION step 4: script editor (branch master-correction)
+- Writing a script: the small header and the toolbar stay fixed on top, only the text scrolls. Words and on-air time change while typing.
+- New "Focus mode" button: full screen writing paper with the needed info (channel, title, slug, writer, date, ID, words, time). Esc to leave.
+- Post-Production tab: new "View script" button (read only).
+- No SQL. Details: `docs/notes/script-editor-decisions-2026-12-28.md`.
+
 ## 28 Dec 2026 - N212 MASTER CORRECTION step 3: Credit column and Rundown photos (branch master-correction)
 - Production, Writers and Post-Production tables now have ONE "Credit" column. Each person's photo appears once (it used to appear twice).
 - Rundown: several names in one slot show up to 3 photos side by side and "+N". For a Package the Rundown shows the Voice Artist instead of the Presenter.

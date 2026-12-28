@@ -226,6 +226,35 @@ const globalCss = `
     text-underline-offset: 3px;
   }
 
+  /* Script writing (N213): the header and the toolbar stay fixed on top while the text scrolls; Focus mode is a full screen paper */
+  .script-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background-color: #f6f1e4;
+    margin: -26px -46px 12px -46px;
+    padding: 16px 46px 0 46px;
+    box-shadow: 0 6px 8px -8px rgba(28, 24, 20, 0.35);
+  }
+  @media (max-width: 640px) {
+    .script-sticky { margin: -18px -18px 12px -18px; padding: 12px 18px 0 18px; }
+  }
+  .script-paper-header.compact .script-paper-mast { margin-bottom: 6px; padding-bottom: 4px; }
+  .script-paper-header.compact .script-paper-title { font-size: 17px; margin: 0 0 6px 0; line-height: 1.3; }
+  .script-paper-header.compact .script-paper-by { padding: 4px 0; margin-bottom: 6px; gap: 4px 18px; }
+  .script-focus {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    overflow-y: auto;
+    border-radius: 0;
+    border: none;
+    padding: 0 0 80px 0;
+  }
+  .script-focus .script-sticky { margin: 0 0 14px 0; padding: 14px 0 0 0; }
+  .script-focus-inner { max-width: 840px; margin: 0 auto; padding: 0 28px; }
+  .script-focus .script-sticky .script-focus-inner { padding-top: 0; padding-bottom: 0; }
+
   /* Paper content overrides to guarantee clean paper look in both themes */
   .script-paper article {
     background: transparent !important;
