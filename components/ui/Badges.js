@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { STATUS_META, ROLE_LABEL } from '../../utils/constants';
 import { Icon } from './Icons';
+import { statusLabel } from '../../lib/core';
 
-export function StatusBadge({ status, removed = false, flash = false, compact = false }) {
+export function StatusBadge({ status, type = '', removed = false, flash = false, compact = false }) {
   const meta = STATUS_META[status] || STATUS_META.Draft;
   const pillClasses = compact
     ? `inline-flex items-center gap-1.5 whitespace-normal leading-tight max-w-full rounded-full px-2 py-0.5 text-[10.5px] font-medium ring-1 ring-inset backdrop-blur-md ${meta.tone}${flash ? ' pill-alert' : ''}`
@@ -10,7 +11,7 @@ export function StatusBadge({ status, removed = false, flash = false, compact = 
   return (
     <span className={pillClasses}>
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot} ${meta.live ? 'live-dot' : ''}`} />
-      {removed ? 'Published, later removed' : status}
+      {removed ? 'Published, later removed' : statusLabel(status, type)}
     </span>
   );
 }

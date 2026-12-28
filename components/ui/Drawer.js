@@ -3766,7 +3766,7 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <TypeBadge type={row.content_type} />
-              <StatusBadge status={row.status} removed={isRemovedPublished(row)} />
+              <StatusBadge type={row.content_type} status={row.status} removed={isRemovedPublished(row)} />
               {typeHasScript(row.content_type) && savedScriptStats.words > 0 && (
                 <span className="script-duration-badge inline-block px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded border border-white/10 bg-zinc-800 text-zinc-200">
                   Script {savedScriptStats.label}

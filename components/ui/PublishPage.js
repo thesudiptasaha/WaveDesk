@@ -61,7 +61,7 @@ function PublishRowCard({ row, sectionKey, actor, team, photoTemplates, nowMs, o
             <TypeBadge type={row.content_type} />
             {row.content_uid ? <IdBox uid={row.content_uid} small /> : null}
           </div>
-          <StatusBadge compact status={row.status} flash={checkState === 'unanswered'} />
+          <StatusBadge compact type={row.content_type} status={row.status} flash={checkState === 'unanswered'} />
         </div>
 
         <div className="line-clamp-2 break-words text-[15px] font-bold uppercase tracking-wide text-white transition group-hover:text-sky-300">
@@ -206,7 +206,7 @@ function PublishTableRow({ row, sectionKey, alt, actor, team, photoTemplates, no
             {row.slug_name || row.title || 'NO SLUG...'}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-2">
-            <StatusBadge compact status={row.status} flash={flash} />
+            <StatusBadge compact type={row.content_type} status={row.status} flash={flash} />
             {checkState === 'unanswered' ? (
               <span className="text-[10.5px] font-medium text-red-400">Waiting for answer</span>
             ) : checkState === 'waiting_manager' ? (

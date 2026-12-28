@@ -85,7 +85,7 @@ Single source: `CONTENT_TYPE_CONFIG` in `lib/core.js`. Allowed values of `conten
 | EXPLAINER | Submit Script | Ready for Shoot | yes | yes | yes | full pipeline |
 | RECORDED LIVE, SOT, SHOW | same as EXPLAINER | Ready for Shoot | yes | yes | yes | full pipeline |
 | LIVE | Submit Script | **Published** | no | no | yes | live credits (live video switcher, live audio mixer); video editor hidden |
-| PACKAGE | Submit Script | **Ready for Shoot** (N219; before that: Assign Editor) | yes | yes | yes | shoot / recording like the other video types, then the editor |
+| PACKAGE | Submit Script | **Ready for Shoot** (N219; before that: Assign Editor) | yes (shown as Recording, N220) | yes | yes | voice artist records the audio (Start/Finish Recording by Voice Over Artist, Sound Recordist, Producer, Production Manager, Manager), then the editor; optional presenter video shoot not built yet |
 | PODCAST | "Ready for Shoot" button from Draft (writers) | — (no script approval) | yes | yes | script box holds the discussion topics | guest podcast, series/season/episode |
 | UNCUT | "Footage Ready" button from Draft (multimedia journalist or manager) → Assign Editor | — | no | yes | no script | reporter footage; many credits hidden |
 | PHOTO CARD | own pipeline, see section 9 | — | no | no | no | made by a graphic designer from a channel template |

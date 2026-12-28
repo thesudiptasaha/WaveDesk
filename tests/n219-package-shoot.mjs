@@ -21,3 +21,15 @@ test('Package still goes to the editor after the shoot (post stage)', () => {
   assert.equal(c.hasPostStage, true);
   assert.equal(c.usesVideoEditor, true);
 });
+
+import { getActions, statusLabel, canRunShoot } from '../lib/core.js';
+test('N220: Package shoot step is a voice recording step', () => {
+  assert.equal(statusLabel('Shooting', 'PACKAGE'), 'Recording');
+  assert.equal(statusLabel('Ready for Shoot', 'PACKAGE'), 'Ready for Recording');
+  assert.equal(statusLabel('Shooting', 'SOT'), 'Shooting');
+  assert.equal(statusLabel('Editing', 'PACKAGE'), 'Editing');
+  const voice = { active: true, full_name: 'Rina', role: 'general', role_voice_over_artist: true };
+  const row = { content_type: 'PACKAGE', status: 'Ready for Shoot', voice_over_artist: 'Rina' };
+  assert.equal(canRunShoot(voice, row), true);
+  assert.equal(canRunShoot(voice, { ...row, content_type: 'SOT' }), false);
+});

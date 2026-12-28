@@ -77,7 +77,7 @@ function DeskCardItem({
             ) : null}
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <StatusBadge status={r.status} removed={isRemovedPublished(r)} />
+            <StatusBadge type={r.content_type} status={r.status} removed={isRemovedPublished(r)} />
             {age ? <span className="text-[10.5px] text-zinc-500 whitespace-nowrap">{age}</span> : null}
           </div>
         </div>

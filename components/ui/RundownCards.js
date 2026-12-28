@@ -111,7 +111,7 @@ export function PhoneCard({ r, range, team, actor, patchRow, notify, onOpen, onR
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-white/[0.03] py-2 pl-[22px] pr-3">
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge status={r.status} removed={isRemovedPublished(r)} flash={flash} />
+          <StatusBadge type={r.content_type} status={r.status} removed={isRemovedPublished(r)} flash={flash} />
           {checkState === 'unanswered' ? (
             <span className="text-[11px] font-medium text-red-400">Waiting for answer</span>
           ) : checkState === 'waiting_manager' ? (
@@ -189,7 +189,7 @@ export function PhoneRow({ r, range, alt, onToggle, ads, checkState, flash, show
           <IdBox uid={r.content_uid} small />
           <OpenTag days={openDays} small />
           <AdBadge ads={ads} small />
-          <StatusBadge status={r.status} removed={isRemovedPublished(r)} flash={flash} />
+          <StatusBadge type={r.content_type} status={r.status} removed={isRemovedPublished(r)} flash={flash} />
           {checkState === 'unanswered' ? (
             <span className="text-[10.5px] font-medium text-red-400">Waiting for answer</span>
           ) : checkState === 'waiting_manager' ? (

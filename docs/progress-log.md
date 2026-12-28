@@ -5,6 +5,11 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 28 Dec 2026 - N220 Package is recorded, not shot (branch package-production)
+- The owner clarified: a Package is not shot; a voice artist records the audio. So the N219 Package "shoot" step became a Voice Recording step: statuses are unchanged in the database, but people see Ready for Recording / Recording and the buttons Start Recording / Finish Recording. The Voice Over Artist and the Sound Recordist may press them (plus Producer, Production Manager, Manager). No Camera Operator is needed.
+- SQL `sql/2026-12-28_package_recording.sql` patches contents_production_rules (exact-once anchor, idempotent). Production page and report still count it by the start/finish times.
+- Not built yet: the optional video shoot of a presenter part inside a Package (owner agreed it should exist after the recording; to be designed as the next step).
+
 ## 28 Dec 2026 - N219 Package shoot step and content-type picker in reports (branch package-production)
 - Package no longer skips the shoot: an approved Package script goes to Ready for Shoot, then Start Shoot / Finish Shoot like Explainer and Show. It now appears on the Production page and in the Production report. Packages already past the shoot stage carry on unchanged.
 - Every work report (Writers, Video Editors, Production, Publishing) has a content-type picker: the types found in the loaded period appear as chips (All types by default); the report and the printed paper use only the picked types, and the paper shows a "Types" line when not all are included.

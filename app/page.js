@@ -3849,7 +3849,7 @@ function NewsroomApp({ authUser, onSignOut }) {
                           <div className="font-medium text-white">{formatTime(timeIso)}</div>
                           {(showDate || !sameDay(range.start, range.end)) ? <div className="text-[11px] text-zinc-500">{formatDay(timeIso)}</div> : null}
                           <div className="mt-1 flex flex-col items-start gap-0.5">
-                            <StatusBadge compact status={r.status} removed={isRemovedPublished(r)} flash={flash} />
+                            <StatusBadge compact type={r.content_type} status={r.status} removed={isRemovedPublished(r)} flash={flash} />
                             {checkState === 'unanswered' ? (
                               <span className="text-[10.5px] font-medium text-red-400">Waiting for answer</span>
                             ) : checkState === 'waiting_manager' ? (
@@ -4167,7 +4167,7 @@ function NewsroomApp({ authUser, onSignOut }) {
                       <StaffCell r={r} team={team} actor={actor} patchRow={patchRow} notify={notify} />
                     </td>
                     <td className="px-4 py-2">
-                      <StatusBadge status={r.status} removed={isRemovedPublished(r)} />
+                      <StatusBadge type={r.content_type} status={r.status} removed={isRemovedPublished(r)} />
                     </td>
                     <td className="px-4 py-2">
                       <ScheduleCell row={r} actor={actor} onSchedule={scheduleParked} />

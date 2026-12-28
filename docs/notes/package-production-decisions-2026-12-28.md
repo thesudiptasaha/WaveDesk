@@ -16,3 +16,9 @@ Branch: `package-production`. SQL: `sql/2026-12-28_package_shoot.sql` (must be r
 ## Limits
 - Packages already in Assign Editor / later stages are not moved back.
 - The chips list only types that exist in the loaded period.
+
+## Update N220 (same day): Package is recorded, not shot
+- Owner: a Package is normally an audio recording by a voice artist; only some Packages need a video shoot of a part with a separate presenter. So Start/Finish Shoot became Start/Finish Recording for PACKAGE (same statuses and times in the database; `statusLabel` in `lib/core.js` shows Ready for Recording / Recording).
+- Allowed: Voice Over Artist (named in the column or with the role), Sound Recordist, Producer, Production Manager, Manager/Owner. No Camera Operator needed.
+- SQL `sql/2026-12-28_package_recording.sql`.
+- Owner chose: after Recording, an OPTIONAL Video Shoot stage. Not built yet; needs its own design (how it is switched on, who, which times).
