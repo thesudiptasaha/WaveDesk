@@ -694,6 +694,24 @@ const lightCss = `
   .wr-small { font-size: 8pt; color: #666666; font-weight: 400; }
   .wr-block { display: block; }
   /* the summary is page 1; the details start on page 2 (N208) */
+  /* N227: Daily Content Summary on ONE A4 page: two columns, small type */
+  .wr-onepage .wr-top { margin-bottom: 6pt; padding-bottom: 4pt; }
+  .wr-onepage .wr-title { font-size: 16pt; margin-bottom: 6pt; }
+  .wr-onepage .wr-by { margin-bottom: 6pt; padding: 3pt 0; font-size: 8pt; }
+  .wr-onepage .wr-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin-bottom: 8pt; }
+  .wr-tile { border: 1.5px solid #111111; border-radius: 4pt; padding: 6pt 8pt; text-align: center; break-inside: avoid; }
+  .wr-tile-n { font-size: 26pt; font-weight: 700; line-height: 1.1; color: #111111; }
+  .wr-tile-l { font-size: 9pt; font-weight: 700; color: #111111; margin-top: 2pt; }
+  .wr-tile-s { font-size: 7pt; color: #666666; }
+  .wr-onepage .wr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14pt; align-items: start; }
+  .wr-onepage .wr-h2 { font-size: 10pt; margin: 8pt 0 3pt 0; }
+  .wr-onepage .wr-table { font-size: 8pt; }
+  .wr-onepage .wr-table th { font-size: 7pt; padding: 2pt 3pt; }
+  .wr-onepage .wr-table td { padding: 1.5pt 3pt; }
+  .wr-onepage .wr-table th.wr-num { white-space: normal; }
+  .wr-onepage .wr-table td:first-child { white-space: nowrap; }
+  .wr-onepage .wr-small { font-size: 7pt; }
+  .wr-onepage { break-inside: avoid; }
   .wr-details { break-before: page; page-break-before: always; }
   @media screen { .wr-details { margin-top: 18pt; padding-top: 12pt; border-top: 2px dashed #999999; } }
 

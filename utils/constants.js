@@ -249,6 +249,7 @@ export const WORK_REPORT_LABELS = {
   production: 'Production',
   publishing: 'Publishing',
   daily: 'Daily Summary',
+  content: 'Daily Content Summary',
   everybody: 'Everybody',
   print: 'Print report',
   loading: 'Loading the report...',

@@ -33,6 +33,7 @@ EXPLAINER, LIVE, RECORDED LIVE, SOT, PACKAGE (= STORY), SHOW, PODCAST (N181–N1
 
 ## Features by area
 
+* **Daily Content Summary** (N227): Reports page, button "Daily Content Summary"; one day only (default today, no range): four number tiles and the Daily Summary tables on one A4 page, with only the previous day's published data (`buildContentSummary`, RPC `work_report_publishing` for the day before). The Daily Summary itself is unchanged.
 * **Production log and report types** (N224): the Production log, the Production report and the Daily Summary Productions table count Explainer, Package, Live, Recorded Live, Show and Podcast; the log shows Start / End and the credits Writer, Presenter, Voice artist.
 * **Daily Summary report** (N221): Reports page, one paper with 4 tables (scripts, shot/recorded, edited, published) for a day or range; `lib/dailySummary.js`; RPC `work_report_daily_shots`.
 * **Package shoot and report type picker** (N219): Package has Start/Finish Shoot and shows on the Production page and report; every work report has a content-type chip picker (`lib/reportTypes.js`).

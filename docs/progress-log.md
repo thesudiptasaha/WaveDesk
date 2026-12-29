@@ -5,6 +5,11 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 29 Dec 2026 - N227 Daily Content Summary (one page, for management)
+- New report button "Daily Content Summary" on the Reports page, for management. It is for ONE day only (chips Today, Yesterday, or a date; default today; no range). One A4 page: four big number tiles (scripts submitted, productions, videos edited, published on the previous day), then tables: scripts by writer, productions, presenters and voice artists, published on the PREVIOUS day (one row per channel, columns Explainer, Package, Live, Recorded Live, Total), videos edited by editor. The chosen day's own published data is not shown or read.
+- The existing Daily Summary is unchanged (still 3 printed pages). No SQL: the previous day is read with the existing `work_report_publishing` RPC. `lib/dailySummary.js` `buildContentSummary`; test `tests/n227-content-summary.mjs`.
+- Limit: one page holds about 20 people per table; more rows than that would run onto a second page.
+
 ## 29 Dec 2026 - N226 Show and Podcast in the Daily Summary Productions table and the Production report (one commit with N224 to N226, pushed straight to main)
 - The Daily Summary "Productions" table now has Show and Podcast rows (Explainer, Package, Live + Recorded Live, Show, Podcast). The Production report (SQL work_report_production) also counts Show and Podcast, so the log, the report and the Daily Summary use the same six types. SOT is still not counted. SQL `sql/2026-12-29_production_and_summary_types.sql`.
 
