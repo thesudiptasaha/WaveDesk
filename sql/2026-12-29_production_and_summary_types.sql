@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-29)
 -- N224-N226: Production log / Production report / Daily Summary now count Explainer, Package, Live, Recorded Live, Show and Podcast (SOT is not counted).
 -- Two read-only report functions are replaced (nothing is lost):
 --  1. work_report_production(): the six types (Live by its live times, the others by shoot start), shoot entries as before, and a new column voice_artist.
