@@ -49,6 +49,8 @@ export const APP_CONTACT_EMAIL = 'sudipto.pro.i@gmail.com';
 export const SCRIPT_WORDS_PER_MINUTE = 130;
 
 export const PRODUCTION_LOOKBACK_DAYS = 14;
+/* The types counted in the Production log (owner, 2026-12-29; Show and Podcast added later the same day). The Production report counts Explainer, Package, Live and Recorded Live only. Live is counted by its live times (no shoot), Package is the voice recording. */
+export const PRODUCTION_LOG_TYPES = ['EXPLAINER', 'PACKAGE', 'LIVE', 'RECORDED LIVE', 'SHOW', 'PODCAST'];
 export const PRODUCTION_CONTENT_TYPES = ['EXPLAINER', 'PACKAGE', 'RECORDED LIVE', 'SOT', 'SHOW', 'PODCAST'];
 export const PRODUCTION_EXCLUDED_STATUSES = ['Published', 'Dropped', 'On Hold'];
 export const PRODUCTION_WAITING_STATUSES = ['Ready for Shoot', 'Shooting', 'Re-Shoot'];

@@ -5,13 +5,13 @@ const test = (n, f) => { f(); passed += 1; };
 const add = (ymd, n) => { const d = new Date(`${ymd}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const T = '2026-12-26';
 const at = (ymd, hm) => `${ymd}T${hm}:00+06:00`;
-const c = (id, o) => ({ id, status: 'Ready for Shoot', content_type: 'SHOW', channel: 'Main', slug_name: `S${id}`, ...o });
+const c = (id, o) => ({ id, status: 'Ready for Shoot', content_type: 'EXPLAINER', channel: 'Main', slug_name: `S${id}`, ...o });
 const rows = [
   c(1, { shoot_planned_at: at(T, '10:00') }),
   c(2, { shoot_planned_at: at('2026-12-20', '09:00') }),
   c(3, { shoot_planned_at: at('2026-12-30', '09:00') }),
   c(4, {}),
-  c(5, { status: 'Editing', content_type: 'SOT', shoot_started_at: at(T, '09:00'), files_delivered_at: at(T, '12:00') }),
+  c(5, { status: 'Editing', content_type: 'EXPLAINER', shoot_started_at: at(T, '09:00'), files_delivered_at: at(T, '12:00') }),
   c(6, { status: 'Editing', shoot_started_at: at('2026-12-25', '09:00') }),
   c(7, { status: 'Editing', shoot_started_at: at('2026-12-10', '09:00'), files_delivered_at: at('2026-12-10', '12:00') }),
   c(8, { status: 'Dropped', shoot_planned_at: at(T, '11:00') }),
@@ -33,7 +33,7 @@ test('to-shoot order: today, older (earliest first), future, no time', () => {
 test('log numbered, in shot order, with type counts; follow-up only before the range', () => {
   const b = buildBoard(rows, entries, { range, today: T, team });
   assert.deepEqual(b.log.map((i) => [i.no, i.key]), [[1, 'e:e2'], [2, 'c:5']]);
-  assert.deepEqual(b.typeCounts, [{ label: 'No type yet', count: 1 }, { label: 'SOT', count: 1 }]);
+  assert.deepEqual(b.typeCounts, [{ label: 'EXPLAINER', count: 1 }, { label: 'No type yet', count: 1 }]);
   assert.deepEqual(b.followup.map((i) => i.key), ['c:6']);
 });
 test('a longer range moves content from follow-up to the log; dropped and cancelled never show', () => {

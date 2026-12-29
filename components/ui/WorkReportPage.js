@@ -128,13 +128,14 @@ function ProductionDoc({ report, start, end, now, typesText }) {
             <thead>
               <tr>
                 <th style={{ width: '5%' }}>No.</th>
-                <th style={{ width: '14%' }}>Shoot time</th>
+                <th style={{ width: '13%' }}>Shoot time</th>
                 <th>Slug & ID</th>
                 <th style={{ width: '11%' }}>Type</th>
-                <th style={{ width: '12%' }}>Production Manager</th>
-                <th style={{ width: '11%' }}>Producer</th>
-                <th style={{ width: '11%' }}>Writer</th>
-                <th style={{ width: '11%' }}>Presenter</th>
+                <th style={{ width: '11%' }}>Production Manager</th>
+                <th style={{ width: '10%' }}>Producer</th>
+                <th style={{ width: '10%' }}>Writer</th>
+                <th style={{ width: '10%' }}>Presenter</th>
+                <th style={{ width: '10%' }}>Voice artist</th>
               </tr>
             </thead>
             <tbody>
@@ -152,6 +153,7 @@ function ProductionDoc({ report, start, end, now, typesText }) {
                   <td>{it.producer || '—'}</td>
                   <td>{it.writer || '—'}</td>
                   <td>{it.presenter || '—'}</td>
+                  <td>{it.voiceArtist || '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -330,7 +332,7 @@ function DailyDoc({ report, start, end, now }) {
           <thead>
             <tr>
               <th>Name</th>
-              <th className="wr-num">Presenter (Explainer, Live and Recorded Live)</th>
+              <th className="wr-num">Presenter (Explainer, Live, Recorded Live, Show and Podcast)</th>
               <th className="wr-num">Voice artist (Package)</th>
             </tr>
           </thead>

@@ -22,7 +22,7 @@ test('an entry that was made into a content is not shown twice (shot or not shot
   assert.deepEqual(b.log.map((i) => i.uid), ['U3']);
 });
 test('the content made from a shot entry shows in the log with the entry ID and times', () => {
-  const row = { id: 5, status: 'Assign Editor', content_type: 'SHOW', channel: 'Main', slug_name: 'A', content_uid: 'U1', shoot_started_at: at('09:00'), shoot_finished_at: at('09:30') };
+  const row = { id: 5, status: 'Assign Editor', content_type: 'EXPLAINER', channel: 'Main', slug_name: 'A', content_uid: 'U1', shoot_started_at: at('09:00'), shoot_finished_at: at('09:30') };
   const b = buildBoard([row], [{ id: 'e1', title: 'A', status: 'shot', started_at: at('09:00'), content_uid: 'U1', converted_content_id: '5' }], { range, today: T });
   assert.equal(b.log.length, 1);
   assert.equal(b.log[0].uid, 'U1');

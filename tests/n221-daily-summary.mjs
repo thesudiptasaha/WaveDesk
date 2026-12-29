@@ -19,6 +19,9 @@ const rows = [
   { _src: 'shot', content_type: 'LIVE', presenter: 'Nabil' },
   { _src: 'shot', content_type: 'RECORDED LIVE', presenter: ' ' },
   { _src: 'shot', content_type: 'PACKAGE', voice_artist: 'Rina', presenter: 'Ignored' },
+  { _src: 'shot', content_type: 'SHOW', presenter: 'Anika' },
+  { _src: 'shot', content_type: 'PODCAST', presenter: 'Mina' },
+  { _src: 'shot', content_type: 'SOT', presenter: 'Nobody' },
   { _src: 'pub', content_type: 'EXPLAINER', channel: 'The Wave 24' },
   { _src: 'pub', content_type: 'PACKAGE', channel: 'The Wave 24' },
   { _src: 'pub', content_type: 'LIVE', channel: 'The Wave Faith' },
@@ -34,10 +37,10 @@ test('table 1: only Explainer and Package scripts', () => {
   assert.deepEqual(s.hiddenKeys, ['EXPLAINER', 'PACKAGE']);
   assert.deepEqual(s.people.map((p) => [p.name, p.total]), [['Rima', 2], ['Sara', 1]]);
 });
-test('table 2: Explainer, Package and Live with Recorded Live together, one table', () => {
+test('table 2: Explainer, Package, Live with Recorded Live together, Show and Podcast, one table (SOT not counted)', () => {
   const sh = buildDailySummary(rows, CH).shots;
-  assert.deepEqual(sh.rows.map((x) => [x.key, x.count]), [['EXPLAINER', 2], ['PACKAGE', 1], ['LIVE', 2]]);
-  assert.equal(sh.total, 5);
+  assert.deepEqual(sh.rows.map((x) => [x.key, x.count]), [['EXPLAINER', 2], ['PACKAGE', 1], ['LIVE', 2], ['SHOW', 1], ['PODCAST', 1]]);
+  assert.equal(sh.total, 7);
 });
 test('table 3: Recorded Live and Uncut edits are left out', () => {
   const e = buildDailySummary(rows, CH).edits;
@@ -67,8 +70,8 @@ test('empty input', () => {
 
 test('presenters and voice artists table', () => {
   const p = buildDailySummary(rows, CH).people;
-  assert.deepEqual(p.rows.map((x) => [x.name, x.presenter, x.voice]), [['Anika', 2, 0], ['Nabil', 2, 0], ['Rina', 0, 1]]);
-  assert.equal(p.presenterTotal, 4);
+  assert.deepEqual(p.rows.map((x) => [x.name, x.presenter, x.voice]), [['Anika', 3, 0], ['Nabil', 2, 0], ['Mina', 1, 0], ['Rina', 0, 1]]);
+  assert.equal(p.presenterTotal, 6);
   assert.equal(p.voiceTotal, 1);
   assert.deepEqual(buildDailySummary([], CH).people.rows, []);
 });

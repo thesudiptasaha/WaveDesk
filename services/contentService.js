@@ -30,6 +30,8 @@ const PRODUCTION_ROW_COLUMNS = [
   'shoot_planned_end_at',
   'shoot_started_at',
   'shoot_finished_at',
+  'live_started_at',
+  'live_finished_at',
   'shoot_location',
   'speakers',
   'production_notes',
@@ -157,10 +159,10 @@ export async function fetchProductionRange(orgId, startYmd, endYmd) {
       .from('contents')
       .select(PRODUCTION_ROW_COLUMNS)
       .or(`organization_id.eq.${orgId},organization_id.is.null`)
-      .in('content_type', PRODUCTION_CONTENT_TYPES)
+      .in('content_type', [...PRODUCTION_CONTENT_TYPES, 'LIVE'])
       .neq('status', 'Dropped')
-      .gte('shoot_started_at', s)
-      .lt('shoot_started_at', e)
+      /* shot in the range, or (Live) on air in the range */
+      .or(`and(shoot_started_at.gte.${s},shoot_started_at.lt.${e}),and(live_started_at.gte.${s},live_started_at.lt.${e})`)
       .order('id', { ascending: true })
   );
   if (res.error) return { data: [], demo: false, error: res.error };

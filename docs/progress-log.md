@@ -5,6 +5,19 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 29 Dec 2026 - N226 Show and Podcast in the Daily Summary Productions table and the Production report (one commit with N224 to N226, pushed straight to main)
+- The Daily Summary "Productions" table now has Show and Podcast rows (Explainer, Package, Live + Recorded Live, Show, Podcast). The Production report (SQL work_report_production) also counts Show and Podcast, so the log, the report and the Daily Summary use the same six types. SOT is still not counted. SQL `sql/2026-12-29_production_and_summary_types.sql`.
+
+## 29 Dec 2026 - N225 Show and Podcast in the Production log and the presenter count (one commit with N224 to N226, pushed straight to main)
+- The Production page log now also counts Show and Podcast (so: Explainer, Package, Live, Recorded Live, Show, Podcast; SOT is still not in the log). The Production report still counts the four types of N224.
+- Daily Summary: a presenter's work now counts Explainer, Live, Recorded Live, Show and Podcast; a voice artist's work counts Package. The Productions table is unchanged. SQL `sql/2026-12-29_production_and_summary_types.sql`.
+
+## 29 Dec 2026 - N224 Production log and report: Explainer, Package, Live, Recorded Live (one commit with N224 to N226, pushed straight to main)
+- The Production page log (what was shot in the chosen days) and the Production report now count only Explainer, Package, Live and Recorded Live. SOT, Show and Podcast are no longer in the log; if their files are pending they still show in the files follow-up. A Live is in the log from the moment it goes on air (start = On Air, end = Finish Live); it has no shoot times.
+- Log table: the Type column is gone (the type badge stays in the title block), the Time column shows Start and End (and the day), the Credit column shows Writer, Presenter and Voice artist.
+- Production report: same four types (Live by live times, Package = the voice recording) and a new Voice artist column. SQL `sql/2026-12-29_production_and_summary_types.sql`.
+- Daily Summary (N223) already did: presenters counted on Explainer, Live and Recorded Live; voice artists counted on Package.
+
 ## 28 Dec 2026 - N223 Daily Summary: presenters and voice artists table, fewer columns (branch daily-summary-v3)
 - New table of presenters (Explainer, Live, Recorded Live) and voice artists (Package) with counts, under Productions. Scripts, Productions and Videos edited lose some columns (the hidden type names are written in brackets above Total). Five tables, two per printed page, so the paper is 3 pages. SQL `sql/2026-12-28_daily_summary_people.sql`.
 
