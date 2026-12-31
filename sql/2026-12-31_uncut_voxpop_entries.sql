@@ -1,3 +1,4 @@
+-- already run live (confirmed by the owner on 2026-12-31)
 -- N228: Vox Pop content type + field entries (one entry holds many Uncut / Vox Pop contents)
 -- Run once in the Supabase SQL Editor (one transaction; if any step fails nothing changes).
 -- (1) The content type rule now allows 'VOX POP'.
