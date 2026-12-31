@@ -399,7 +399,7 @@ function DailyDoc({ report, start, end, now }) {
       <PublishedTable published={published} />
 
       <p className="wr-small">
-        Scripts: Explainer and Package, the day a script was first submitted. Productions: the day Finish Shoot was pressed (Live: Finish Live; Package: Finish Recording, audio). Edited: the day the editor sent the video to review (Recorded Live is not counted). Published: the publish day.
+        Scripts: Explainer and Package, the day a script was first submitted. Productions: the day Finish Shoot was pressed (Live: Finish Live; Package: Finish Recording, audio). Edited: the day the editor sent the video to review (Recorded Live, Uncut and Vox Pop are not counted). Published: the publish day.
       </p>
     </div>
   );

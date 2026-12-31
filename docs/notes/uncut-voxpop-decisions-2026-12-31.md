@@ -6,7 +6,7 @@ Owner's answers (31 Dec)
 1. Rundown shows only the clips (separate rows), not an entry card.
 2. One entry may mix Uncut and Vox Pop.
 3. The entry's editor is the default for its clips; a clip can have another editor.
-4. Uncut and Vox Pop count in the Daily Summary Videos Edited table, not in the Production log or report.
+4. Uncut and Vox Pop are not counted in the Daily Summary or the Daily Content Summary Videos Edited table, nor in the Production log or report (owner's correction, 31 Dec: the first answer said "count in Videos Edited"). They are counted only in the Video Editors work report.
 5. Slug name is not mandatory for either type; the Rundown shows the title line by default; with no title it shows "Uncut" / "Vox Pop" plus the event, location or person.
 
 Built

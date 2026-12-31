@@ -96,13 +96,13 @@ test('VOX POP is configured like UNCUT and works the same in the pipeline', () =
   }
 });
 
-test('Daily Summary: Uncut and Vox Pop edits are counted, Recorded Live edits are not', () => {
+test('Daily Summary: Uncut, Vox Pop and Recorded Live edits are not counted (only the Video Editors work report counts them)', () => {
   const rows = [
     { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'UNCUT' },
     { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'VOX POP' },
     { _src: 'work', kind: 'edit', person: 'Mina', content_type: 'RECORDED LIVE' },
   ];
   const e = buildDailySummary(rows).edits;
-  assert.equal(e.total, 2);
-  assert.deepEqual(e.types, { UNCUT: 1, 'VOX POP': 1 });
+  assert.equal(e.total, 0);
+  assert.deepEqual(e.types, {});
 });
