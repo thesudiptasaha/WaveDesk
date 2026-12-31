@@ -2168,6 +2168,13 @@ function NewsroomApp({ authUser, onSignOut }) {
   };
   /* N228: a field entry = one place or event with many Uncut / Vox Pop clips. The entry and all its contents are saved together;
      when "Footage is shot" is ticked every clip is sent to editing (Footage Ready) one after the other. */
+  /* Shows a change made in the database (for example a new editor of a whole entry) on the rows already loaded. */
+  const patchRowsLocal = (ids, patch) => {
+    if (!ids || ids.length === 0) return;
+    const has = new Set(ids);
+    rowsRef.current = rowsRef.current.map((r) => (has.has(r.id) ? { ...r, ...patch } : r));
+    setRows((rs) => rs.map((r) => (has.has(r.id) ? { ...r, ...patch } : r)));
+  };
   const saveFieldEntry = async (entry, clips) => {
     if (!actor || actor.active === false) {
       notify('Inactive members cannot create content', 'error');
@@ -4364,7 +4371,7 @@ function NewsroomApp({ authUser, onSignOut }) {
           <span className="hidden sm:inline">Field entry</span>
         </button>
       ) : null}
-      {showFieldEntry ? <FieldEntryModal channels={channels} team={team} actor={actor} onClose={() => setShowFieldEntry(false)} onSave={saveFieldEntry} /> : null}
+      {showFieldEntry ? <FieldEntryModal channels={channels} team={team} actor={actor} orgId={org ? org.id : null} notify={notify} errText={errText} onPatchRows={patchRowsLocal} onClose={() => setShowFieldEntry(false)} onSave={saveFieldEntry} /> : null}
       {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); setNewFrom(null); }} onCreate={createContent} prefill={newFrom ? newFrom.prefill : null} extraFields={newFrom ? newFrom.extra : null} onCreated={newFrom ? newFrom.onDone : null} allowedTypes={newFrom ? newFrom.allowedTypes : null} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} podcasts={podcasts} /> : null}
       {showAddPlatform ? <AddPlatformModal existing={platforms} onClose={() => setShowAddPlatform(false)} onAdd={addPlatform} /> : null}
       {showCardDesk ? (

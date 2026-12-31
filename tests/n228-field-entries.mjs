@@ -106,3 +106,46 @@ test('Daily Summary: Uncut, Vox Pop and Recorded Live edits are not counted (onl
   assert.equal(e.total, 0);
   assert.deepEqual(e.types, {});
 });
+
+import { summarizeEntries, entryEditorChange, entryCounts, canDeleteFieldEntry } from '../lib/fieldEntries.js';
+
+test('entry list: counts per entry, newest day first', () => {
+  const entries = [
+    { id: 'E1', entry_date: '2026-12-30', place: 'A', created_at: '2026-12-30T05:00:00Z' },
+    { id: 'E2', entry_date: '2026-12-31', place: 'B', created_at: '2026-12-31T05:00:00Z' },
+    { id: 'E3', entry_date: '2026-12-31', place: 'C', created_at: '2026-12-31T08:00:00Z' },
+  ];
+  const clips = [
+    { id: 1, field_entry_id: 'E2', status: 'Draft' },
+    { id: 2, field_entry_id: 'E2', status: 'Editing' },
+    { id: 3, field_entry_id: 'E2', status: 'Published' },
+    { id: 4, field_entry_id: 'E1', status: 'Assign Editor' },
+    { id: 5, field_entry_id: null, status: 'Draft' },
+  ];
+  const s = summarizeEntries(entries, clips);
+  assert.deepEqual(s.map((e) => e.id), ['E3', 'E2', 'E1']);
+  const e2 = s.find((e) => e.id === 'E2');
+  assert.deepEqual([e2.total, e2.drafts, e2.editing, e2.published], [3, 1, 1, 1]);
+  assert.equal(s.find((e) => e.id === 'E3').total, 0);
+  assert.equal(entryCounts(e2), '3 clips, 1 draft, 1 in editing, 1 published');
+  assert.equal(entryCounts(s[0]), 'No clips');
+  assert.equal(entryCounts({ total: 1, drafts: 0, editing: 0, published: 1 }), '1 clip, 1 published');
+  assert.deepEqual(summarizeEntries(null, null), []);
+});
+
+test('changing the editor of an entry: only clips on the old editor that are not editing yet follow', () => {
+  const clips = [
+    { id: 1, status: 'Draft', video_editor: 'Joy' },
+    { id: 2, status: 'Editing', video_editor: 'Joy' },
+    { id: 3, status: 'Draft', video_editor: 'Mina' },
+  ];
+  assert.deepEqual(entryEditorChange(clips, 'Joy'), { ids: [1], kept: 2 });
+  assert.deepEqual(entryEditorChange([], 'Joy'), { ids: [], kept: 0 });
+});
+
+test('who may delete an entry', () => {
+  assert.equal(canDeleteFieldEntry({ active: true, role: 'owner' }), true);
+  assert.equal(canDeleteFieldEntry({ active: true, role: 'manager' }), true);
+  assert.equal(canDeleteFieldEntry({ active: true, role_producer: true }), false);
+  assert.equal(canDeleteFieldEntry({ active: false, role: 'owner' }), false);
+});

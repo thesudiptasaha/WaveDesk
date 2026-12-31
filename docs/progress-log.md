@@ -5,6 +5,12 @@ Master documents live in docs/ in this repo. The Claude Project holds only a poi
 মূল ডকুমেন্টসমূহ: `docs/RULES.md` · `docs/blueprint-en.md` · `docs/blueprint-bn.md` · `docs/business-and-operations.md` · `docs/architecture-django-transition.md` · `docs/developer-guide-learning.md` · `docs/open-tasks.md` · `docs/progress-log.md` (ঐতিহাসিক পরিকল্পনার খসড়া: antigravity-tasks, schema-snapshot, file-management-plan)
 প্রতিটা কমিট আমি GitHub থেকে নিয়ে যাচাই করেছি (undefined-name চেক ০ এরর + `npm run build` সফল)।
 
+## 31 Dec 2026 - N229 Field entries: list, change editor, edit, delete
+- The Field entry window has two tabs: "New entry" and "Entries". Entries lists the last 100 entries (newest day first) with the place, channel, journalist, editor and the counts (clips, drafts, in editing, published).
+- Change editor: sets the Video Editor of the entry and of every clip that is not editing yet and still has the old editor; clips with their own editor, or already editing, are not touched. Edit place and note: the clips that still show the old place as Location get the new place. Delete entry: Owner and Managers only; the clips stay as normal contents (only the link is removed).
+- The content drawer of a clip shows "Field entry: place, day, number of clips".
+- No SQL (the N228 table rules already allow update and delete). To check live: deleting an entry makes the database clear the link on its clips.
+
 ## 31 Dec 2026 - N228 Vox Pop and field entries (Uncut / Vox Pop with many contents)
 - New content type VOX POP, same steps as Uncut (Draft -> Footage Ready -> Assign Editor -> Editing -> Video Review -> Ready to Publish -> Published; no script, no shoot, no Re-Shoot). Every rule that said UNCUT now says "Uncut or Vox Pop" (`isUncutLike` in `lib/fieldEntries.js`; database: `contents_production_rules`, `guard_contents_update`, `contents_speakers_guard`). Vox Pop has the speakers list too.
 - Field entry: a new button "Field entry" (Owner, Manager, Producer, Multimedia Journalist). One place or event, channel, Multimedia Journalist (the creator, if he is one), optional default Video Editor and many clips (Uncut or Vox Pop, each with an optional title and person). Saved together; "Footage is shot" sends every clip straight to editing. Each clip then has its own review and its own publish time. Rundown shows only the clips.

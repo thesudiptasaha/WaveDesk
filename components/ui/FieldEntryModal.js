@@ -4,12 +4,14 @@ import { useMemo, useState } from 'react';
 import { inputBase, btnPrimary, btnGhost, Field, SelectBox, ModalShell } from './Shared';
 import { PersonSelect } from './PersonPicker';
 import { Icon } from './Icons';
+import FieldEntryList from './FieldEntryList';
 import { eligibleMembers } from '../../lib/core';
 import { newClip, entryError, defaultSlug, CLIP_LABEL, MAX_CLIPS, UNCUT_LIKE_TYPES } from '../../lib/fieldEntries';
 
 /* One entry = one place or event with many Uncut / Vox Pop clips (N228). The Multimedia Journalist fills it once, outdoors, and saves everything together.
    Nothing here is mandatory except the place or event, the channel and one clip; the slug of each clip is made from its title, or from the type and the person or place. */
-export default function FieldEntryModal({ channels, team, actor, onClose, onSave }) {
+export default function FieldEntryModal({ channels, team, actor, orgId, notify, errText, onPatchRows, onClose, onSave }) {
+  const [tab, setTab] = useState('new');
   const journalists = eligibleMembers(team, 'role_multimedia_journalist');
   const editors = eligibleMembers(team, 'role_video_editor');
   const [f, setF] = useState({
@@ -43,16 +45,35 @@ export default function FieldEntryModal({ channels, team, actor, onClose, onSave
   return (
     <ModalShell
       title="New field entry"
-      subtitle="One place or event, many Uncut and Vox Pop clips. Save them all at once."
+      subtitle={tab === 'new' ? 'One place or event, many Uncut and Vox Pop clips. Save them all at once.' : 'The entries of the last days. Change the editor of a whole entry, edit or delete it.'}
       onClose={onClose}
       drawer
       footer={
-        <>
-          <button className={btnGhost} onClick={onClose} disabled={busy}>Cancel</button>
-          <button className={btnPrimary} disabled={busy} onClick={submit}>{busy ? 'Saving…' : `Save ${clips.length} clip${clips.length === 1 ? '' : 's'}`}</button>
-        </>
+        tab === 'new' ? (
+          <>
+            <button className={btnGhost} onClick={onClose} disabled={busy}>Cancel</button>
+            <button className={btnPrimary} disabled={busy} onClick={submit}>{busy ? 'Saving…' : `Save ${clips.length} clip${clips.length === 1 ? '' : 's'}`}</button>
+          </>
+        ) : (
+          <button className={btnGhost} onClick={onClose}>Close</button>
+        )
       }
     >
+      <div className="mb-3 flex gap-2 px-1 sm:px-2">
+        {[['new', 'New entry'], ['list', 'Entries']].map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setTab(k)}
+            className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition ${tab === k ? 'border-sky-400/60 bg-sky-500/15 text-sky-200' : 'border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:bg-white/[0.07]'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'list' ? (
+        <FieldEntryList orgId={orgId} team={team} actor={actor} notify={notify} errText={errText} onPatchRows={onPatchRows} />
+      ) : (
       <div className="space-y-5 p-1 sm:p-2">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Place or event *">
@@ -124,6 +145,7 @@ export default function FieldEntryModal({ channels, team, actor, onClose, onSave
 
         {tried && err ? <p className="text-[12px] text-red-400">{err}</p> : null}
       </div>
+      )}
     </ModalShell>
   );
 }

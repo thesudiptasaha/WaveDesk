@@ -21,5 +21,7 @@ Defaults taken (owner did not decide; change on request)
 - Entry form is a normal responsive form (works on a phone); no separate mobile screen.
 - Published table of the Daily Summary still counts only Explainer, Package, Live and Recorded Live (owner's earlier rule).
 
+Built in N229 (31 Dec): the Entries tab (list with counts), change the editor of a whole entry (only clips not editing yet and still on the old editor follow), edit place and note, delete an entry (Owner and Managers; the clips stay, only the link is removed; owner's answer: the list lives inside the Field entry window), the entry line in the drawer.
+
 Not built yet
-- Change the editor of a whole entry in one go, show the entry (place, number of clips) in the drawer, a list of entries, edit or delete an entry from the UI.
+- Moving a clip from one entry to another, adding clips to an existing entry.

@@ -52,6 +52,7 @@ import {
   BookingStatusModal
 } from './BookingInvite';
 import { isUncutLike } from '../../lib/fieldEntries';
+import FieldEntryNote from './FieldEntryNote';
 
 
 
@@ -1202,6 +1203,7 @@ function ShootCard({ row, actor, patch, locationOptions = [], locationListed = f
           {isUncutLike(row?.content_type) && !row.shoot_location?.trim() && canEdit ? (
             <p className="text-[12px] text-amber-400">Location not set</p>
           ) : null}
+          {row?.field_entry_id ? <FieldEntryNote entryId={row.field_entry_id} /> : null}
           {!canEdit ? (
             <p className="flex items-center gap-1.5 text-[12px] text-zinc-500">
               <LockIcon message={lockMsg} /> {lockMsg}
