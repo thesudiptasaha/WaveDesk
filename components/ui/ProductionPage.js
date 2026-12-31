@@ -33,6 +33,7 @@ import { ShootEntryForm } from './ShootEntryForm';
 import { PageReportBox } from './PageReportBox';
 import { btnPrimary, btnGhost, CreditList } from './Shared';
 import { creditLines } from '../../lib/credits';
+import { isUncutLike } from '../../lib/fieldEntries';
 
 export function PageHeader({ title, subtitle, backLabel, onBack, right }) {
   return (
@@ -219,7 +220,7 @@ function ContentSteps({ row, actor, photoTemplates, onRun, onPatchRow, onPlay, s
     ? 'Done'
     : !canTickFilesDelivered(actor, row)
     ? 'Only the crew (Camera Operator, Data Wrangler, Producer, Production Manager) or a Manager can tick this'
-    : !(FILES_DELIVERED_STATUSES.includes(row.status) || (row.content_type === 'UNCUT' && row.status === 'Draft'))
+    : !(FILES_DELIVERED_STATUSES.includes(row.status) || (isUncutLike(row.content_type) && row.status === 'Draft'))
     ? 'Available from Shooting onwards'
     : '';
   const stepHandlers = {

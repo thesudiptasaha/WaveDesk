@@ -60,6 +60,9 @@ import { fetchPodcasts, createPodcast, updatePodcast } from '../services/podcast
 import { ExternalHome } from '../components/ui/ExternalHome';
 import { fetchExternalHome } from '../services/externalService';
 import { canManagePodcasts } from '../lib/podcasts';
+import { isUncutLike, canMakeFieldEntry, buildEntryRow, buildClipRows } from '../lib/fieldEntries';
+import { createFieldEntry, createClipContents, deleteFieldEntry } from '../services/fieldEntryService';
+import FieldEntryModal from '../components/ui/FieldEntryModal';
 
 /* What the Setup page may show to this member (see lib/setup.js). */
 function setupAccess(actor) {
@@ -678,6 +681,7 @@ function NewsroomApp({ authUser, onSignOut }) {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [showNew, setShowNew] = useState(false);
+  const [showFieldEntry, setShowFieldEntry] = useState(false);
     const [showBackup, setShowBackup] = useState(false);
   const [showCardDesk, setShowCardDesk] = useState(false);
   const [activePage, setActivePage] = useState('rundown');
@@ -1774,7 +1778,7 @@ function NewsroomApp({ authUser, onSignOut }) {
         }
         const denied = Object.keys(patch).find((k) => {
           if (k === 'scheduled_publish_time' && canRescheduleRow(actor, prev)) return false;
-          if (k === 'video_editor' && prev.content_type === 'UNCUT' && isUncutReporter(actor, prev)) {
+          if (k === 'video_editor' && isUncutLike(prev.content_type) && isUncutReporter(actor, prev)) {
             if (patch.video_editor === actor.full_name || (prev.video_editor === actor.full_name && !patch.video_editor)) {
               return false;
             }
@@ -2115,7 +2119,7 @@ function NewsroomApp({ authUser, onSignOut }) {
       return false;
     }
     const now = new Date().toISOString();
-    const isUncut = data.content_type === 'UNCUT';
+    const isUncut = isUncutLike(data.content_type);
     const isCard = typeIsCard(data.content_type);
     const hasScript = typeHasScript(data.content_type);
     const sanitized = {
@@ -2161,6 +2165,57 @@ function NewsroomApp({ authUser, onSignOut }) {
     setRows((rs) => [...rs.filter((r) => r.id !== saved.id), saved]);
     notify('Content created', 'success');
     return saved;
+  };
+  /* N228: a field entry = one place or event with many Uncut / Vox Pop clips. The entry and all its contents are saved together;
+     when "Footage is shot" is ticked every clip is sent to editing (Footage Ready) one after the other. */
+  const saveFieldEntry = async (entry, clips) => {
+    if (!actor || actor.active === false) {
+      notify('Inactive members cannot create content', 'error');
+      return false;
+    }
+    if (!supabase) {
+      notify('Not connected to the database', 'error');
+      return false;
+    }
+    const now = new Date().toISOString();
+    const entryRes = await createFieldEntry(buildEntryRow(entry, org ? org.id : null, actor.full_name, toLocalInput(now).slice(0, 10)));
+    if (entryRes.error) {
+      notify(`Could not save the entry: ${errText(entryRes.error)}`, 'error');
+      return false;
+    }
+    const base = {
+      organization_id: org ? org.id : null,
+      status: 'Draft',
+      target_platforms: ['youtube', 'facebook'],
+      shorts: [],
+      revisions: [],
+      audit_log: [{ kind: 'status', actor: actor.full_name, role: actor.role, from: '', to: 'Draft', time: now, note: 'Created (field entry)' }],
+    };
+    const res = await createClipContents(buildClipRows(entry, clips, entryRes.data.id, base));
+    if (res.error) {
+      await deleteFieldEntry(entryRes.data.id);
+      notify(`Could not save the clips: ${errText(res.error)}`, 'error');
+      return false;
+    }
+    const saved = (res.data || []).map(normalizeRow);
+    rowsRef.current = [...rowsRef.current.filter((r) => !saved.some((x) => x.id === r.id)), ...saved];
+    setRows((rs) => [...rs.filter((r) => !saved.some((x) => x.id === r.id)), ...saved]);
+    let sent = 0;
+    if (entry.sendToEditing) {
+      for (const row of saved) {
+        const act = getActions(row, actor, { photoTemplates }).find((a) => a.id === 'footage_ready');
+        if (act && act.allowed && !act.blocked) {
+          if (await transition(row, act)) sent += 1;
+        }
+      }
+    }
+    const word = `${saved.length} clip${saved.length === 1 ? '' : 's'}`;
+    if (entry.sendToEditing && sent < saved.length) {
+      notify(`${word} saved. ${sent} sent to editing; open the others and press Footage Ready (name the Multimedia Journalist first)`, 'success');
+    } else {
+      notify(entry.sendToEditing ? `${word} saved and sent to editing` : `${word} saved`, 'success');
+    }
+    return true;
   };
   const deleteContent = async (row) => {
     if (!isManager(actor)) {
@@ -4298,6 +4353,18 @@ function NewsroomApp({ authUser, onSignOut }) {
         <Icon name="plus" className="h-6 w-6 sm:h-4 sm:w-4" />
         <span className="hidden sm:inline">New Content</span>
       </button>
+      {canMakeFieldEntry(actor) ? (
+        <button
+          className={`${btnGhost} fixed bottom-28 sm:bottom-28 right-5 z-40 !rounded-full !px-4 shadow-xl shadow-black/40`}
+          onClick={() => setShowFieldEntry(true)}
+          title="New field entry: many Uncut and Vox Pop clips at once"
+          aria-label="New field entry"
+        >
+          <Icon name="plus" className="h-4 w-4" />
+          <span className="hidden sm:inline">Field entry</span>
+        </button>
+      ) : null}
+      {showFieldEntry ? <FieldEntryModal channels={channels} team={team} actor={actor} onClose={() => setShowFieldEntry(false)} onSave={saveFieldEntry} /> : null}
       {showNew ? <NewContentModal channels={channels} team={team} defaultDate={range.start} actor={actor} onClose={() => { setShowNew(false); setNewContentType(''); setNewFrom(null); }} onCreate={createContent} prefill={newFrom ? newFrom.prefill : null} extraFields={newFrom ? newFrom.extra : null} onCreated={newFrom ? newFrom.onDone : null} allowedTypes={newFrom ? newFrom.allowedTypes : null} photoTemplates={photoTemplates} platforms={platforms} onRunAction={runAction} notify={notify} initialType={newContentType} podcasts={podcasts} /> : null}
       {showAddPlatform ? <AddPlatformModal existing={platforms} onClose={() => setShowAddPlatform(false)} onAdd={addPlatform} /> : null}
       {showCardDesk ? (

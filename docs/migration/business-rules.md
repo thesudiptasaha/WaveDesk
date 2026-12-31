@@ -78,7 +78,7 @@ Contents
 
 ## 2. Content types and their pipelines
 
-Single source: `CONTENT_TYPE_CONFIG` in `lib/core.js`. Allowed values of `contents.content_type` (DB check constraint): `EXPLAINER, LIVE, RECORDED LIVE, SOT, PACKAGE, SHOW, PODCAST, UNCUT, PHOTO CARD`. (STORY = PACKAGE; "Breaking" was removed.) Unknown values are shown as PACKAGE.
+Single source: `CONTENT_TYPE_CONFIG` in `lib/core.js`. Allowed values of `contents.content_type` (DB check constraint): `EXPLAINER, LIVE, RECORDED LIVE, SOT, PACKAGE, SHOW, PODCAST, UNCUT, VOX POP, PHOTO CARD`. (STORY = PACKAGE; "Breaking" was removed.) Unknown values are shown as PACKAGE.
 
 | type | first step after Draft | after script approval | shoot | post stage | script | notes |
 |---|---|---|---|---|---|---|
@@ -87,7 +87,8 @@ Single source: `CONTENT_TYPE_CONFIG` in `lib/core.js`. Allowed values of `conten
 | LIVE | Submit Script | **Published** | no | no | yes | live credits (live video switcher, live audio mixer); video editor hidden |
 | PACKAGE | Submit Script | **Ready for Shoot** (N219; before that: Assign Editor) | yes (shown as Recording, N220) | yes | yes | voice artist records the audio (Start/Finish Recording by Voice Over Artist, Sound Recordist, Producer, Production Manager, Manager), then the editor; optional presenter video shoot not built yet |
 | PODCAST | "Ready for Shoot" button from Draft (writers) | — (no script approval) | yes | yes | script box holds the discussion topics | guest podcast, series/season/episode |
-| UNCUT | "Footage Ready" button from Draft (multimedia journalist or manager) → Assign Editor | — | no | yes | no script | reporter footage; many credits hidden |
+| UNCUT | "Footage Ready" button from Draft (multimedia journalist or manager) → Assign Editor | — | no | yes | no script | reporter footage; many credits hidden; slug name and title optional (N228) |
+| VOX POP | same as UNCUT (N228) | — | no | yes | no script | vox pop clips from the field; works exactly like UNCUT; speakers list; slug name and title optional |
 | PHOTO CARD | own pipeline, see section 9 | — | no | no | no | made by a graphic designer from a channel template |
 
 Per-type hidden credits (`hiddenCredits`) decide which role fields are not shown/required in the drawer (for example UNCUT hides concept creator, writer, presenter, producer, production manager, set designer, teleprompter operator, light designer, data wrangler, makeup artist, voice over artist, audio mixer; LIVE hides video_editor and multimedia_journalist).

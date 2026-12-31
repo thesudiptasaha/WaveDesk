@@ -5,6 +5,7 @@ import { can, FIELD_PERM, eligibleMembers, presenterMembers, typeConfig, typeHas
 import { creditNames } from '../../lib/credits';
 import { Avatar, AvatarStack, PersonName } from './Shared';
 import { PersonPicker } from './PersonPicker';
+import { isUncutLike } from '../../lib/fieldEntries';
 
 /* Who may change a slot of the Rundown. The voice artist is a crew slot (same rule as in the content drawer); the others use their permission.
    Examples: ('voice_over_artist', a producer) -> true; ('presenter_name', someone without Assign Presenter) -> false */
@@ -71,7 +72,7 @@ function StaffTileItem({ field, label, colLabel, names, r, team, actor, patchRow
     ? (member && member.designation ? `${member.full_name} (${member.designation})` : (member ? member.full_name : val))
     : isEditable
     ? `Assign ${label}`
-    : isEditor && r?.content_type === 'UNCUT'
+    : isEditor && isUncutLike(r?.content_type)
     ? 'You need the “Assign Video Editor” permission. A Multimedia Journalist can put themselves into an empty slot.'
     : 'Not assigned';
 
@@ -291,7 +292,7 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
       <div className="flex gap-2.5">
         {typeHasScript(r.content_type) ? renderLine('writer', 'Script Writer:', writers, 'SCRIPT WRITER') : null}
         {showsPresenter ? renderLine(voiceOrPresenter.field, `${voiceOrPresenter.label}:`, voiceOrPresenter.names, voiceOrPresenter.col) : null}
-        {r.content_type === 'UNCUT' ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists, 'MULTIMEDIA JOURNALIST') : null}
+        {isUncutLike(r.content_type) ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists, 'MULTIMEDIA JOURNALIST') : null}
         {!typeConfig(r.content_type).usesVideoEditor ? null : renderLine('video_editor', 'Video Editor:', editors, 'VIDEO EDITOR')}
       </div>
     );
@@ -302,7 +303,7 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
       <div className="flex flex-col gap-1 text-[11px]">
         {typeHasScript(r.content_type) ? renderLine('writer', 'Script Writer:', writers, null, true) : null}
         {showsPresenter ? renderLine(voiceOrPresenter.field, `${voiceOrPresenter.label}:`, voiceOrPresenter.names, null, true) : null}
-        {r.content_type === 'UNCUT' ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists, null, true) : null}
+        {isUncutLike(r.content_type) ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists, null, true) : null}
         {!typeConfig(r.content_type).usesVideoEditor ? null : renderLine('video_editor', 'Video Editor:', editors, null, true)}
       </div>
     );
@@ -339,7 +340,7 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
             dense={dense}
           />
         ) : null}
-        {r.content_type === 'UNCUT' ? (
+        {isUncutLike(r.content_type) ? (
           <StaffTileItem
             field="multimedia_journalist"
             label="Multimedia Journalist"
@@ -373,7 +374,7 @@ export function StaffCell({ r, team, actor, patchRow, notify, layout = 'stack', 
 
   const lineWriter = typeHasScript(r.content_type) ? renderLine('writer', 'Script Writer:', writers) : null;
   const linePresenter = showsPresenter ? renderLine(voiceOrPresenter.field, `${voiceOrPresenter.label}:`, voiceOrPresenter.names) : null;
-  const lineJournalist = r.content_type === 'UNCUT' ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists) : null;
+  const lineJournalist = isUncutLike(r.content_type) ? renderLine('multimedia_journalist', 'Multimedia Journalist:', journalists) : null;
   const lineEditor = !typeConfig(r.content_type).usesVideoEditor ? null : renderLine('video_editor', 'Video Editor:', editors);
 
   if (!lineWriter && !linePresenter && !lineJournalist && !lineEditor) {

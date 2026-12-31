@@ -21,6 +21,7 @@ import { StatusBadge, TypeBox, IdBox, AdBadge, OpenTag } from './Badges';
 import { rundownHeadline } from '../../lib/rundownTabs';
 import { StaffCell } from './StaffAssignSelect';
 import { ActionButtons } from './Shared';
+import { isUncutLike } from '../../lib/fieldEntries';
 
 export function ShortNote({ r, range }) {
   if (!r || !range) return null;
@@ -151,7 +152,7 @@ export function PhoneRow({ r, range, alt, onToggle, ads, checkState, flash, show
   if (r.status !== 'Published' && r.status !== 'Dropped' && !typeIsCard(r.content_type)) {
     if (typeHasScript(r.content_type) && !r.writer) n++;
     if (!typeConfig(r.content_type).hiddenCredits.includes('presenter_name') && !r.presenter_name) n++;
-    if (r.content_type === 'UNCUT' && !r.multimedia_journalist) n++;
+    if (isUncutLike(r.content_type) && !r.multimedia_journalist) n++;
     if (typeConfig(r.content_type).usesVideoEditor && !r.video_editor) n++;
   }
 

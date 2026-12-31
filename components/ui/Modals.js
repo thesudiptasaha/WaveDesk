@@ -28,6 +28,7 @@ import { resizeToJpeg } from '../../utils/helpers';
 import { fetchAllPages } from '../../utils/fetchAll';
 import { fetchNextNumber } from '../../services/podcastService';
 import { sortPodcasts, parseSeasonEpisode } from '../../lib/podcasts';
+import { isUncutLike, defaultSlug, SLUG_TEXT_MAX, firstLine } from '../../lib/fieldEntries';
 
 const ScriptEditor = dynamic(() => import('./ScriptEditor'), { ssr: false });
 
@@ -85,6 +86,7 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
     podcast_id: '',
     season: '',
     episode: '',
+    shoot_location: '',
     /* Make content from a shoot entry (N203): title, slug and presenter start filled in */
     ...(prefill ? { title: prefill.title || '', slug_name: prefill.slug_name || '', presenter_name: prefill.presenter_name || '' } : {}),
   });
@@ -96,12 +98,15 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
 
   const isCard = typeIsCard(f.content_type);
   const isPodcast = f.content_type === 'PODCAST';
+  /* Uncut and Vox Pop (N228): no slug or title is needed; the slug defaults to the title line, or the type with the event, location or person */
+  const isClip = isUncutLike(f.content_type);
+  const clipSlug = isClip ? defaultSlug({ type: f.content_type, title: f.title, place: f.shoot_location }) : '';
   const podcastRef = useRef('');
   const podcastOptions = useMemo(() => sortPodcasts(podcasts).filter((p) => p.active !== false).map((p) => ({ value: p.id, label: p.name })), [podcasts]);
   const currentTemplate = isCard ? (photoTemplates || []).find((t) => String(t.id) === String(f.template_id)) : null;
 
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
-  const onTitle = (v) => setF((p) => ({ ...p, title: v, slug_name: (slugTouched || p.content_type === 'PODCAST') ? p.slug_name : normalizeSlugInput(v).slice(0, SLUG_MAX) }));
+  const onTitle = (v) => setF((p) => ({ ...p, title: v, slug_name: (slugTouched || p.content_type === 'PODCAST' || isUncutLike(p.content_type)) ? p.slug_name : normalizeSlugInput(v).slice(0, SLUG_MAX) }));
 
   const onContentTypeChange = (t) => {
     setF((p) => {
@@ -187,8 +192,8 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
     content_type: f.content_type ? '' : 'Choose a content type',
     channel: f.channel ? '' : 'Choose a channel',
     when: '',
-    slug_name: f.slug_name.trim() ? '' : 'Slug name is required',
-    title: isCard ? '' : (f.title.trim() ? '' : 'Title is required'),
+    slug_name: isClip || f.slug_name.trim() ? '' : 'Slug name is required',
+    title: isCard || isClip ? '' : (f.title.trim() ? '' : 'Title is required'),
     template_id: isCard && !f.template_id ? 'Choose a template' : '',
     podcast_id: isPodcast && !f.podcast_id ? 'Choose the podcast' : '',
     season: isPodcast && !parseSeasonEpisode(f.season) ? 'Season must be a number, 1 or more' : '',
@@ -206,13 +211,14 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
       content_type: f.content_type,
       channel: f.channel,
       scheduled_publish_time: fromLocalInput(f.when),
-      slug_name: f.slug_name.trim(),
-      title: f.title.trim(),
+      slug_name: isClip ? ((slugTouched && firstLine(f.slug_name)) || clipSlug) : f.slug_name.trim(),
+      title: isClip ? (firstLine(f.title) || (slugTouched && firstLine(f.slug_name)) || clipSlug) : f.title.trim(),
       thumbnail_text: f.thumbnail_text.trim(),
+      ...(isClip && f.shoot_location.trim() ? { shoot_location: f.shoot_location.trim() } : {}),
       concept_creator: hasScript ? f.concept_creator : '',
       writer: hasScript ? f.writer : '',
       presenter_name: hasScript ? f.presenter_name : '',
-      multimedia_journalist: f.content_type === 'UNCUT' ? (f.multimedia_journalist || '') : '',
+      multimedia_journalist: isUncutLike(f.content_type) ? (f.multimedia_journalist || '') : '',
       script: hasScript ? normalizeEditorHtml(f.script) : '',
       ...(isPodcast ? { podcast_id: f.podcast_id, season: parseSeasonEpisode(f.season), episode: parseSeasonEpisode(f.episode) } : {}),
       ...(extraFields || {}),
@@ -440,7 +446,7 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
             <div className="order-3">
               <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">People</div>
               <div className="space-y-4">
-                {f.content_type === 'UNCUT' ? (
+                {isUncutLike(f.content_type) ? (
                   <Field label="Multimedia Journalist">
                     <PersonSelect value={f.multimedia_journalist} onChange={(name) => set('multimedia_journalist', name)} members={multimediaMembers} team={team} placeholder="Select multimedia journalist" />
                   </Field>
@@ -494,6 +500,17 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
               ) : null}
             </>
           ) : (
+          isClip ? (
+          <Field label="Slug name" hint="optional: the first line of the title is used; without a title the type and the event, location or person" className="[&>span]:!text-sky-300 [&>span]:!font-bold">
+            <input
+              value={f.slug_name}
+              onChange={(e) => { setSlugTouched(true); set('slug_name', e.target.value.slice(0, SLUG_TEXT_MAX)); }}
+              placeholder={clipSlug}
+              maxLength={SLUG_TEXT_MAX}
+              className={`${inputBase} !text-[15px]`}
+            />
+          </Field>
+          ) : (
           <Field label="Slug name *" hint={isCard ? "filled from template, you can edit it" : "filled from the title, you can edit it"} className="[&>span]:!text-sky-300 [&>span]:!font-bold">
             <div className="relative">
               <input
@@ -514,7 +531,7 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
             </div>
             {showErr('slug_name')}
           </Field>
-          )}
+          ))}
 
           {isCard ? (
             <>
@@ -624,10 +641,15 @@ function NewContentModal({ channels, team, defaultDate, actor, onClose, onCreate
             </>
           ) : (
             <>
-              <Field label="Title *">
-                <input value={f.title} onChange={(e) => onTitle(e.target.value)} placeholder="Full story title" className={`${inputBase} !text-[15px]`} />
+              <Field label={isClip ? 'Title' : 'Title *'} hint={isClip ? 'optional' : undefined}>
+                <input value={f.title} onChange={(e) => onTitle(e.target.value)} placeholder={isClip ? 'Optional title' : 'Full story title'} className={`${inputBase} !text-[15px]`} />
                 {showErr('title')}
               </Field>
+              {isClip ? (
+                <Field label="Event, location or person" hint="optional, used in the slug when there is no title">
+                  <input value={f.shoot_location} onChange={(e) => set('shoot_location', e.target.value.slice(0, 150))} placeholder="e.g. Dhaka Press Club" className={inputBase} />
+                </Field>
+              ) : null}
 
               <Field label="Thumbnail text">
                 <input value={f.thumbnail_text} onChange={(e) => set('thumbnail_text', e.target.value)} placeholder="Short hook shown on the thumbnail" className={inputBase} />

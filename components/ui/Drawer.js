@@ -51,6 +51,7 @@ import {
   InviteModal,
   BookingStatusModal
 } from './BookingInvite';
+import { isUncutLike } from '../../lib/fieldEntries';
 
 
 
@@ -126,7 +127,7 @@ function StaffTile({ field, label, skillKey, row, patch, team, actor, onTakeOver
     const canSelfAdd = isUncutReporterUser && !isAssigned;
     const canSelfRemove = isUncutReporterUser && isSelf;
     isLocked = !active || (!okEditor && !canSelfAdd && !canSelfRemove);
-    lockTitle = row?.content_type === 'UNCUT'
+    lockTitle = isUncutLike(row?.content_type)
       ? 'You need the “Assign Video Editor” permission. A Multimedia Journalist can put themselves into an empty slot.'
       : 'You need the “Assign Video Editor” permission';
   } else if (isCrew) {
@@ -1084,7 +1085,7 @@ function ShootDateTimeInput({ label, value, disabled, lockMessage, onCommit }) {
 
 function ShootCard({ row, actor, patch, locationOptions = [], locationListed = false }) {
   const canEdit = canEditShootTimes(actor, row);
-  const lockMsg = row?.content_type === 'UNCUT'
+  const lockMsg = isUncutLike(row?.content_type)
     ? 'Only the Multimedia Journalist, Camera Operator, Producer, Production Manager or a Manager can change shoot times'
     : 'Only the Camera Operator, Producer, Production Manager or a Manager can change shoot times';
   const canPlan = !!actor && actor.active !== false && (isManager(actor) || actor.role_producer === true || actor.role_production_manager === true);
@@ -1198,7 +1199,7 @@ function ShootCard({ row, actor, patch, locationOptions = [], locationListed = f
               </>
             )}
           </Field>
-          {row?.content_type === 'UNCUT' && !row.shoot_location?.trim() && canEdit ? (
+          {isUncutLike(row?.content_type) && !row.shoot_location?.trim() && canEdit ? (
             <p className="text-[12px] text-amber-400">Location not set</p>
           ) : null}
           {!canEdit ? (
@@ -1235,14 +1236,14 @@ function FilesDeliveredCard({ row, actor, patch }) {
 
   const isDelivered = Boolean(row.files_delivered_at);
   const canTick = canTickFilesDelivered(actor, row);
-  const statusAllowed = FILES_DELIVERED_STATUSES.includes(row.status) || (row.content_type === 'UNCUT' && row.status === 'Draft');
+  const statusAllowed = FILES_DELIVERED_STATUSES.includes(row.status) || (isUncutLike(row.content_type) && row.status === 'Draft');
   const canDeliver = canTick && statusAllowed;
 
   let disabledReason = '';
   if (!statusAllowed) {
-    disabledReason = row.content_type === 'UNCUT' ? 'Available from Draft onwards' : 'Available from Shooting onwards';
+    disabledReason = isUncutLike(row.content_type) ? 'Available from Draft onwards' : 'Available from Shooting onwards';
   } else if (!canTick) {
-    disabledReason = row.content_type === 'UNCUT'
+    disabledReason = isUncutLike(row.content_type)
       ? 'Only the Multimedia Journalist, Camera Operator, Data Wrangler, Producer, Production Manager or a Manager can tick this'
       : 'Only the Camera Operator, Data Wrangler, Producer, Production Manager or a Manager can tick this';
   }
@@ -1312,7 +1313,7 @@ function FilesDeliveredCard({ row, actor, patch }) {
   }, [showUndoModal]);
 
   const canEditNotes = canEditProductionNotes(actor, row);
-  const lockMsgNotes = row?.content_type === 'UNCUT'
+  const lockMsgNotes = isUncutLike(row?.content_type)
     ? 'Only the Multimedia Journalist, Camera Operator, Data Wrangler, Producer, Production Manager or a Manager can edit production notes'
     : 'Only the Camera Operator, Data Wrangler, Producer, Production Manager or a Manager can edit production notes';
 
@@ -3639,7 +3640,7 @@ function Drawer({ row, actor, team, channels, platforms = PLATFORMS, onClose, on
   const prog = stepProgress(row);
   const steps = stepsFor(currentTab, row);
   const scriptText = scriptToPlainText(row.script || '');
-  const filesReason = row.files_delivered_at ? 'Done' : !canTickFilesDelivered(actor, row) ? 'Only the crew (Camera Operator, Data Wrangler, Producer, Production Manager) or a Manager can tick this' : !(FILES_DELIVERED_STATUSES.includes(row.status) || (row.content_type === 'UNCUT' && row.status === 'Draft')) ? (row.content_type === 'UNCUT' ? 'Available from Draft onwards' : 'Available from Shooting onwards') : '';
+  const filesReason = row.files_delivered_at ? 'Done' : !canTickFilesDelivered(actor, row) ? 'Only the crew (Camera Operator, Data Wrangler, Producer, Production Manager) or a Manager can tick this' : !(FILES_DELIVERED_STATUSES.includes(row.status) || (isUncutLike(row.content_type) && row.status === 'Draft')) ? (isUncutLike(row.content_type) ? 'Available from Draft onwards' : 'Available from Shooting onwards') : '';
   const stepHandlers = {
     files: { enabled: !filesReason, reason: filesReason, run: () => patch({ files_delivered_at: new Date().toISOString() }) },
     received: {

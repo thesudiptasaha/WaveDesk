@@ -47,6 +47,8 @@ Today the browser talks to Supabase directly (PostgREST + Realtime + Storage + A
 | photo_card_templates | select; insert; update; delete | `GET/POST/PATCH/DELETE /photo-templates` | write: can_manage_photo_templates; delete only when unused |
 | photo_card_template_history | select by template | `GET /photo-templates/{id}/history` | all |
 | podcasts | select; insert; update | `GET/POST/PATCH /podcasts` | write: M, Producer |
+| field_entries | select; insert; update; delete | `GET/POST/PATCH/DELETE /field-entries` | write: Manager, Producer, Multimedia Journalist; delete: Manager (N228) |
+| contents (many at once) | insert (array) | `POST /field-entries/{id}/contents` | creates all clips of an entry (N228) |
 | podcast_next_number (RPC) | rpc | `GET /podcasts/{id}/next-number` → `{season, episode}` | members |
 | crew_notices | select by content ids; insert (manual) | `GET /crew-notices?content_ids=`, `POST /crew-notices` | M, Producer, Production Manager |
 | link_content_to_shoot (RPC, N206) | rpc `{p_entry_id, p_content_id}` | `POST /shoot-entries/{id}/make-content {content_id}` | M, Producer, Production Manager, Camera Operator |

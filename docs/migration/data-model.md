@@ -635,6 +635,12 @@ Row rules (RLS):
 - **platforms_insert** INSERT: (organization_id IN ( SELECT tm.organization_id    FROM team_members tm   WHERE ((tm.auth_user_id = auth.uid()) AND tm.active AND (tm.role = ANY (ARRAY['owner'::text, 'manager'::text])))))
 - **platforms_select** SELECT: ((organization_id IS NULL) OR (organization_id IN ( SELECT tm.organization_id    FROM team_members tm   WHERE ((tm.auth_user_id = auth.uid()) AND tm.active))))
 
+### field_entries
+(N228, `sql/2026-12-31_uncut_voxpop_entries.sql`) One Multimedia Journalist's collection at one place or event on one day; it holds many UNCUT / VOX POP contents.
+- `id` uuid pk; `organization_id` uuid (fk organizations, cascade); `entry_date` date (default today, Asia/Dhaka); `place` text (1 to 150 characters); `channel` text; `multimedia_journalist` text; `video_editor` text (default editor of the entry); `note` text; `created_by` text; `created_at` timestamptz.
+- RLS: select = active members of the organization; insert / update = Manager, Producer or Multimedia Journalist; delete = Manager.
+- `contents.field_entry_id` uuid (fk field_entries, on delete set null); check `contents_field_entry_type_ok`: only UNCUT and VOX POP contents may have an entry.
+
 ### podcasts
 
 | Column | Type | Null | Default |

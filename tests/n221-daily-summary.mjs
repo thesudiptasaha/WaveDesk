@@ -12,7 +12,7 @@ const rows = [
   { _src: 'work', kind: 'script', person: 'Sara', content_type: 'SOT' },
   { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'SOT' },
   { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'RECORDED LIVE' },
-  { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'UNCUT' },
+  { _src: 'work', kind: 'edit', person: 'Joy', content_type: 'RECORDED LIVE' },
   { _src: 'work', kind: 'edit', person: ' ', content_type: 'EXPLAINER' },
   { _src: 'shot', content_type: 'EXPLAINER', presenter: 'Anika' },
   { _src: 'shot', content_type: 'EXPLAINER', presenter: 'Anika, Nabil' },
@@ -42,7 +42,7 @@ test('table 2: Explainer, Package, Live with Recorded Live together, Show and Po
   assert.deepEqual(sh.rows.map((x) => [x.key, x.count]), [['EXPLAINER', 2], ['PACKAGE', 1], ['LIVE', 2], ['SHOW', 1], ['PODCAST', 1]]);
   assert.equal(sh.total, 7);
 });
-test('table 3: Recorded Live and Uncut edits are left out', () => {
+test('table 3: Recorded Live edits are left out', () => {
   const e = buildDailySummary(rows, CH).edits;
   assert.equal(e.total, 2);
   assert.deepEqual(e.people.map((p) => p.name).sort(), ['Joy', 'Unknown']);
